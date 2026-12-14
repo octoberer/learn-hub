@@ -45,7 +45,12 @@ h3 { font-size: 1.12rem; }
 .tabs a { display: grid; place-items: center; border-bottom: 2px solid transparent; color: var(--muted); padding: .35rem .2rem .2rem; white-space: nowrap; }
 .tabs a[aria-current="page"] { border-color: var(--accent); color: var(--ink); }
 .tabs a:hover { color: var(--ink); }
-.top-stat { margin-left: auto; white-space: nowrap; color: var(--accent); font-variant-numeric: tabular-nums; padding: .3rem .7rem; border: 1px solid #725c41; border-radius: .4rem; background: #31291f; font-size: .875rem; }
+.top-controls { margin-left: auto; min-width: 0; display: flex; align-items: center; gap: .7rem; }
+.top-stat { white-space: nowrap; color: var(--accent); font-variant-numeric: tabular-nums; padding: .3rem .7rem; border: 1px solid #725c41; border-radius: .4rem; background: #31291f; font-size: .875rem; }
+.account { display: flex; align-items: center; gap: .5rem; color: var(--muted); font-size: .875rem; white-space: nowrap; }
+.account span { max-width: 8rem; overflow: hidden; text-overflow: ellipsis; }
+.account button { background: var(--panel-deep); padding: .25rem .5rem; }
+.account button:hover { border-color: var(--accent); }
 .spark { margin-right: .3rem; }
 .shell { padding-top: 2.35rem; padding-bottom: 2.5rem; }
 .intro { display: flex; justify-content: space-between; align-items: end; gap: 1.2rem; margin-bottom: 1.5rem; }
@@ -124,6 +129,12 @@ h3 { font-size: 1.12rem; }
 .journal-entry a { display: inline-block; margin-top: .85rem; color: var(--accent); }
 .journal-empty p { margin-block: .75rem 1.1rem; }
 .gate-panel p { margin-block: .6rem 1rem; }
+.login-shell { display: grid; place-items: center; min-height: min(68vh, 600px); }
+.login-card { width: min(100%, 31rem); padding: clamp(1.5rem, 5vw, 3rem); text-align: center; background: radial-gradient(ellipse at 50% 0%, #263944, var(--panel) 72%); }
+.login-card h1 { font-size: clamp(1.7rem, 5.5vw, 2.5rem); }
+.login-mark { display: flex; justify-content: center; margin-bottom: 1rem; }
+.login-mark .emblem { width: 3.6rem; height: 3.6rem; }
+.login-card p { margin: .75rem 0 1.2rem; }
 
 .sim-head { display: flex; justify-content: space-between; gap: .75rem; align-items: center; }
 .sim-state { color: var(--good); background: #22393a; border-radius: .4rem; padding: .15rem .55rem; font-size: .875rem; white-space: nowrap; }
@@ -144,10 +155,13 @@ h3 { font-size: 1.12rem; }
   .inspector { min-height: 0; }
   .world-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .map-caption { font-size: .875rem; }
+  .account span { max-width: 4.5rem; }
 }
 @media (max-width: 550px) {
   .topbar-inner { display: grid; grid-template-columns: 1fr auto; gap: .45rem; padding-top: .8rem; }
-  .top-stat { grid-column: 2; grid-row: 1; }
+  .top-controls { grid-column: 2; grid-row: 1; gap: .35rem; }
+  .top-stat { padding-inline: .4rem; }
+  .account span { display: none; }
   .tabs { grid-column: 1 / -1; grid-row: 2; justify-content: space-between; }
   .tabs a { padding: .36rem .08rem .52rem; }
   .shell { padding-top: 1.35rem; }

@@ -7,7 +7,7 @@
   <meta name="description" content="一套面向研发人员的技术闯关游戏。用实验和证据探索数据、通信、建模、验证与交付。">
   <title>系统群岛 · 研发探索</title>
   <link rel="stylesheet" href="style.css">
-  <script src="game.js" type="module"></script>
+  <script src="session.js" type="module"></script>
 </head>
 <body>
   <header class="topbar">
@@ -16,15 +16,31 @@
         <span class="emblem" aria-hidden="true"><i></i></span>
         <span>系统群岛<small>SYSTEMS ARCHIPELAGO</small></span>
       </a>
-      <nav class="tabs" aria-label="主要导航">
+      <nav class="tabs" aria-label="主要导航" id="session-nav" hidden>
         <a href="#map" data-tab="map">世界地图</a>
         <a href="#quests" data-tab="quests">关卡手册</a>
         <a href="#log" data-tab="log">航行日志</a>
       </nav>
-      <div class="top-stat"><span class="spark" aria-hidden="true">✦</span><strong id="xp">0</strong> XP</div>
+      <div class="top-controls" id="session-controls" hidden>
+        <div class="top-stat"><span class="spark" aria-hidden="true">✦</span><strong id="xp">0</strong> XP</div>
+        <form class="account" action="/auth/logout" method="post">
+          <span id="account-name"></span>
+          <button type="submit">退出</button>
+        </form>
+      </div>
     </div>
   </header>
-  <main id="app" class="shell"></main>
+  <main id="app" class="shell">
+    <div class="login-shell">
+      <section class="panel login-card" aria-labelledby="login-title">
+        <div class="login-mark" aria-hidden="true"><span class="emblem"><i></i></span></div>
+        <h1 id="login-title">登录系统群岛</h1>
+        <p class="muted" id="login-message" role="status">正在检查登录状态…</p>
+        <a id="feishu-login" class="button primary" hidden>使用飞书登录</a>
+        <button id="retry-session" class="button" type="button" hidden>重新检查</button>
+      </section>
+    </div>
+  </main>
   <div id="status" class="sr-only" role="status" aria-live="polite"></div>
 </body>
 </html>

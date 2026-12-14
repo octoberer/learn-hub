@@ -1,8 +1,9 @@
 import { missions, regions } from "./campaign.js";
 import { drawMap } from "./chart.js";
 
-const storageKey = "systems-archipelago.v1";
 const app = document.querySelector("#app");
+const legacyKey = "systems-archipelago.v1";
+const storageKey = legacyKey + ".feishu." + app.dataset.account;
 const status = document.querySelector("#status");
 const xpLabel = document.querySelector("#xp");
 const dateFormat = new Intl.DateTimeFormat("zh-CN", { dateStyle: "medium" });
@@ -11,10 +12,10 @@ const state = readState();
 let selectedRegion = firstCurrent()?.region ?? regions.at(-1).id;
 let simulator = freshSimulator();
 
-function readState() {
+function readState(key = storageKey) {
   const empty = { goal: "", notes: {} };
   try {
-    const stored = JSON.parse(localStorage.getItem(storageKey)) ?? empty;
+    const stored = JSON.parse(localStorage.getItem(key)) ?? empty;
     const notes = {};
     for (const mission of missions) {
       const note = stored.notes?.[mission.id];
@@ -49,6 +50,11 @@ function editableNote(mission) {
     doneAt: null,
   };
   return state.notes[mission.id];
+}
+
+function hasProgress(progress) {
+  return Boolean(progress.goal || Object.values(progress.notes).some((note) =>
+    note.evidence.trim() || note.checks.some(Boolean)));
 }
 
 function regionMissions(region) {
@@ -230,6 +236,11 @@ function renderLog() {
     </article>`).join("");
   app.innerHTML = intro("航行日志", "在这里保存自己的探索目标和已通关的实验记录。") + `
     <div class="whole-list">
+      ${!hasProgress(state) && hasProgress(readState(legacyKey)) ? `<section class="panel">
+        <h2>旧本地存档</h2>
+        <p class="muted region-lead">这个浏览器里有之前未绑定账号的游玩记录。</p>
+        <button class="button action-stack" type="button" id="import-local">导入到当前飞书账号</button>
+      </section>` : ""}
       <section class="panel mission-proof">
         <h2>我的探索目标</h2>
         <form id="goal-form">
@@ -359,6 +370,15 @@ app.addEventListener("click", (event) => {
   }
   if (button.dataset.sim) runSimulator(button.dataset.sim);
   if (button.id === "export") exportLog();
+  if (button.id === "import-local" && !hasProgress(state)) {
+    const legacy = readState(legacyKey);
+    if (!hasProgress(legacy)) return;
+    Object.assign(state, legacy);
+    selectedRegion = firstCurrent()?.region ?? regions.at(-1).id;
+    const saved = writeState();
+    renderCurrentPage({ focus: true });
+    if (saved) status.textContent = "旧本地存档已导入当前账号。";
+  }
 });
 
 app.addEventListener("change", (event) => {
