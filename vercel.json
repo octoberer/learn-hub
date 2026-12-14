@@ -1,20 +1,11 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "framework": null,
-  "buildCommand": "",
-  "outputDirectory": "public",
-  "functions": {
-    "api/learn-hub.mjs": {
-      "includeFiles": "{dist/**,public/style.css}"
-    }
-  },
-  "rewrites": [
-    { "source": "/", "destination": "/api/learn-hub?__learn_hub_path=/" },
-    { "source": "/:path*", "destination": "/api/learn-hub?__learn_hub_path=/:path*" }
-  ],
+  "framework": "nextjs",
+  "buildCommand": "npm run build",
   "git": {
     "deploymentEnabled": {
-      "fix/vercel-routing": false
+      "fix/vercel-routing": false,
+      "feat/next-app-router": false
     }
   }
 }

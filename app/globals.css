@@ -58,8 +58,10 @@ h3 { font-size: 1.12rem; }
 .intro-progress { min-width: 11.5rem; align-self: end; }
 .intro-progress strong { letter-spacing: .04em; color: var(--accent); }
 .meter-title { display: flex; justify-content: space-between; gap: .9rem; align-items: center; font-size: .875rem; }
-.meter { height: .35rem; margin-top: .42rem; border-radius: 999px; background: #2c3d46; overflow: hidden; }
-.meter span { display: block; height: 100%; border-radius: inherit; background: var(--accent); }
+.meter { display: block; width: 100%; height: .35rem; margin-top: .42rem; appearance: none; border: 0; border-radius: 999px; background: #2c3d46; overflow: hidden; }
+.meter::-webkit-progress-bar { background: #2c3d46; }
+.meter::-webkit-progress-value { border-radius: 999px; background: var(--accent); }
+.meter::-moz-progress-bar { border-radius: 999px; background: var(--accent); }
 
 .board { display: grid; grid-template-columns: minmax(0, 1fr) 19rem; gap: 1.15rem; align-items: start; }
 .map { position: relative; min-height: 340px; aspect-ratio: 1.82; overflow: hidden; border: 1px solid #587079; border-radius: .7rem; background: #1b3039; }

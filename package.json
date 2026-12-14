@@ -1,0 +1,19 @@
+{
+  "name": "learn-hub",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "next dev --hostname 127.0.0.1 --port 46827",
+    "build": "next build",
+    "start": "next start --hostname 127.0.0.1 --port 46827"
+  },
+  "dependencies": {
+    "next": "16.5.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  }
+}
