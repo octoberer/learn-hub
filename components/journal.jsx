@@ -4,14 +4,21 @@ import { useState } from "react";
 import Link from "next/link";
 import { completedMissions, hasProgress } from "../lib/progress.js";
 import { worlds, levelKey, worldPath } from "../lib/worlds.js";
+import { fleetPath, fleetStages, numberOf } from "../lib/fleet.js";
 import { useGame } from "./game-frame.jsx";
 import { Intro } from "./game-ui.jsx";
 
 const dateFormat = new Intl.DateTimeFormat("zh-CN", { dateStyle: "medium" });
 
-function exportLog(progress, done, learned) {
+function exportLog(progress, done, learned, fleet) {
   const lines = ["# 系统群岛 · 航行日志", ""];
   if (progress.goal) lines.push("本次探索目标 · " + progress.goal, "");
+  for (const stage of fleet) {
+    const entry = progress.fleet[stage.id];
+    lines.push("## Fleet " + numberOf(stage) + " · " + stage.title,
+      entry.doneAt ? "学完于 " + dateFormat.format(new Date(entry.doneAt)) : "学习中",
+      "", stage.question, "", entry.note, "", new URL(fleetPath(stage), window.location.origin).href, "");
+  }
   for (const { world, level, date } of learned) {
     lines.push("## " + world.project + " · " + level.title, "", dateFormat.format(new Date(date)),
       "", level.goal, "", level.source.href, "");
@@ -34,6 +41,7 @@ export function Journal() {
   const [draft, setDraft] = useState(null);
   const [message, setMessage] = useState("");
   const done = completedMissions(progress);
+  const fleet = fleetStages.filter(({ id }) => progress.fleet[id]?.doneAt || progress.fleet[id]?.note?.trim());
   const learned = worlds.flatMap((world) => world.levels.map((level) => ({
     world, level, date: progress.learning[levelKey(world, level)],
   }))).filter(({ date }) => date);
@@ -52,7 +60,7 @@ export function Journal() {
   }
 
   return <>
-    <Intro title="航行日志" subtitle="回顾已经读懂的源码与原理，记录下一个想弄懂的问题。" />
+    <Intro title="航行日志" subtitle="回看 Fleet 笔记、源码与实验，记录下一个想弄懂的问题。" />
     <div className="whole-list">
       {ready && !hasProgress(progress) && hasProgress(legacy) && <section className="panel">
         <h2>旧本地存档</h2><p className="muted region-lead">这个浏览器里有之前未绑定账号的游玩记录。</p>
@@ -69,15 +77,27 @@ export function Journal() {
           <span className="good small" role="status">{message}</span>
         </form>
       </section>
-      {(learned.length > 0 || done.length > 0) && <div>
-        <button className="button" type="button" onClick={() => exportLog(progress, done, learned)}>导出通关记录</button>
+      {(fleet.length > 0 || learned.length > 0 || done.length > 0) && <div>
+        <button className="button" type="button" onClick={() => exportLog(progress, done, learned, fleet)}>导出学习记录</button>
       </div>}
+      {fleet.length > 0 && <section className="panel">
+        <div className="study-footer"><h2>Fleet 多机调度</h2><Link href="/fleet" className="source-link">查看学习路径 →</Link></div>
+        <div className="journal-grid study-levels">{fleet.map(stage => {
+          const entry = progress.fleet[stage.id];
+          return <article className="panel journal-entry" key={stage.id}>
+            <p className="muted small">{entry.doneAt ? "学完于 " + dateFormat.format(new Date(entry.doneAt)) : "学习中"}</p>
+            <h3>{numberOf(stage)}　{stage.title}</h3>
+            <p>{entry.note?.trim() || stage.goal}</p>
+            <Link href={fleetPath(stage)}>回看章节与笔记 →</Link>
+          </article>;
+        })}</div>
+      </section>}
       {learned.length > 0 ? <div className="journal-grid">{learned.map(({ world, level, date }) =>
         <article className="panel journal-entry" key={levelKey(world, level)}>
           <p className="muted small">{world.project} · {dateFormat.format(new Date(date))}</p>
           <h2>{level.title}</h2>
           <p>{level.goal}</p><Link href={worldPath(world, level)}>重温关卡</Link>
-        </article>)}</div> : <section className="panel journal-empty">
+        </article>)}</div> : fleet.length === 0 && <section className="panel journal-empty">
         <h2>学习记录</h2><p className="muted">完成一个学习关卡后，可以从这里返回源码和演练。</p>
         <Link className="button" href="/">前往项目地图</Link>
       </section>}

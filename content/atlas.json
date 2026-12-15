@@ -536,6 +536,22 @@
     "yard": {
       "title": "Yard Robotics · 割草实录",
       "url": "https://foxglove.dev/customers/yard-robotics"
+    },
+    "difference": {
+      "title": "PostGIS · 去除禁入区",
+      "url": "https://postgis.net/docs/ST_Difference.html"
+    },
+    "union": {
+      "title": "PostGIS · 合并重叠区域",
+      "url": "https://postgis.net/docs/ST_Union.html"
+    },
+    "swaths": {
+      "title": "Fields2Cover · 作业带生成",
+      "url": "https://fields2cover.github.io/source/tutorials/swath_generator.html"
+    },
+    "lavalle": {
+      "title": "LaValle · Planning Algorithms",
+      "url": "https://lavalle.pl/planning/"
     }
   }
 }

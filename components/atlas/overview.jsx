@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { atlasPath, routes, topics, sections, labs } from "../../lib/atlas.js";
+import { FleetCard } from "../fleet/path.jsx";
 import { Course } from "./course.jsx";
 import s from "./atlas.module.css";
 
@@ -46,6 +47,7 @@ export function AtlasOverview() {
         </nav>
       </div>
     </header>
+    <FleetCard compact />
     <section>
       <h2 className={s.blockTitle}>按业务场景探索 <small>{topics.length} 个专题</small></h2>
       <div className={s.tracks}>{routes.map((route) =>

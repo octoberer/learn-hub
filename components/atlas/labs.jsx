@@ -1,22 +1,9 @@
 "use client";
 
 import { useState } from "react";
+import { Allocations } from "../fleet/allocations.jsx";
 import s from "./atlas.module.css";
-
-const times = { A: 10, B: 10, C: 20, D: 20 };
-const plans = [
-  { title: "各割一侧", paths: [["A", "B"], ["C", "D"]] },
-  { title: "交叉分工", paths: [["A", "转场", "C"], ["D", "转场", "B"]] },
-];
-
-function schedule({ title, paths }, transfer) {
-  const vehicles = paths.map((path, i) => {
-    const segments = path.map((key) => ({ key, minutes: times[key] ?? transfer }));
-    return { name: i === 0 ? "甲车" : "乙车", segments, duration: segments.reduce((sum, part) => sum + part.minutes, 0) };
-  });
-  const durations = vehicles.map((vehicle) => vehicle.duration);
-  return { title, vehicles, finish: Math.max(...durations), total: durations.reduce((sum, t) => sum + t, 0) };
-}
+import { plans, schedule } from "../../lib/fleet-model.js";
 
 function Timeline({ plan, scale }) {
   return <section className={s.plan}>
@@ -33,7 +20,7 @@ function Timeline({ plan, scale }) {
   </section>;
 }
 
-export function Dispatch() {
+export function Dispatch({ exhaustive = false }) {
   const [transfer, setTransfer] = useState(12);
   const [local, cross] = plans.map((plan) => schedule(plan, transfer));
   const delta = cross.finish - local.finish;
@@ -56,7 +43,8 @@ export function Dispatch() {
         {cross.total === local.total ? "两车总用时相同。" : "两车合计多用 " + (cross.total - local.total) + " 分钟。"}</p>
       <p>转场 10 分钟是分界点。试试 6 分钟，如果球场要尽早开场，和希望减少两车总用时，选择会一样吗？</p>
     </div>
-    <p className={s.note}>教学算例仅比较这两种分工，忽略区内转场、充电、排队和返程。条形长度表示用时，绿色为东区，蓝色为西区，橙色为转场。</p>
+    <p className={s.note}>上图比较两种分工，忽略区内转场、充电、排队和返程。条形长度表示用时，绿色为东区，蓝色为西区，橙色为转场。</p>
+    {exhaustive && <Allocations transfer={transfer} />}
   </div>;
 }
 

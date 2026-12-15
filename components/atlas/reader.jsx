@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { atlasPath, findEntry, foundations, guides, labs, relatedLabs, roles, sections, sources, topics, trackFor } from "../../lib/atlas.js";
+import { lessons } from "../../content/fleet.js";
+import { fleetPath, fleetStages } from "../../lib/fleet.js";
 import { Dispatch, Offline } from "./labs.jsx";
 import s from "./atlas.module.css";
 
@@ -49,6 +51,10 @@ export function Topic({ topic }) {
         {route.topics.map((item) => <Link key={item.slug} href={atlasPath(item.slug)}
           aria-current={topic === item ? "page" : undefined}>{item.title}</Link>)}
       </div>
+      {fleetStages.filter((stage) => stage.topic === topic.slug).map((stage) =>
+        <Link key={stage.id} className={s.next} href={fleetPath(stage)}>
+          <span>Fleet 多机调度 · {stage.title}</span><strong>{stage.question} →</strong>
+        </Link>)}
       {cases.map((lab) => <ReadNext key={lab.slug} slug={lab.slug} label={"互动推演 · " + lab.label} />)}
       {topic.slug === "computing" && <Link className={s.next} href="/worlds/zustand">
         <span>开源项目 · Zustand</span><strong>动手追踪一次状态更新 →</strong></Link>}
@@ -79,11 +85,14 @@ export function Foundations() {
 
 function SourceRow({ id, hint, language }) {
   const related = topics.filter((topic) => topic.sources.includes(id));
+  const chapters = fleetStages.filter(stage => lessons[stage.id].reading.some(([key])=>key === id));
   return <li className={s.sourceRow}>
     <div><External id={id} />{language && <small>{language}</small>}</div>
     {hint && <p>{hint}</p>}
-    {related.length > 0 && <div className={s.tags}>{related.map((topic) =>
-      <Link key={topic.slug} href={atlasPath(topic.slug)}>{topic.title} →</Link>)}</div>}
+    {(related.length > 0 || chapters.length > 0) && <div className={s.tags}>
+      {related.map(topic => <Link key={topic.slug} href={atlasPath(topic.slug)}>{topic.title} →</Link>)}
+      {chapters.map(stage => <Link key={stage.id} href={fleetPath(stage)}>Fleet · {stage.title} →</Link>)}
+    </div>}
   </li>;
 }
 
@@ -116,6 +125,7 @@ export function Lab({ lab }) {
   return <div className={s.inner}>
     <Heading label={"互动推演　/　" + lab.label} title={lab.title}>{lab.summary}</Heading>
     <Experiment />
+    <Link className={s.more} href={lab.slug === "dispatch" ? "/fleet/dispatch" : "/fleet/recovery"}>回到 Fleet 学习路径，继续分析这组结果 →</Link>
     {lab.slug === "offline" && <section>
       <h2 className={s.blockTitle}>换个角度看断联</h2>
       <Readings items={roles} />

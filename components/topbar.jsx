@@ -1,9 +1,9 @@
 import Link from "next/link";
 
-const tabs = [["/", "项目地图"], ["/atlas", "知识全景"], ["/log", "航行日志"]];
+const tabs = [["/", "项目地图"], ["/atlas", "知识全景"], ["/fleet", "Fleet 路径"], ["/log", "航行日志"]];
 
 export function Topbar({ account, pathname = "/", xp = 0 }) {
-  const selected = pathname.startsWith("/worlds/") ? "/" : pathname.startsWith("/atlas/") ? "/atlas" : pathname;
+  const selected = pathname.startsWith("/worlds/") ? "/" : "/" + pathname.split("/")[1];
   return (
     <header className="topbar">
       <div className="topbar-inner">

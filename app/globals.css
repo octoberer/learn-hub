@@ -191,7 +191,7 @@ h3 { font-size: 1.12rem; }
   .map-caption { font-size: .875rem; }
   .account span { max-width: 4.5rem; }
 }
-@media (max-width: 880px) {
+@media (max-width: 1010px) {
   .topbar-inner { display: grid; grid-template-columns: 1fr auto; gap: .45rem; padding-top: .8rem; }
   .top-controls { grid-column: 2; grid-row: 1; gap: .35rem; }
   .top-stat { padding-inline: .4rem; }
@@ -216,6 +216,7 @@ h3 { font-size: 1.12rem; }
   .architecture li:nth-child(2)::after { content: none; }
 }
 @media (max-width: 390px) {
+  .tabs { gap: .3rem; font-size: .88rem; }
   .brand small { display: none; }
   .brand { font-size: 1.06rem; gap: .45rem; }
   .top-stat { font-size: .8rem; }
