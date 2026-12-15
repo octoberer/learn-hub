@@ -51,7 +51,8 @@ export function GameFrame({ account, children }) {
     }
   }
 
-  const xp = completedMissions(progress).reduce((sum, mission) => sum + mission.xp, 0);
+  const xp = completedMissions(progress).reduce((sum, mission) => sum + mission.xp, 0) +
+    Object.keys(progress.learning).length * 50;
   return (
     <GameContext.Provider value={{ progress, legacy, ready, save, setStatus }}>
       <Topbar account={account} pathname={pathname} xp={xp} />

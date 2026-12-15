@@ -34,7 +34,7 @@ export function Login({ session }) {
     ? "请在 Vercel 项目中配置飞书 App ID、App Secret 和 HTTPS 站点地址，再重新部署。"
     : "请先在项目的 .env 填写飞书 App ID 和 App Secret，再重启本地服务。";
   const message = Object.hasOwn(errors, loginError) ? errors[loginError]
-    : session.configured ? "使用飞书账号进入，继续你的关卡和航行记录。" : missing;
+    : session.configured ? "使用飞书账号进入知识全景、项目地图和航行日志。" : missing;
 
   return <>
     <Topbar />

@@ -2,7 +2,7 @@ import "./globals.css";
 
 export const metadata = {
   title: { default: "系统群岛", template: "%s · 系统群岛" },
-  description: "一套面向研发人员的技术闯关游戏。用实验和证据探索数据、通信、建模、验证与交付。",
+  description: "从割草机器人业务和开源项目出发，探索研发知识、技术原理和架构。",
 };
 
 export const viewport = { themeColor: "#101920" };

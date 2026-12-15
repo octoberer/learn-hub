@@ -3,14 +3,19 @@
 import { useState } from "react";
 import Link from "next/link";
 import { completedMissions, hasProgress } from "../lib/progress.js";
+import { worlds, levelKey, worldPath } from "../lib/worlds.js";
 import { useGame } from "./game-frame.jsx";
 import { Intro } from "./game-ui.jsx";
 
 const dateFormat = new Intl.DateTimeFormat("zh-CN", { dateStyle: "medium" });
 
-function exportLog(progress, done) {
+function exportLog(progress, done, learned) {
   const lines = ["# 系统群岛 · 航行日志", ""];
   if (progress.goal) lines.push("本次探索目标 · " + progress.goal, "");
+  for (const { world, level, date } of learned) {
+    lines.push("## " + world.project + " · " + level.title, "", dateFormat.format(new Date(date)),
+      "", level.goal, "", level.source.href, "");
+  }
   for (const mission of done) {
     const note = progress.notes[mission.id];
     lines.push("## " + mission.title, "", dateFormat.format(new Date(note.doneAt)), "", note.evidence, "");
@@ -29,6 +34,9 @@ export function Journal() {
   const [draft, setDraft] = useState(null);
   const [message, setMessage] = useState("");
   const done = completedMissions(progress);
+  const learned = worlds.flatMap((world) => world.levels.map((level) => ({
+    world, level, date: progress.learning[levelKey(world, level)],
+  }))).filter(({ date }) => date);
 
   function saveGoal(event) {
     event.preventDefault();
@@ -44,7 +52,7 @@ export function Journal() {
   }
 
   return <>
-    <Intro title="航行日志" subtitle="在这里保存自己的探索目标和已通关的实验记录。" />
+    <Intro title="航行日志" subtitle="回顾已经读懂的源码与原理，记录下一个想弄懂的问题。" />
     <div className="whole-list">
       {ready && !hasProgress(progress) && hasProgress(legacy) && <section className="panel">
         <h2>旧本地存档</h2><p className="muted region-lead">这个浏览器里有之前未绑定账号的游玩记录。</p>
@@ -55,15 +63,27 @@ export function Journal() {
         <form onSubmit={saveGoal}>
           <label htmlFor="goal">这轮想独立做成什么？</label>
           <textarea id="goal" name="goal" maxLength={120} rows={2} disabled={!ready}
-            placeholder="如：独立画出一个 App 功能的数据链路，并验证超时后的行为。"
+            placeholder="如：看懂状态库如何保存数据、通知变化和解除订阅。"
             value={draft ?? progress.goal} onChange={(event) => { setDraft(event.target.value); setMessage(""); }} />
           <button className="button primary" type="submit" disabled={!ready}>保存目标</button>{" "}
           <span className="good small" role="status">{message}</span>
         </form>
       </section>
-      {done.length ? <>
-        <div><button className="button" type="button" onClick={() => exportLog(progress, done)}>导出通关记录</button></div>
-        <div className="journal-grid">{done.map((mission) => {
+      {(learned.length > 0 || done.length > 0) && <div>
+        <button className="button" type="button" onClick={() => exportLog(progress, done, learned)}>导出通关记录</button>
+      </div>}
+      {learned.length > 0 ? <div className="journal-grid">{learned.map(({ world, level, date }) =>
+        <article className="panel journal-entry" key={levelKey(world, level)}>
+          <p className="muted small">{world.project} · {dateFormat.format(new Date(date))}</p>
+          <h2>{level.title}</h2>
+          <p>{level.goal}</p><Link href={worldPath(world, level)}>重温关卡</Link>
+        </article>)}</div> : <section className="panel journal-empty">
+        <h2>学习记录</h2><p className="muted">完成一个学习关卡后，可以从这里返回源码和演练。</p>
+        <Link className="button" href="/">前往项目地图</Link>
+      </section>}
+      {done.length > 0 && <section className="panel">
+        <div className="study-footer"><h2>旧版通关记录</h2><Link href="/map" className="source-link">旧版世界地图</Link></div>
+        <div className="journal-grid study-levels">{done.map((mission) => {
           const note = progress.notes[mission.id];
           return <article className="panel journal-entry" key={mission.id}>
             <h2>{mission.title}</h2>
@@ -71,9 +91,6 @@ export function Journal() {
             <p>{note.evidence}</p><Link href={`/quests/${mission.id}`}>查看关卡与步骤</Link>
           </article>;
         })}</div>
-      </> : <section className="panel journal-empty">
-        <h2>通关记录</h2><p className="muted">完成首关后，实验凭证会出现在这里。</p>
-        <Link className="button" href="/quests/trace">前往首关</Link>
       </section>}
     </div>
   </>;

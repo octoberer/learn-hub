@@ -1,0 +1,541 @@
+{
+  "routes": [
+    {
+      "id": "rtk",
+      "label": "日本 · RTK 版",
+      "title": "球场与设备",
+      "summary": "顺着养护人员的一天，追踪一条数据和一次升级。",
+      "topics": [
+        {
+          "slug": "industry",
+          "title": "行业与商业认知",
+          "question": "为什么球场买了机器，却没有减少人员？",
+          "concept": "人工干预与养护质量",
+          "scenario": "惠庭球场在厂商访谈中提到，机器人接手日常修剪后，养护团队得以腾出时间修补场地、改造发球区。人员数量没有减少，但过去外包的一部分工作能自己做了。",
+          "first": "球场经营者关心场地质量与开放时间，养护人员关心每天的作业安排。经销商如果还承接作业服务，也会关心跨场地调度和到场次数。",
+          "deeper": "用同样的养护标准比较两种方式。把建图、转场、接管和补割花费的时间也算进去，才能理解为什么两个覆盖面积相同的方案，人工成本会不同。",
+          "related": "scheduling",
+          "connection": "智能调度 · 作业窗口",
+          "reading": "先看有马球场的养护照片，再看惠庭把省下的时间用在哪里。两家球场的做法不代表所有客户。",
+          "sources": [
+            "arima",
+            "eniwa",
+            "toko"
+          ],
+          "exploratory": false
+        },
+        {
+          "slug": "computing",
+          "title": "计算机科学",
+          "question": "为什么网络恢复后，地图上的车反而退了几米？",
+          "concept": "采样顺序与本地缓存",
+          "scenario": "想象设备在断网期间保存了轨迹。网络恢复时，新的位置先到，较早的轨迹后到。若界面总用最后收到的位置更新车标，历史数据就可能把当前车标推回过去。",
+          "first": "区分采样时间、到达时间和显示时间。理解内存、持久化存储、消息队列和并发读写，才能描述一条位置记录从产生到绘制的全过程。",
+          "deeper": "实时车标重视新鲜度，历史轨迹重视完整性。思考队列积压时哪些记录可以合并，哪些要保留，以及设备重启后怎样识别新的采样序列。",
+          "related": "iot",
+          "connection": "设备通信 · 延迟补传",
+          "reading": "先读 Android 文档中本地和网络数据源的分工，再比较 ROS 2 对传感器数据的取舍。",
+          "sources": [
+            "and",
+            "qos"
+          ],
+          "exploratory": false
+        },
+        {
+          "slug": "iot",
+          "title": "通信与物联网",
+          "question": "“发送成功”究竟是谁确认的？",
+          "concept": "消息送达和设备反馈",
+          "scenario": "手机发出任务后，服务器可能已经接收，设备却暂时离线。即便设备收到了请求，它也可能因当前状态拒绝执行。把每一次确认的发出方写清楚，才能读懂界面里的“成功”。",
+          "first": "先认识车内 CAN 总线、近距离连接和云端消息各自连接谁。分清消息送达、业务受理、执行反馈与最终结果，这些事实发生在不同位置。",
+          "deeper": "追问哪些状态要保留最新值，哪些操作必须保留完整历史。设备影子能表达期望状态与上报状态，但一次性动作还需要标识和执行结果。",
+          "related": "architecture",
+          "connection": "系统设计 · 执行结果",
+          "reading": "对照 desired、reported 与动作反馈。前两者描述状态，动作结果回答某一次请求发生了什么。",
+          "sources": [
+            "can",
+            "shadow",
+            "action"
+          ],
+          "exploratory": false
+        },
+        {
+          "slug": "embedded",
+          "title": "电子与嵌入式",
+          "question": "为什么下载成功，现场仍在运行旧版？",
+          "concept": "固件启动与依赖关系",
+          "scenario": "一个更新包可以包含多个组件。下载、校验、写入、启动和启动后确认是不同阶段。某个组件启动失败后可能保留旧版本，平台仍需知道每个组件实际运行的版本。",
+          "first": "从芯片、非易失存储、引导程序和固件入手。先画清楚上电后谁选择程序、程序放在哪里、谁能报告版本，再读升级方案。",
+          "deeper": "学习版本清单、硬件兼容、组件依赖、断电恢复与回退。假设新 App 依赖新版固件才有的字段，分别推演先更新手机和先更新机器的结果。",
+          "related": "iot",
+          "connection": "物联网 · 版本上报",
+          "reading": "在 Mender 的 Artifact 文档里找 Provides 和 Depends，理解已有能力与待安装包之间的关系。",
+          "sources": [
+            "fw",
+            "mend"
+          ],
+          "exploratory": false
+        }
+      ]
+    },
+    {
+      "id": "laser",
+      "label": "欧美 · 激光版",
+      "title": "环境与单机",
+      "summary": "从地图上的一棵树，走到机器的感知与决策。",
+      "topics": [
+        {
+          "slug": "geometry",
+          "title": "空间计算与地理信息",
+          "question": "车走过的地方都能算作已割区域吗？",
+          "concept": "区域相交与重复覆盖",
+          "scenario": "地图上画的是一条轨迹，草坪上留下的是有宽度的作业带。机器可能只在转场，作业带也可能互相重叠。只把里程乘以割幅，容易把同一块草算上两次。",
+          "first": "认识点、线、多边形、坐标参考系与长度单位。计算面积前先确认坐标含义，手机画面的像素和经纬度数值都不能直接当成米。",
+          "deeper": "将处于作业状态的轨迹估算为有宽度的区域，合并重叠，再与目标区求交。结果是几何覆盖估计，现场割草质量还需要其他证据。",
+          "related": "scheduling",
+          "connection": "调度 · 剩余工作量",
+          "reading": "先看 PostGIS 对面积单位的解释，再对照 Fields2Cover 如何分开衡量覆盖与重复覆盖。",
+          "sources": [
+            "area",
+            "inter",
+            "field"
+          ],
+          "exploratory": false
+        },
+        {
+          "slug": "perception",
+          "title": "定位与环境感知",
+          "question": "雷达量到的距离很准，地图为什么还会偏？",
+          "concept": "车身朝向与测量时间",
+          "scenario": "机器人转弯时，如果把半秒前的测量与现在的朝向组合，静止物体也可能在地图上移动。位置误差可以来自测量、安装关系、时间对齐或车身姿态估计。",
+          "first": "先区分定位、建图与障碍物感知。认识卫星定位、激光测距、轮速和惯性测量各自提供的信息，以及传感器与车体之间的相对位置。",
+          "deeper": "学习坐标变换、里程计漂移、标定、误差传播和多传感器融合。想一想，地图对位置的全局修正为什么有时会与局部运动的连续性发生冲突。",
+          "related": "simulation",
+          "connection": "数据回放 · 时间对齐",
+          "reading": "读坐标系资料时只追踪 map、odom、base_link 三个名字。再看观测如何变成规划器使用的地图。",
+          "sources": [
+            "frame",
+            "cost",
+            "cam"
+          ],
+          "exploratory": false
+        },
+        {
+          "slug": "robotics",
+          "title": "机器人学",
+          "question": "检测、停车、绕行和恢复分别解决什么问题？",
+          "concept": "路径跟踪与行为决策",
+          "scenario": "前方出现一辆停靠的球车。感知给出占用区域，规划要判断有没有可行路径，控制使车体跟随路径。上层任务还要记住哪些区域没割完，以及何时可以继续。",
+          "first": "理解传感、决策、执行、反馈之间的循环。用运动学解释“能不能转过来”，用反馈控制解释“偏离路线后怎样修正”。",
+          "deeper": "用状态机描述允许的状态变化，用行为树组织条件、动作和恢复分支。区分“车暂时没动”“任务暂停”和“任务结束”，再比较每一种对剩余进度的影响。",
+          "related": "architecture",
+          "connection": "软件架构 · 任务状态",
+          "reading": "对比 Nav2 中最简单的导航和带恢复行为的导航，观察增加了哪些判断条件。",
+          "sources": [
+            "nav",
+            "action"
+          ],
+          "exploratory": false
+        },
+        {
+          "slug": "vision",
+          "title": "人工智能",
+          "question": "视觉带来什么新信息，怎样知道它有用？",
+          "concept": "误报、漏检与数据划分",
+          "scenario": "假设未来希望区分枯草、阴影和障碍物。先比较图像能提供的外观线索和已有距离信息，再考虑两者怎样配合。单次演示无法说明逆光、雨后和新场地上的表现。",
+          "first": "认识图像分类、目标检测、语义分割。分类回答画面里主要是什么，检测找出目标位置，分割进一步标出哪些像素属于同一类。",
+          "deeper": "把漏检与误报分开统计。若同一段视频的相邻画面同时出现在训练集和测试集，成绩可能过于乐观。按场地或采集批次分开，才更接近检验迁移能力。",
+          "related": "perception",
+          "connection": "感知 · 传感器互补",
+          "reading": "从分类阈值看两类错误如何变化。是否引入视觉，还要结合数据覆盖、算力、延迟与风险判断。",
+          "sources": [
+            "ai",
+            "prec",
+            "group"
+          ],
+          "exploratory": true
+        }
+      ]
+    },
+    {
+      "id": "fleet",
+      "label": "Fleet · 多机调度",
+      "title": "任务与车队",
+      "summary": "拆开一项作业，看看多台机器怎样分工与协作。",
+      "topics": [
+        {
+          "slug": "architecture",
+          "title": "软件工程与架构",
+          "question": "换一台车继续割，原任务就失败了吗？",
+          "concept": "作业目标与单次执行",
+          "scenario": "假设甲车完成东区一部分后退出，乙车接手。把场地作业、分配关系和单次执行分开描述，就能够同时保留“甲车这一次已中断”和“东区作业仍在继续”两个事实。",
+          "first": "先辨认业务中哪些对象需要长期保留身份，哪些只是瞬间发生的事件。用状态图描述改变状态所需的事件、判断条件和结果。",
+          "deeper": "比较两种设计。若业务永远只关心单次运行，简单记录可能足够。若允许换车、补割或追溯，就要考虑同一工作目标下如何保留多次尝试，避免重复累计进度。",
+          "related": "distributed",
+          "connection": "分布式系统 · 重试",
+          "reading": "先读送餐机器人装载时被当作空闲的讨论，再问“现场已经占用”怎样进入任务模型。",
+          "sources": [
+            "hotel",
+            "state",
+            "action"
+          ],
+          "exploratory": false
+        },
+        {
+          "slug": "scheduling",
+          "title": "运筹学与智能调度",
+          "question": "平均分面积，为什么全场反而更晚完成？",
+          "concept": "完工时间与转场代价",
+          "scenario": "面积一样的两块草地，可能有不同的转弯次数、坡度和转场距离。单机覆盖规划先估算每块地怎样走，多机分配再决定哪台车何时去做。两者会互相影响。",
+          "first": "把目标和约束分开。目标可以是让最后一台车更早结束，约束可以是电量、可通行区域和时间窗口。尽量少走路与尽量早完工可能产生不同分工。",
+          "deeper": "比较固定分区、按代价分配与动态重排。Open-RMF 的调度器可以比较各车队的报价，充电也可以进入计划。迁移到草坪时还要考虑割幅和未覆盖区域。",
+          "related": "geometry",
+          "connection": "空间计算 · 作业路径",
+          "reading": "先看农业项目如何评价一次掉头，再看 Open-RMF 和 OR-Tools 如何比较分配方案。",
+          "sources": [
+            "field",
+            "rmf",
+            "ort"
+          ],
+          "exploratory": false
+        },
+        {
+          "slug": "distributed",
+          "title": "分布式系统与云计算",
+          "question": "平台没收到回复，可以立刻改派吗？",
+          "concept": "超时、重试与执行权",
+          "scenario": "甲车可能没收到任务，也可能正在作业，只是确认消息丢了。两个场景在平台上都叫超时，现实后果却不同。立刻派乙车去同一片地，可能造成重复作业或冲突。",
+          "first": "从超时、重试、请求标识与幂等入手。幂等让同一请求的重复处理不额外产生一次业务效果。新的一次补割，即使地块一样，也可能有新的意图。",
+          "deeper": "分开讨论消息去重和执行权。平台记录了新分配，不等于离线旧车已经停止。要说明旧授权何时失效、设备如何遵守约束、证据不足时怎样保留不确定性。",
+          "related": "iot",
+          "connection": "设备通信 · 断联行为",
+          "reading": "读 AWS 的迟到请求案例。再考虑同一个标识配上新的参数，服务该怎样判断用户意图。",
+          "sources": [
+            "idem",
+            "shadow",
+            "tr"
+          ],
+          "exploratory": false
+        },
+        {
+          "slug": "simulation",
+          "title": "仿真与数字孪生",
+          "question": "如何知道当时发生了什么，再比较另一个方案？",
+          "concept": "观测记录与环境模型",
+          "scenario": "把轨迹、传感器与任务事件对到同一时间线上，可以重看一次停机。要问“如果当时换一条路线会怎样”，还要建立能够响应新动作的环境模型。",
+          "first": "记录与回放帮助复原观测，仿真用于改变条件并观察结果。若要把模型当作具体设备的数字孪生，还需说明真实设备、版本、状态与模型如何对应和更新。",
+          "deeper": "学习时钟对齐、事件关联、噪声建模和仿真误差。比较同一场景中的现场记录与模拟结果，指出哪些结论对轮胎打滑、地形或传感器误差特别敏感。",
+          "related": "robotics",
+          "connection": "机器人学 · 动作反馈",
+          "reading": "从 Yard Robotics 的现场可视化看起。再读 Gazebo 的传感器示例，找出模拟额外引入的假设。",
+          "sources": [
+            "yard",
+            "gaz",
+            "tr"
+          ],
+          "exploratory": false
+        }
+      ]
+    }
+  ],
+  "labs": [
+    {
+      "slug": "dispatch",
+      "label": "两车分工",
+      "title": "两台车分得越均匀，完工就越早吗？",
+      "summary": "拖动转场时间，比较两种分工的完工时间和两车总用时。",
+      "related": [
+        "scheduling",
+        "geometry",
+        "industry"
+      ]
+    },
+    {
+      "slug": "offline",
+      "label": "断联时间线",
+      "title": "设备断联后，谁知道任务已经完成？",
+      "summary": "切换四个时刻，对照手机、平台和机器掌握的事实。",
+      "related": [
+        "iot",
+        "distributed",
+        "simulation"
+      ]
+    }
+  ],
+  "foundations": [
+    {
+      "question": "两套坐标怎么对齐？",
+      "title": "线性代数",
+      "body": "车体转向后，同一个向量在地图坐标系中的分量会改变。先认识旋转与平移，再看传感器的安装位置。",
+      "target": "geometry"
+    },
+    {
+      "question": "同一棵树为何有一团点？",
+      "title": "概率与统计",
+      "body": "平均值描述中心，离散程度描述波动。再多的重复测量，也不保证消除安装角度造成的系统偏差。",
+      "target": "perception"
+    },
+    {
+      "question": "最近的地块就最先到吗？",
+      "title": "图论",
+      "body": "把通道交叉点画成节点、可行道路画成边，用行驶时间作为权重。直线最近的两点可能隔着一片池塘。",
+      "target": "scheduling"
+    },
+    {
+      "question": "最短里程等于最快收工吗？",
+      "title": "运筹学",
+      "body": "比较总和与最大值。若客户需要所有区域在开场前完成，就要特别关注最后完工的那台车。",
+      "target": "dispatch"
+    },
+    {
+      "question": "车为什么沿路径来回摆动？",
+      "title": "控制论",
+      "body": "看目标、实际位置与修正动作的关系。响应延迟与修正幅度都会影响结果，单看规划线难以判断。",
+      "target": "robotics"
+    },
+    {
+      "question": "各端正常，整体为何出错？",
+      "title": "系统工程",
+      "body": "先找各端的假设。在 App 意味着请求已受理的状态，在另一端可能被解释成动作已完成。",
+      "target": "offline"
+    },
+    {
+      "question": "弱网时，哪些数据能压缩？",
+      "title": "信息论与编码",
+      "body": "先区分可还原原始值的无损编码与允许误差的有损编码。对预览足够的精度，未必适合轨迹复盘。",
+      "target": "iot"
+    },
+    {
+      "question": "一个绿色圆点能说明什么？",
+      "title": "人机交互",
+      "body": "看操作者要做的决定。连接状态、数据新鲜度和任务进度含义不同，只靠一个颜色容易让人误读。",
+      "target": "computing"
+    }
+  ],
+  "roles": [
+    {
+      "title": "App 方向",
+      "question": "最后一次可信的状态怎样呈现？",
+      "body": "本地缓存可以让地图继续显示。标明更新时间，才能让人知道地图上显示的是历史位置。",
+      "target": "computing"
+    },
+    {
+      "title": "车端方向",
+      "question": "重启后还记得什么？",
+      "body": "区分暂存在内存里的反馈和已经持久化的记录，考虑重启后还可恢复哪些事实。",
+      "target": "embedded"
+    },
+    {
+      "title": "后端方向",
+      "question": "同一份完成结果到了两次怎么办？",
+      "body": "先识别同一次执行，避免重复累计面积。补割产生的新执行需要保留自己的身份。",
+      "target": "architecture"
+    },
+    {
+      "title": "系统设计",
+      "question": "另派一台车会发生什么？",
+      "body": "把“没有收到消息”和“已经停机”分别推演。确认哪些决定需要先取得现场证据。",
+      "target": "distributed"
+    }
+  ],
+  "guides": [
+    {
+      "title": "看现场如何安排一天",
+      "items": [
+        {
+          "source": "sapp",
+          "hint": "找 10 台机器分别在什么时间割球道和高草区。",
+          "language": "日文"
+        },
+        {
+          "source": "eniwa",
+          "hint": "看球场怎样用节省的时间，以及经销商怎样参与设置。",
+          "language": "日文"
+        },
+        {
+          "source": "yard",
+          "hint": "看轨迹、禁入区与机器状态如何同时呈现在场景里。",
+          "language": "英文"
+        }
+      ]
+    },
+    {
+      "title": "看一条数据如何变成判断",
+      "items": [
+        {
+          "source": "and",
+          "hint": "读“本地数据源”，想想离线地图可以承诺什么。",
+          "language": "中文"
+        },
+        {
+          "source": "shadow",
+          "hint": "比较 desired 与 reported，再读时间戳。",
+          "language": "中文"
+        },
+        {
+          "source": "mend",
+          "hint": "搜 Provides 和 Depends，分清提供能力与安装前提。",
+          "language": "英文"
+        }
+      ]
+    },
+    {
+      "title": "看一台机器怎样认识环境",
+      "items": [
+        {
+          "source": "frame",
+          "hint": "先读 odom 和 map 的差别，理解连续性与漂移。",
+          "language": "英文"
+        },
+        {
+          "source": "nav",
+          "hint": "从最简单的树开始，比较增加恢复动作后的分支。",
+          "language": "英文"
+        },
+        {
+          "source": "gaz",
+          "hint": "看激光传感器示例，辨认模拟的量和真实测量的差异。",
+          "language": "英文"
+        }
+      ]
+    },
+    {
+      "title": "看多机怎样分工",
+      "items": [
+        {
+          "source": "field",
+          "hint": "找到 SG objective functions，比较覆盖率和掉头次数。",
+          "language": "英文"
+        },
+        {
+          "source": "ort",
+          "hint": "先看开头的目标选择，再读图中的多条车辆路线。",
+          "language": "中文"
+        },
+        {
+          "source": "rmf",
+          "hint": "找 BidProposal，理解完工时间、成本和回充的关系。",
+          "language": "英文"
+        }
+      ]
+    }
+  ],
+  "sources": {
+    "sapp": {
+      "title": "真驹内球场 · 养护人员访谈",
+      "url": "https://www.husqvarna.com/jp/learn-and-discover/sapporo-country-ceora-customer-testimonials/"
+    },
+    "eniwa": {
+      "title": "惠庭球场 · 经销商与现场分工",
+      "url": "https://www.husqvarna.com/jp/learn-and-discover/eniwa-country-ceora-customer-testimonials/"
+    },
+    "arima": {
+      "title": "有马球场 · 养护实景",
+      "url": "https://www.arimacc.jp/management/"
+    },
+    "toko": {
+      "title": "东光 · 季节性养护服务",
+      "url": "https://toukoulawn.com/golf/"
+    },
+    "and": {
+      "title": "Android · 离线优先应用",
+      "url": "https://developer.android.com/topic/architecture/data-layer/offline-first?hl=zh-cn"
+    },
+    "shadow": {
+      "title": "AWS IoT · 设备影子",
+      "url": "https://docs.aws.amazon.com/zh_cn/iot/latest/developerguide/device-shadow-document.html"
+    },
+    "state": {
+      "title": "W3C · 状态图与事件",
+      "url": "https://www.w3.org/TR/scxml/"
+    },
+    "action": {
+      "title": "ROS 2 · 长时动作",
+      "url": "https://design.ros2.org/articles/actions.html"
+    },
+    "can": {
+      "title": "Zephyr · CAN 控制器",
+      "url": "https://docs.zephyrproject.org/latest/hardware/peripherals/can/controller.html"
+    },
+    "fw": {
+      "title": "Zephyr · 固件更新",
+      "url": "https://docs.zephyrproject.org/latest/services/device_mgmt/dfu.html"
+    },
+    "mend": {
+      "title": "Mender · 更新包与依赖",
+      "url": "https://docs.mender.io/overview/artifact"
+    },
+    "qos": {
+      "title": "ROS 2 · 消息服务质量",
+      "url": "https://design.ros2.org/articles/qos.html"
+    },
+    "nav": {
+      "title": "Nav2 · 行为树",
+      "url": "https://docs.nav2.org/rolling/getting_started/nav2_behavior_trees/"
+    },
+    "cost": {
+      "title": "Nav2 · 环境表示",
+      "url": "https://docs.nav2.org/rolling/getting_started/navigation_concepts/environmental_representation/"
+    },
+    "frame": {
+      "title": "ROS · 移动机器人坐标系",
+      "url": "https://github.com/ros-infrastructure/rep/blob/master/rep-0105.rst"
+    },
+    "area": {
+      "title": "PostGIS · 面积及单位",
+      "url": "https://postgis.net/docs/ST_Area.html"
+    },
+    "inter": {
+      "title": "PostGIS · 区域相交",
+      "url": "https://postgis.net/docs/ST_Intersection.html"
+    },
+    "cam": {
+      "title": "OpenCV · 相机标定",
+      "url": "https://docs.opencv.org/4.x/dc/dbb/tutorial_py_calibration.html"
+    },
+    "ai": {
+      "title": "scikit-learn · 分类阈值",
+      "url": "https://scikit-learn.org/stable/modules/classification_threshold.html"
+    },
+    "group": {
+      "title": "按组划分数据集",
+      "url": "https://scikit-learn.org/stable/modules/cross_validation.html#group-k-fold"
+    },
+    "prec": {
+      "title": "scikit-learn · 精确率与召回率",
+      "url": "https://scikit-learn.org/stable/modules/generated/sklearn.metrics.precision_recall_curve.html"
+    },
+    "field": {
+      "title": "Fields2Cover · 覆盖目标",
+      "url": "https://fields2cover.github.io/source/tutorials/objective_functions.html"
+    },
+    "ort": {
+      "title": "OR-Tools · 车辆路线",
+      "url": "https://developers.google.com/optimization/routing/vrp?hl=zh-cn"
+    },
+    "rmf": {
+      "title": "Open-RMF · 任务分配",
+      "url": "https://osrf.github.io/ros2multirobotbook/task.html"
+    },
+    "hotel": {
+      "title": "Open-RMF · 酒店送餐讨论",
+      "url": "https://discourse.openrobotics.org/t/setting-robot-to-temporarily-unavailable-to-be-assigned-a-task-188/44694"
+    },
+    "idem": {
+      "title": "AWS · 幂等与重试",
+      "url": "https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/"
+    },
+    "tr": {
+      "title": "OpenTelemetry · 跨服务追踪",
+      "url": "https://opentelemetry.io/docs/concepts/signals/traces/"
+    },
+    "gaz": {
+      "title": "Gazebo · 模拟传感器",
+      "url": "https://gazebosim.org/docs/harmonic/sensors/"
+    },
+    "yard": {
+      "title": "Yard Robotics · 割草实录",
+      "url": "https://foxglove.dev/customers/yard-robotics"
+    }
+  }
+}

@@ -1,7 +1,10 @@
-import { WorldMap } from "../../components/world-map.jsx";
+import { currentSession } from "../../lib/current-session.js";
+import { ProjectMap } from "../../components/learning-world.jsx";
+import { AtlasPreview } from "../../components/atlas/overview.jsx";
 
-export const metadata = { title: "世界地图" };
+export const metadata = { title: "项目地图" };
 
-export default function MapPage() {
-  return <WorldMap />;
+export default async function MapPage() {
+  if (!(await currentSession()).account) return null;
+  return <ProjectMap><AtlasPreview /></ProjectMap>;
 }
