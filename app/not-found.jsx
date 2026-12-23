@@ -1,15 +1,11 @@
 import Link from "next/link";
-import { Topbar } from "../components/topbar.jsx";
+import { Mark } from "../components/icons.jsx";
 
 export default function NotFound() {
-  return <>
-    <Topbar />
-    <main className="shell">
-      <section className="panel journal-empty">
-        <h1>找不到这个关卡</h1>
-        <p className="muted">回到地图可以查看当前可访问的区域。</p>
-        <Link className="button primary" href="/">返回世界地图</Link>
-      </section>
-    </main>
-  </>;
+  return <main className="login">
+    <Mark size={48} />
+    <h1>未找到该页面</h1>
+    <p>这条链接可能已失效，试试按关键词搜索资料。</p>
+    <Link className="button" href="/">返回资料库</Link>
+  </main>;
 }

@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
-import { Topbar } from "./topbar.jsx";
+import { Mark, Icon } from "./icons.jsx";
 import { legacyPath, safeReturnPath } from "../lib/paths.js";
 
 const errors = {
@@ -34,19 +34,17 @@ export function Login({ session }) {
     ? "请在 Vercel 项目中配置飞书 App ID、App Secret 和 HTTPS 站点地址，再重新部署。"
     : "请先在项目的 .env 填写飞书 App ID 和 App Secret，再重启本地服务。";
   const message = Object.hasOwn(errors, loginError) ? errors[loginError]
-    : session.configured ? "使用飞书账号进入知识全景、项目地图和航行日志。" : missing;
+    : session.configured ? "" : missing;
 
-  return <>
-    <Topbar />
-    <main className="shell">
-      <div className="login-shell">
-        <section className="panel login-card" aria-labelledby="login-title">
-          <div className="login-mark" aria-hidden="true"><span className="emblem"><i /></span></div>
-          <h1 id="login-title">登录系统群岛</h1>
-          <p className="muted" role="status">{message}</p>
-          {session.configured && <a className="button primary" href={target.href}>使用飞书登录</a>}
-        </section>
-      </div>
-    </main>
-  </>;
+  return <main className="login">
+    <Mark size={50} />
+    <h1>登录 Learn Hub</h1>
+    <section className="login-card">
+      <h2>割草机器人研发资料库</h2>
+      <p>按业务问题查找技术原文，收藏资料，记录自己的想法。</p>
+      {message && <p className="login-error" role="alert">{message}</p>}
+      {session.configured && <a className="button green" href={target.href}>使用飞书登录<Icon name="arrow" /></a>}
+    </section>
+    <p className="login-foot">请使用已获应用访问权限的飞书账号</p>
+  </main>;
 }

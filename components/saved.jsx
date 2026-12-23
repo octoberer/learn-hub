@@ -1,0 +1,62 @@
+"use client";
+
+import Link from "next/link";
+import { useSearchParams } from "next/navigation";
+import { exportText } from "../lib/records.js";
+import { Icon } from "./icons.jsx";
+import { useLibrary } from "./frame.jsx";
+import { SourceRow, Empty } from "./rows.jsx";
+
+export function Saved({ sources, topics }) {
+  const { records, archive, ready } = useLibrary();
+  const params = useSearchParams();
+  const starred = sources.filter(s => records[s.id]?.saved);
+  const notes = sources.filter(s => records[s.id]?.note?.trim());
+  const recent = sources.filter(s => records[s.id]?.opened).sort((a, b) => records[b.id].opened - records[a.id].opened);
+  const groups = [
+    { id: "stars", title: "我的收藏", emptyTitle: "暂无收藏", icon: "star", items: starred, empty: "在资料旁点星标，就可以在这里找到原文。" },
+    { id: "notes", title: "我的笔记", emptyTitle: "暂无笔记", icon: "edit", items: notes, empty: "打开资料库中的问题，就能在原文下方写笔记。" },
+    { id: "recent", title: "最近打开", emptyTitle: "暂无打开记录", icon: "history", items: recent, empty: "在本站打开过的外部原文会显示在这里。" },
+  ];
+  if (archive.length) groups.push({ id: "archive", title: "早期笔记", icon: "archive", items: archive });
+  const group = groups.find(g => g.id === params.get("tab")) ||
+    groups.find(g => g.items.length) || groups[0];
+
+  function download() {
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(new Blob([exportText(sources, records, archive)], { type: "text/markdown;charset=utf-8" }));
+    link.download = "Learn-Hub-我的资料.md";
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+  }
+
+  return <div className="directory">
+    <aside className="sidebar">
+      <nav aria-label="个人记录">
+        <h2>我的资料</h2>
+        <div className="side-items">
+          {groups.map(g => <Link className="side-link" key={g.id} href={"/saved?tab=" + g.id} aria-current={group === g ? "page" : undefined}>
+            <Icon name={g.icon} size={17} />{g.title}{ready && <span className="counter">{g.items.length}</span>}
+          </Link>)}
+        </div>
+      </nav>
+    </aside>
+    <section className="directory-main">
+      <div className="heading"><h1>{group.title}</h1>
+        <button className="button" onClick={download} disabled={!starred.length && !notes.length && !archive.length}>
+          <Icon name="download" />导出收藏和笔记
+        </button>
+      </div>
+      <p className="description">按飞书账号保存在当前浏览器，换设备前请先导出。</p>
+      {!ready ? <p role="status">正在读取本机记录…</p> :
+        !group.items.length ? <Empty title={group.emptyTitle} icon={group.icon}>
+          <p>{group.empty}</p><Link className="button" href="/">浏览资料库</Link>
+        </Empty> :
+        group.id === "archive" ? <ul className="source-list">{archive.map(item =>
+          <li className="archived" key={item.label}><h3>{item.label}</h3><p>{item.text}</p></li>
+        )}</ul> : <ul className="source-list">{group.items.map(source =>
+          <SourceRow key={source.id} source={source} topics={topics} personal={group.id} from={"?from=saved&tab=" + group.id} />
+        )}</ul>}
+    </section>
+  </div>;
+}

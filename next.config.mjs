@@ -1,5 +1,18 @@
 const config = {
   poweredByHeader: false,
+  async redirects() {
+    return [
+      ["/log", "/saved"],
+      ["/map", "/"],
+      ["/quests/:path*", "/"],
+      ["/worlds/:path*", "/"],
+      ["/fleet/:stage", "/fleet"],
+      ["/atlas/:slug(industry|architecture|scheduling|distributed|simulation|dispatch)", "/fleet"],
+      ["/atlas/:slug(geometry|perception|robotics|vision)", "/laser"],
+      ["/atlas/:slug(computing|iot|embedded|offline)", "/rtk"],
+      ["/atlas/:path*", "/"],
+    ].map(([source, destination]) => ({ source, destination, permanent: false }));
+  },
   async headers() {
     return [{
       source: "/:path*",

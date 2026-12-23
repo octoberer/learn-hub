@@ -1,0 +1,34 @@
+const paths = {
+  book: "M12 6c-3-2.4-6-2.5-10-1v14c4-1.5 7-1.4 10 1 3-2.4 6-2.5 10-1V5c-4-1.5-7-1.4-10 1Zm0 0v14",
+  layers: "m12 3 10 5-10 5L2 8l10-5ZM2 12l10 5 10-5M2 16l10 5 10-5",
+  branch: "M8 5.5a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0Zm13 0a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0ZM8 18.5a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0ZM5.5 8v8m13-8c0 6-9 3-13 8",
+  satellite: "M4 8.5a11.5 11.5 0 0 0 11.5 11.5ZM7 16l-4 5h11M10 13l5-5m-1-2 3 3m-2-7a8 8 0 0 1 7 7",
+  scan: "M3 8V4h5m8 0h5v4m0 8v4h-5m-8 0H3v-4m-1-4h20m-14-3 4-2 4 2m0 6-4 2-4-2",
+  star: "m12 2 3 6.45 7 .95-5.15 4.98L18.15 21 12 17.75 5.85 21l1.3-6.62L2 9.4l7-.95L12 2Z",
+  search: "M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0ZM16 16l5 5",
+  down: "m6 9 6 6 6-6",
+  arrow: "M4 12h16m-6-6 6 6-6 6",
+  back: "M20 12H4m6-6-6 6 6 6",
+  open: "M14 4h6v6m0-6L10 14m1-9H4v15h15v-7",
+  edit: "M12 4H4v16h16v-8M17 4l3 3M9 12 19 2l3 3-10 10-4 1 1-4Z",
+  history: "M3 5v5h5m-5 0a9 9 0 1 1 1.5 7M12 7v6l3 2",
+  download: "M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4",
+  check: "m4 12 5 5L20 6",
+  clear: "M6 6l12 12M6 18 18 6",
+  logout: "M11 4H4v16h7m-1-8h11m-5-5 5 5-5 5",
+  archive: "M3 3h18v5H3V3ZM5 8v13h14V8m-9 5h4",
+};
+
+export function Icon({ name, size = 16, filled = false }) {
+  return <svg className="icon" width={size} height={size} viewBox="0 0 24 24" fill={filled ? "currentColor" : "none"}
+    stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d={paths[name]} />
+  </svg>;
+}
+
+export function Mark({ size = 32 }) {
+  return <svg aria-hidden="true" width={size} height={size} viewBox="0 0 32 32" className="mark">
+    <rect width="32" height="32" rx="8" fill="#1f2328" />
+    <path d="M6.5 8.5q5-1.1 9.5 2.1 4.5-3.2 9.5-2.1V22q-5-1.1-9.5 2.1Q11.5 20.9 6.5 22zM16 10.6v13.5" fill="none" stroke="#fff" strokeWidth="2" strokeLinejoin="round"/>
+  </svg>;
+}
