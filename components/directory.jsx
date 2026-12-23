@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef } from "react";
-import { filterSources, topicPath } from "../lib/library.js";
+import { filterSources, networkPath, topicPath } from "../lib/library.js";
 import { groups, products } from "../content/topics.js";
 import { Icon } from "./icons.jsx";
 import { SourceRow, Empty } from "./rows.jsx";
@@ -94,7 +94,10 @@ export function Directory({ sources, topics, active, warning }) {
     <section className="directory-main">
       <div className="heading">
         <div className="title-line"><h1>{active?.name || "全部资料"}</h1><span className="counter">{scope.length}</span></div>
-        <Link href={"/upload" + (uploadParams.size ? "?" + uploadParams : "")} className="button green"><Icon name="upload" />上传资料</Link>
+        <div className="catalog-actions">
+          {results.length > 0 && <Link className="button" href={networkPath(results[0].id)} title={"从「" + results[0].title + "」探索关联"}><Icon name="network" />关系图</Link>}
+          <Link href={"/upload" + (uploadParams.size ? "?" + uploadParams : "")} className="button green"><Icon name="upload" />上传资料</Link>
+        </div>
       </div>
       <p className="description">{active?.description || "按知识主题查找原文，或选择产品线缩小范围。点开问题可查看关联资料和笔记。"}</p>
       {warning && <p className="warning" role="alert">{warning}</p>}

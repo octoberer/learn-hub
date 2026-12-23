@@ -7,6 +7,7 @@ import { groups, products, topics } from "../content/topics.js";
 import { extensions, fileInfo, languages, normalizeUpload, partSize, validatePublication } from "../lib/upload.js";
 import { sourcePath } from "../lib/library.js";
 import { Icon } from "./icons.jsx";
+import { RelationFields } from "./relations.jsx";
 
 async function send(url, init) {
   const response = await fetch(url, init);
@@ -23,7 +24,7 @@ export function Upload({ options, warning, mode }) {
   const [error, setError] = useState("");
   const [progress, setProgress] = useState(null);
   const [selected, setSelected] = useState(() => topics.filter(t => t.id === params.get("topic")).map(t => t.id));
-  const [related, setRelated] = useState(() => options.filter(t => t.id === params.get("related")).map(t => t.id));
+  const [related, setRelated] = useState(() => options.filter(t => t.id === params.get("related")).map(t => [t.id, ""]));
   const [drag, setDrag] = useState(false);
   const busy = progress !== null;
   const activeProduct = params.get("product");
@@ -53,7 +54,7 @@ export function Upload({ options, warning, mode }) {
       if (type === "file" && !file) throw new Error("请选择要上传的文件。");
       const data = normalizeUpload({
         ...Object.fromEntries(form), title, topics: selected, products: form.getAll("products"),
-        related: related.map(id => [id, form.get("reason-" + id)]),
+        related,
         file: type === "file" ? { name: file.name, size: file.size } : undefined,
       }, options);
       validatePublication(data, options);
@@ -138,16 +139,8 @@ export function Upload({ options, warning, mode }) {
               {products.map(p => <label className="tick" key={p.id}><input type="checkbox" name="products" value={p.id} defaultChecked={p.id === activeProduct} />{p.name}</label>)}
             </section>
             <section>
-              <h2>关联资料 <small>选填，最多 3 份</small></h2>
-              <p>关联后，两份资料都能找到对方。</p>
-              <select aria-label="添加关联资料" value="" disabled={busy || related.length >= 3} onChange={e => setRelated([...related, e.target.value])}>
-                <option value="" disabled>从资料库选择</option>
-                {options.map(o => <option key={o.id} value={o.id} disabled={related.includes(o.id)}>{o.title}</option>)}
-              </select>
-              {related.map(id => <div className="chosen-item" key={id}>
-                <div>{options.find(o => o.id === id).title}<button type="button" aria-label="移除关联" onClick={() => setRelated(related.filter(v => v !== id))}><Icon name="clear" /></button></div>
-                <input name={"reason-" + id} aria-label="关联理由" placeholder="选填，说明两者的联系" maxLength={120} />
-              </div>)}
+              <h2>关联资料 <small>选填</small></h2>
+              <RelationFields options={options} rows={related} onChange={setRelated} />
             </section>
           </aside>
         </div>

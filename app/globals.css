@@ -265,7 +265,19 @@ textarea:focus { background: #fff; }
 .catalog .filter span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .credit { color: var(--muted); font-size: 12px; padding-top: 5px; }
 .mobile-topics { display: none; }
-.related .button.add-related { margin-top: 12px; line-height: 20px; color: var(--ink); font-weight: 500; }
+.catalog-actions, .relation-actions, .relation-head { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.relation-head { justify-content: space-between; }
+.relation-head h2 { margin: 0; }
+.related .button { line-height: 20px; font-weight: 500; padding: 5px 9px; }
+.relation-actions { margin-top: 14px; }
+.relation-kind, .related .relation-kind { display: inline-block; width: fit-content; color: var(--muted); background: var(--subtle); border: 1px solid var(--hairline); border-radius: 5px; font-size: 12px; padding: 0 6px; }
+.related .relation-kind { display: block; margin-bottom: 6px; }
+.relation-edit { width: 100%; }
+.relation-edit fieldset { padding: 0; margin: 8px 0; min-width: 0; border: none; }
+.relation-edit legend { padding: 0; font-weight: 600; }
+.relation-edit p { font-size: 12px; margin: 6px 0 12px; }
+.relation-edit :is(input,select) { display: block; min-width: 0; width: 100%; padding: 6px; border: 1px solid var(--border); border-radius: 6px; background: white; font-size: 13px; }
+.relation-fields .chosen-item input { margin-top: 7px; }
 .remove-source { display: block; margin-top: 18px; font-size: 13px; color: #cf222e; }
 .remove-source:hover { text-decoration: underline; }
 .upload-page { max-width: 1010px; margin: auto; }
@@ -318,6 +330,9 @@ textarea:focus { background: #fff; }
   .form-side { border-top: 1px solid var(--border); padding-top: 20px; }
 }
 @media(max-width:630px) {
+  .catalog .heading { flex-wrap: wrap; }
+  .catalog-actions { gap: 5px; }
+  .catalog-actions .button { font-size: 12px; padding-inline: 7px; gap: 5px; }
   .catalog .title-line { gap: 5px; }
   .catalog .heading { align-items: center; }
   .catalog h1 { font-size: 19px; }

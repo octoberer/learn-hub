@@ -4,12 +4,13 @@ import Link from "next/link";
 import { useState } from "react";
 import { sections } from "../content/topics.js";
 import { useSearchParams } from "next/navigation";
-import { sourcePath, topicPath } from "../lib/library.js";
+import { networkPath, sourcePath, topicPath } from "../lib/library.js";
+import { EditRelations } from "./relations.jsx";
 import { Icon } from "./icons.jsx";
 import { useLibrary } from "./frame.jsx";
 import { Bookmark, Original, TopicLinks } from "./rows.jsx";
 
-export function Source({ source, topics, related }) {
+export function Source({ source, topics, related, options }) {
   const { records, ready, update, warning } = useLibrary();
   const params = useSearchParams();
   const personal = params.get("from") === "saved";
@@ -69,13 +70,20 @@ export function Source({ source, topics, related }) {
         </section>
       </div>
       <aside className="related">
-        <h2>关联资料</h2>
+        <header className="relation-head"><h2>关联资料 <span className="counter">{related.length}</span></h2>
+          <Link className="button" href={networkPath(source.id)}><Icon name="network" />查看关系图</Link>
+        </header>
+        {!related.length && <p>尚未添加关联。打开关系图可以发现同主题资料。</p>}
         {related.map(item => <div key={item.id}>
+          <span className="relation-kind">{item.type}</span>
           <Link href={sourcePath(item.id) + (params.size ? "?" + params : "")}>{item.question}</Link>
           {item.reason && <p>{item.reason}</p>}
           <span>{item.incoming ? "关联了本资料 · " : ""}{item.language}原文</span>
         </div>)}
-        <Link className="button add-related" href={"/upload?related=" + source.id + "&topic=" + source.topics[0]}><Icon name="plus" />添加关联资料</Link>
+        <footer className="relation-actions">
+          <Link className="button" href={"/upload?related=" + source.id + "&topic=" + source.topics[0]}><Icon name="plus" />添加关联资料</Link>
+          {source.mine && <EditRelations source={source} options={options} />}
+        </footer>
       </aside>
     </div>
   </article>;

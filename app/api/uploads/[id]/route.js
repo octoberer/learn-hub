@@ -1,5 +1,9 @@
-import { authenticated, download, removeUpload, uploadPart } from "../../../../lib/upload-service.js";
+import { authenticated, download, editRelations, removeUpload, uploadPart } from "../../../../lib/upload-service.js";
 export const runtime = "nodejs";
+export async function PATCH(request, { params }) {
+  const { id } = await params;
+  return authenticated(request, account => editRelations(request, id, account));
+}
 export async function PUT(request, { params }) {
   const { id } = await params;
   return authenticated(request, account => uploadPart(request, id, account));
