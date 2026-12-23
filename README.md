@@ -60,6 +60,12 @@ npm run dev
 
 自行放到 HTTPS 反向代理后运行时，将 `ARCHIPELAGO_ORIGIN` 设为最终入口的协议和域名。让代理保留请求的原始 Host，并在飞书后台为该入口添加对应的 `/auth/feishu/callback`。
 
+### 迁移到自定义域名
+
+[Learn Hub 正式入口](https://learn.pandag.com/) 使用 Production 的 `LEARN_HUB_ORIGIN`。迁移期间，`ARCHIPELAGO_ORIGIN` 保留旧站地址，两个域名都要在飞书登记各自的 `/auth/feishu/callback`。域名变更后需要重新构建，项目沿用 Git 自动发布。
+
+旧站首页、主题、原文详情、资料关系图和上传页会临时重定向到新站。浏览器按域名隔离登录状态与个人记录，需在新站重新登录。团队资料共用原来的 R2 桶。请在原浏览器打开[旧站我的资料](https://learn-hub-gules-beta.vercel.app/saved)查看或导出旧收藏和笔记。迁移期间保留旧域名的解析、绑定与飞书回调。
+
 ## 在 Vercel 自行部署
 
 在 Vercel 导入 GitHub 仓库，Root Directory 使用仓库根目录，Framework Preset 选择 Next.js，构建命令使用 `npm run build`。如果原项目曾手动将 Output Directory 设为 `public`，清除该覆盖并启用 Next.js 默认输出目录。 [Next.js 部署文档](https://nextjs.org/docs/app/getting-started/deploying)

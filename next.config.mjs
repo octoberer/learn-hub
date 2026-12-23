@@ -1,7 +1,9 @@
+import { domainRedirects } from "./lib/origins.js";
+
 const config = {
   poweredByHeader: false,
   async redirects() {
-    return [
+    const existing = [
       ["/log", "/saved"],
       ["/map", "/"],
       ["/quests/:path*", "/"],
@@ -13,6 +15,7 @@ const config = {
       ["/atlas/offline", "/computing"],
       ["/atlas/:path*", "/"],
     ].map(([source, destination]) => ({ source, destination, permanent: false }));
+    return [...domainRedirects(), ...existing];
   },
   async headers() {
     return [{
