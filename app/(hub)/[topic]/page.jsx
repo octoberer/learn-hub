@@ -1,18 +1,20 @@
 import { notFound } from "next/navigation";
 import { currentSession } from "../../../lib/current-session.js";
+import { catalog } from "../../../lib/catalog.js";
 import { Directory } from "../../../components/directory.jsx";
-import { sources, topics } from "../../../content/library.js";
+import { sections, topics } from "../../../content/topics.js";
 
 export async function generateMetadata({ params }) {
   if (!(await currentSession()).account) return {};
   const { topic } = await params;
-  return { title: topics.find(t => t.id === topic)?.name };
+  return { title: sections.find(t => t.id === topic)?.name };
 }
 
 export default async function Topic({ params }) {
   const { topic } = await params;
-  const selected = topics.find(t => t.id === topic);
+  const selected = sections.find(t => t.id === topic);
   if (!selected) notFound();
-  if (!(await currentSession()).account) return null;
-  return <Directory key={topic} sources={sources} topics={topics} active={selected} />;
+  const data = await catalog();
+  if (!data) return null;
+  return <Directory key={topic} sources={data.sources} topics={topics} active={selected} warning={data.warning} />;
 }

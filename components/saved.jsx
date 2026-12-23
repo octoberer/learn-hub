@@ -13,18 +13,20 @@ export function Saved({ sources, topics }) {
   const starred = sources.filter(s => records[s.id]?.saved);
   const notes = sources.filter(s => records[s.id]?.note?.trim());
   const recent = sources.filter(s => records[s.id]?.opened).sort((a, b) => records[b.id].opened - records[a.id].opened);
+  const uploads = sources.filter(s => s.mine);
   const groups = [
+    { id: "uploads", title: "我的上传", emptyTitle: "还没有上传资料", icon: "upload", items: uploads, empty: "你可以上传文件或分享外部原文。" },
     { id: "stars", title: "我的收藏", emptyTitle: "暂无收藏", icon: "star", items: starred, empty: "在资料旁点星标，就可以在这里找到原文。" },
     { id: "notes", title: "我的笔记", emptyTitle: "暂无笔记", icon: "edit", items: notes, empty: "打开资料库中的问题，就能在原文下方写笔记。" },
     { id: "recent", title: "最近打开", emptyTitle: "暂无打开记录", icon: "history", items: recent, empty: "在本站打开过的外部原文会显示在这里。" },
   ];
   if (archive.length) groups.push({ id: "archive", title: "早期笔记", icon: "archive", items: archive });
   const group = groups.find(g => g.id === params.get("tab")) ||
-    groups.find(g => g.items.length) || groups[0];
+    groups.slice(1).find(g => g.items.length) || (uploads.length ? groups[0] : groups[1]);
 
   function download() {
     const link = document.createElement("a");
-    link.href = URL.createObjectURL(new Blob([exportText(sources, records, archive)], { type: "text/markdown;charset=utf-8" }));
+    link.href = URL.createObjectURL(new Blob([exportText(sources, records, archive, window.location.origin)], { type: "text/markdown;charset=utf-8" }));
     link.download = "Learn-Hub-我的资料.md";
     link.click();
     setTimeout(() => URL.revokeObjectURL(link.href), 1000);
@@ -43,11 +45,12 @@ export function Saved({ sources, topics }) {
     </aside>
     <section className="directory-main">
       <div className="heading"><h1>{group.title}</h1>
+        {group.id === "uploads" ? <Link className="button green" href="/upload"><Icon name="upload" />上传资料</Link> :
         <button className="button" onClick={download} disabled={!starred.length && !notes.length && !archive.length}>
           <Icon name="download" />导出收藏和笔记
-        </button>
+        </button>}
       </div>
-      <p className="description">按飞书账号保存在当前浏览器，换设备前请先导出。</p>
+      <p className="description">{group.id === "uploads" ? "你发布到资料库的文件和链接。打开资料可管理自己的上传。" : "按飞书账号保存在当前浏览器，换设备前请先导出。"}</p>
       {!ready ? <p role="status">正在读取本机记录…</p> :
         !group.items.length ? <Empty title={group.emptyTitle} icon={group.icon}>
           <p>{group.empty}</p><Link className="button" href="/">浏览资料库</Link>

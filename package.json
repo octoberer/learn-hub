@@ -12,6 +12,7 @@
     "start": "next start --hostname 127.0.0.1 --port 46827"
   },
   "dependencies": {
+    "aws4fetch": "^1.0.20",
     "next": "16.5.1",
     "react": "19.3.1",
     "react-dom": "19.3.1"

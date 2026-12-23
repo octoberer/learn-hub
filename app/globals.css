@@ -246,3 +246,87 @@ textarea:focus { background: #fff; }
   .identity { gap: 6px; }
   .profile .icon { display: none; }
 }
+
+/* The knowledge directory and the product filter are independent. */
+.catalog .sidebar { padding-right: 19px; }
+.topic-nav > div { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--hairline); scroll-margin: 16px; }
+.topic-nav .side-link { min-height: 33px; font-size: 13px; }
+.topic-nav h2 { font-size: 12px; margin-bottom: 6px; }
+.topic-nav .counter { font-size: 11px; height: 18px; min-width: 18px; padding: 0 5px; }
+.products { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin: -1px 0 15px; }
+.products a { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); font-weight: 500; padding: 5px 10px; border-radius: 6px; font-size: 13px; }
+.products a:hover { text-decoration: none; background: var(--subtle); }
+.products a[aria-current] { background: #ddf4ff; color: #0550ae; font-weight: 600; }
+.product-tag { font-size: 12px; color: var(--muted); }
+.product-tag + .product-tag::before { content: "·"; padding-right: 6px; }
+.product-tag:hover { color: var(--blue); }
+.tag + .product-tag { margin-left: 4px; }
+.catalog .filter { max-width: 185px; }
+.catalog .filter span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.credit { color: var(--muted); font-size: 12px; padding-top: 5px; }
+.mobile-topics { display: none; }
+.related .button.add-related { margin-top: 12px; line-height: 20px; color: var(--ink); font-weight: 500; }
+.remove-source { display: block; margin-top: 18px; font-size: 13px; color: #cf222e; }
+.remove-source:hover { text-decoration: underline; }
+.upload-page { max-width: 1010px; margin: auto; }
+.upload-page fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
+.upload-grid { display: grid; grid-template-columns: minmax(0, 1fr) 305px; gap: 38px; padding: 23px 0; border-top: 1px solid var(--border); }
+.form-main, .form-side { min-width: 0; }
+.upload-modes { display: flex; gap: 0; margin-bottom: 16px; }
+.upload-modes button { background: var(--subtle); display: flex; align-items: center; gap: 7px; padding: 6px 14px; border: 1px solid var(--border); font-size: 13px; font-weight: 500; }
+.upload-modes button:first-child { border-radius: 6px 0 0 6px; }
+.upload-modes button:last-child { border-radius: 0 6px 6px 0; margin-left: -1px; }
+.upload-modes button[aria-pressed="true"] { background: #0969da; border-color: #0969da; color: white; z-index: 1; }
+.drop-area { display: flex; flex-direction: column; align-items: center; gap: 6px; justify-content: center; text-align: center; padding: 26px 14px; border: 1px dashed #8c959f; border-radius: 7px; background: var(--subtle); position: relative; cursor: pointer; }
+.drop-area > .icon { margin-bottom: 6px; color: var(--muted); }
+.drop-area input { position: absolute; inset: 0; width: 100%; height: 100%; cursor: pointer; opacity: 0; }
+.drop-area:hover, .drop-area:focus-within, .drop-area.dragging { border-color: var(--blue); background: #ddf4ff55; }
+.drop-area span { color: var(--blue); }
+.upload-page small, .form-side p { font-size: 12px; color: var(--muted); font-weight: 400; }
+.input-block { display: grid; gap: 6px; margin-top: 17px; min-width: 0; font-weight: 600; font-size: 14px; }
+.upload-page :is(input:not([type]), input[type=url], select, textarea), .mobile-topics select {
+  min-width: 0; width: 100%; min-height: 35px; margin: 0; padding: 6px 10px; border: 1px solid var(--border); border-radius: 6px;
+  color: var(--ink); background: #fff; font: inherit; font-weight: 400; font-size: 14px; box-shadow: inset 0 1px 0 #1f23280a;
+}
+.upload-page :is(input, select, textarea):focus-visible { outline: 2px solid var(--blue); outline-offset: -1px; }
+.upload-page :disabled { cursor: default; }
+.source-inputs { display: grid; grid-template-columns: minmax(0, 1fr) 140px; gap: 14px; }
+.form-side section + section { border-top: 1px solid var(--hairline); padding-top: 20px; margin-top: 20px; }
+.form-side h2 { display: flex; gap: 9px; align-items: baseline; margin-bottom: 10px; font-size: 14px; }
+.form-side p { margin: -4px 0 12px; }
+.chosen { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.chosen .tag { padding: 3px 10px; }
+.tick { display: flex; align-items: center; gap: 8px; font-size: 13px; margin: 9px 0; }
+.tick input { accent-color: var(--blue); margin: 0; width: 15px; height: 15px; }
+.chosen-item { margin-top: 13px; }
+.chosen-item > div { display: flex; gap: 6px; justify-content: space-between; align-items: flex-start; font-size: 13px; margin-bottom: 6px; font-weight: 500; }
+.form-actions { padding: 18px 0; border-top: 1px solid var(--border); display: flex; align-items: center; gap: 10px; }
+.form-actions progress { min-width: 0; }
+.form-actions .button { padding: 6px 14px; }
+@media(max-width:1040px) {
+  .catalog { grid-template-columns: 210px minmax(0,1fr); }
+  .catalog .sidebar { padding-right: 14px; }
+  .catalog .filter { max-width: 140px; }
+  .upload-grid { grid-template-columns: minmax(0,1fr) 265px; gap: 24px; }
+}
+@media(max-width:800px) {
+  .catalog .sidebar { padding-right: 0; margin-bottom: 18px; }
+  .topic-nav { display: none; }
+  .mobile-topics { display: flex; gap: 12px; font-size: 13px; white-space: nowrap; align-items: center; font-weight: 600; }
+  .upload-grid { grid-template-columns: minmax(0,1fr); }
+  .upload-page { max-width: 630px; }
+  .form-side { border-top: 1px solid var(--border); padding-top: 20px; }
+}
+@media(max-width:630px) {
+  .catalog .title-line { gap: 5px; }
+  .catalog .heading { align-items: center; }
+  .catalog h1 { font-size: 19px; }
+  .catalog .heading .button { padding-inline: 8px; }
+  .catalog .filter { min-width: 0; max-width: none; flex: 1; }
+  .products { gap: 3px; }
+  .products a { font-size: 12px; gap: 3px; padding: 5px 6px; }
+  .products .icon { display: none; }
+  .catalog .description { margin-top: 10px; }
+  .source-inputs { grid-template-columns: minmax(0,1fr) 104px; }
+  .upload-page :is(input:not([type]), input[type=url], select, textarea) { font-size: 16px; }
+}

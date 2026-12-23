@@ -1,8 +1,9 @@
-import { currentSession } from "../../lib/current-session.js";
+import { catalog } from "../../lib/catalog.js";
 import { Directory } from "../../components/directory.jsx";
-import { sources, topics } from "../../content/library.js";
+import { topics } from "../../content/topics.js";
 
 export default async function Home() {
-  if (!(await currentSession()).account) return null;
-  return <Directory sources={sources} topics={topics} />;
+  const data = await catalog();
+  if (!data) return null;
+  return <Directory sources={data.sources} topics={topics} warning={data.warning} />;
 }

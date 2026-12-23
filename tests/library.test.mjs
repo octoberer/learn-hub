@@ -78,3 +78,15 @@ test("previous text survives without importing scores or mixing account storage"
   assert.ok(md.includes("我的笔记") && md.includes("时间") && md.includes(sources[0].url));
   assert.ok(!md.includes(sources.find(s => s.id === "assignment").url));
 });
+
+test("product filters and subjects are orthogonal and old product links still work", () => {
+  assert.equal(topics.length, 20);
+  for (const id of ["fleet", "rtk", "laser"]) {
+    assert.equal(safeReturnPath("/" + id), "/" + id);
+    for (const topic of topics) {
+      const actual = filterSources(sources, topics, { topic: topic.id, product: id });
+      assert.deepEqual(actual, sources.filter(s => s.topics.includes(topic.id) && s.products.includes(id)));
+    }
+  }
+  assert.equal(safeReturnPath("/upload"), "/upload");
+});

@@ -1,6 +1,8 @@
 "use client";
 
 import Link from "next/link";
+import { useState } from "react";
+import { sections } from "../content/topics.js";
 import { useSearchParams } from "next/navigation";
 import { sourcePath, topicPath } from "../lib/library.js";
 import { Icon } from "./icons.jsx";
@@ -11,13 +13,27 @@ export function Source({ source, topics, related }) {
   const { records, ready, update, warning } = useLibrary();
   const params = useSearchParams();
   const personal = params.get("from") === "saved";
-  const origin = topics.find(t => t.id === params.get("from"));
+  const origin = sections.find(t => t.id === params.get("from"));
   const keep = new URLSearchParams(params);
   keep.delete("from");
   const suffix = keep.size ? "?" + keep : "";
   const back = (personal ? "/saved" : topicPath(origin?.id)) + suffix;
   const parent = personal ? "我的资料" : origin?.name || "全部资料";
   const note = records[source.id]?.note || "";
+  const [removing, setRemoving] = useState(false);
+  const [error, setError] = useState("");
+  async function remove() {
+    if (!window.confirm("确认从团队资料库移除这份资料及其关联？移除后所有成员都无法再打开这份资料。")) return;
+    setRemoving(true);
+    try {
+      const result = await fetch("/api/uploads/" + source.id, { method: "DELETE" });
+      if (!result.ok) throw new Error((await result.json()).error);
+      window.location.replace("/saved?tab=uploads");
+    } catch (failure) {
+      setError(failure.message);
+      setRemoving(false);
+    }
+  }
   return <article className="source-page">
     <Link className="return" href={back}><Icon name="back" />返回 {parent}</Link>
     <div className="heading">
@@ -32,15 +48,16 @@ export function Source({ source, topics, related }) {
             <div className="reference">
               <div><div className="publication">{source.publisher} · {source.language} · {source.kind}</div>
                 <h3>{source.title}</h3>
-                <div className="reference-meta"><Icon name="check" size={14} />{new URL(source.url).hostname} · 链接核对于 <time dateTime={source.checked}>{source.checked}</time></div>
+                {source.uploaded ? <div className="reference-meta"><Icon name="upload" size={14} /> {source.author} 上传 · {source.uploaded.slice(0, 10)} · {source.file ? source.file.name : new URL(source.url).hostname}</div> :
+                <div className="reference-meta"><Icon name="check" size={14} />{new URL(source.url).hostname} · 链接核对于 <time dateTime={source.checked}>{source.checked}</time></div>}
               </div>
               <Original primary source={source} />
             </div>
-            <div className="locator"><Icon name="search" /><div><strong>原文定位</strong><p>{source.section}</p></div></div>
-            <h3>与业务的关系</h3>
-            <p>{source.context}</p>
-            <h3>适用范围</h3>
-            <p>{source.scope}</p>
+            {source.section && <div className="locator"><Icon name="search" /><div><strong>原文定位</strong><p>{source.section}</p></div></div>}
+            {source.context && <><h3>{source.uploaded ? "推荐理由" : "与业务的关系"}</h3><p>{source.context}</p></>}
+            {source.scope && <><h3>适用范围</h3><p>{source.scope}</p></>}
+            {source.mine && <button disabled={removing} className="remove-source" onClick={remove}>{removing ? "正在移除…" : "移除我的上传"}</button>}
+            {error && <p role="alert" className="warning">{error}</p>}
           </div>
         </section>
         <section className="notes">
@@ -52,12 +69,13 @@ export function Source({ source, topics, related }) {
         </section>
       </div>
       <aside className="related">
-        <h2>相关问题</h2>
+        <h2>关联资料</h2>
         {related.map(item => <div key={item.id}>
           <Link href={sourcePath(item.id) + (params.size ? "?" + params : "")}>{item.question}</Link>
-          <p>{item.reason}</p>
-          <span>{item.language}原文</span>
+          {item.reason && <p>{item.reason}</p>}
+          <span>{item.incoming ? "关联了本资料 · " : ""}{item.language}原文</span>
         </div>)}
+        <Link className="button add-related" href={"/upload?related=" + source.id + "&topic=" + source.topics[0]}><Icon name="plus" />添加关联资料</Link>
       </aside>
     </div>
   </article>;

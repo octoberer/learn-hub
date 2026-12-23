@@ -7,9 +7,10 @@ const config = {
       ["/quests/:path*", "/"],
       ["/worlds/:path*", "/"],
       ["/fleet/:stage", "/fleet"],
-      ["/atlas/:slug(industry|architecture|scheduling|distributed|simulation|dispatch)", "/fleet"],
-      ["/atlas/:slug(geometry|perception|robotics|vision)", "/laser"],
-      ["/atlas/:slug(computing|iot|embedded|offline)", "/rtk"],
+      ["/atlas/:slug(industry|computing|iot|embedded|geometry|perception|robotics|vision|architecture|scheduling|distributed|simulation)", "/:slug"],
+      ["/atlas/foundations", "/#foundations"],
+      ["/atlas/dispatch", "/scheduling"],
+      ["/atlas/offline", "/computing"],
       ["/atlas/:path*", "/"],
     ].map(([source, destination]) => ({ source, destination, permanent: false }));
   },

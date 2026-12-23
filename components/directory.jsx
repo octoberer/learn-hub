@@ -1,15 +1,16 @@
 "use client";
 
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef } from "react";
 import { filterSources, topicPath } from "../lib/library.js";
+import { groups, products } from "../content/topics.js";
 import { Icon } from "./icons.jsx";
 import { SourceRow, Empty } from "./rows.jsx";
 
 function Filter({ label, value, choices, onChange }) {
   return <label className="button filter">
-    {value || label}<Icon name="down" size={13} />
+    <span>{value || label}</span><Icon name="down" size={13} />
     <select aria-label={label} value={value} onChange={event => onChange(event.target.value)}>
       <option value="">全部{label}</option>
       {choices.map(choice => <option key={choice} value={choice}>{choice}</option>)}
@@ -37,10 +38,13 @@ function Lookup({ query, onChange }) {
   </div>;
 }
 
-export function Directory({ sources, topics, active }) {
+export function Directory({ sources, topics, active, warning }) {
   const params = useSearchParams();
+  const router = useRouter();
   const id = active?.id || "";
-  const scope = filterSources(sources, topics, { topic: id });
+  const topic = active?.group ? id : "";
+  const product = products.find(p => p.id === (topic ? params.get("product") : id))?.id || "";
+  const scope = filterSources(sources, topics, { topic, product });
   const options = key => Array.from(new Set(scope.map(source => source[key])));
   const selected = key => options(key).includes(params.get(key)) ? params.get(key) : "";
   const filters = {
@@ -60,40 +64,52 @@ export function Directory({ sources, topics, active }) {
     else next.delete(key);
     window.history.replaceState(null, "", topicPath(id) + (next.size ? "?" + next : ""));
   }
-  const clear = () => window.history.replaceState(null, "", topicPath(id));
-  const sections = [{ id: "", name: "全部资料", icon: "layers" }, ...topics];
-  return <div className="directory">
+  const clear = () => window.history.replaceState(null, "", topicPath(id) + (topic && product ? "?product=" + product : ""));
+  const target = (t, p) => topicPath(t || p) + (t && p ? "?product=" + p : "");
+  const number = t => filterSources(sources, topics, { topic: t, product }).length;
+  const uploadParams = new URLSearchParams();
+  if (topic) uploadParams.set("topic", topic);
+  if (product) uploadParams.set("product", product);
+  return <div className="directory catalog">
     <aside className="sidebar">
-      <nav aria-label="业务主题">
-        <h2>业务主题</h2>
-        <div className="side-items">
-          {sections.map(t => <Link className="side-link" href={topicPath(t.id)} key={t.id} aria-current={id === t.id ? "page" : undefined}>
-            <Icon name={t.icon} size={17} />{t.name}
-            <span className="counter">{filterSources(sources, topics, { topic: t.id }).length}</span>
+      <nav aria-label="知识主题" className="topic-nav">
+        <Link className="side-link" href={topicPath(product)} aria-current={!topic ? "page" : undefined}>
+          <Icon name="layers" size={17} />全部主题<span className="counter">{number("")}</span>
+        </Link>
+        {groups.map(group => <div key={group.name} id={group.name === "基础学科" ? "foundations" : undefined}>
+          <h2>{group.name}</h2>
+          {group.entries.map(([slug, name]) => <Link prefetch={false} className="side-link" href={target(slug, product)} key={slug} aria-current={topic === slug ? "page" : undefined}>
+            {name}<span className="counter">{number(slug)}</span>
           </Link>)}
-        </div>
+        </div>)}
       </nav>
-      <div className="providers">
-        <h2>资料来源</h2>
-        <div className="side-items">{options("publisher").map(publisher => {
-          const activePublisher = publisher === filters.publisher;
-          return <button className="side-link" key={publisher} aria-pressed={activePublisher}
-            onClick={() => change("publisher", activePublisher ? "" : publisher)}>
-            <span className="publisher-icon" aria-hidden="true">{publisher[0]}</span>{publisher}
-            {activePublisher && <Icon name="check" />}
-          </button>;
-        })}</div>
-      </div>
+      <label className="mobile-topics">知识主题
+        <select value={topic} onChange={e => router.push(target(e.target.value, product))}>
+          <option value="">全部主题</option>
+          {groups.map(g => <optgroup key={g.name} label={g.name}>{g.entries.map(([slug, name]) =>
+            <option key={slug} value={slug}>{name} ({number(slug)})</option>)}</optgroup>)}
+        </select>
+      </label>
     </aside>
     <section className="directory-main">
-      <div className="title-line"><h1>{active?.name || "全部资料"}</h1><span className="counter">{scope.length}</span></div>
-      <p className="description">{active?.description || "按业务问题查找原文。点开问题查看适用范围、相关资料，也可以记下自己的想法。"}</p>
+      <div className="heading">
+        <div className="title-line"><h1>{active?.name || "全部资料"}</h1><span className="counter">{scope.length}</span></div>
+        <Link href={"/upload" + (uploadParams.size ? "?" + uploadParams : "")} className="button green"><Icon name="upload" />上传资料</Link>
+      </div>
+      <p className="description">{active?.description || "按知识主题查找原文，或选择产品线缩小范围。点开问题可查看关联资料和笔记。"}</p>
+      {warning && <p className="warning" role="alert">{warning}</p>}
+      <nav className="products" aria-label="产品线">
+        {[{ id: "", name: "全部产品线" }, ...products].map(p =>
+          <Link key={p.id} href={target(topic, p.id)} aria-current={product === p.id ? "page" : undefined}>
+            {p.icon && <Icon name={p.icon} />}{p.name}
+          </Link>)}
+      </nav>
       <div className="toolbar">
         <Lookup query={filters.query} onChange={value => change("q", value)} />
         <div className="filters">
           <Filter label="语言" value={filters.language} choices={options("language")} onChange={value => change("language", value)} />
           <Filter label="类型" value={filters.kind} choices={options("kind")} onChange={value => change("kind", value)} />
-          <div className="compact-provider"><Filter label="来源" value={filters.publisher} choices={options("publisher")} onChange={value => change("publisher", value)} /></div>
+          <Filter label="来源" value={filters.publisher} choices={options("publisher")} onChange={value => change("publisher", value)} />
         </div>
       </div>
       {filtered && <div className="filter-info"><span role="status">找到 {results.length} 份资料{filters.publisher && " · " + filters.publisher}</span>
@@ -101,7 +117,8 @@ export function Directory({ sources, topics, active }) {
       </div>}
       {results.length ? <ul className="source-list">
         {results.map(source => <SourceRow key={source.id} source={source} topics={topics} from={fromQuery} />)}
-      </ul> : <Empty title="没有匹配的资料"><p>换个关键词，或清除筛选后再试。</p><button className="button" onClick={clear}>查看{active?.name || "全部资料"}</button></Empty>}
+      </ul> : <Empty title="没有匹配的资料"><p>可以放宽筛选条件，也可以为这个主题上传资料。</p>
+        {filtered ? <button className="button" onClick={clear}>清除筛选</button> : <Link className="button" href={topicPath(topic)}>查看全部产品线</Link>}</Empty>}
     </section>
   </div>;
 }

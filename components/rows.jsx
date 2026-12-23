@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { products } from "../content/topics.js";
 import { useLibrary } from "./frame.jsx";
 import { Icon } from "./icons.jsx";
 import { sourcePath, topicPath } from "../lib/library.js";
@@ -18,17 +19,17 @@ export function Bookmark({ source }) {
 export function Original({ source, primary = false }) {
   const { update } = useLibrary();
   const record = () => update(source.id, { opened: Date.now() });
-  return <a className={primary ? "button green" : "original"} href={source.url} target="_blank"
+  return <a className={primary ? "button green" : "original"} href={source.url} target={source.file ? undefined : "_blank"} download={source.file?.name}
     rel="noopener noreferrer" onClick={record} onAuxClick={event => { if (event.button === 1) record(); }}
-    aria-label={"打开原文 " + source.title + "（新标签页）"}>
-    {primary ? "打开原文" : source.title}<Icon name="open" size={primary ? 15 : 13} />
+    aria-label={source.file ? "下载 " + source.file.name : "打开原文 " + source.title + "（新标签页）"}>
+    {primary ? (source.file ? "下载文件" : "打开原文") : source.file?.name || source.title}<Icon name={source.file ? "download" : "open"} size={primary ? 15 : 13} />
   </a>;
 }
 
 export function TopicLinks({ source, topics }) {
   return <span className="topic-links">{source.topics.map(id =>
-    <Link key={id} className={"tag " + id} href={topicPath(id)}>{topics.find(t => t.id === id).name}</Link>
-  )}</span>;
+    <Link prefetch={false} key={id} className={"tag " + id} href={topicPath(id)}>{topics.find(t => t.id === id).name}</Link>
+  )}{source.products.map(id => <Link prefetch={false} key={id} className="product-tag" href={topicPath(id)}>{products.find(p => p.id === id).name}</Link>)}</span>;
 }
 
 export function SourceRow({ source, topics, personal, from = "" }) {
@@ -37,9 +38,10 @@ export function SourceRow({ source, topics, personal, from = "" }) {
   const link = sourcePath(source.id) + from;
   return <li className="source-row">
     <div className="row-body">
-      <h3><Link href={link}>{source.question}</Link></h3>
+      <h3><Link prefetch={false} href={link}>{source.question}</Link></h3>
       <div className="byline"><span>{source.publisher}</span><span aria-hidden="true">·</span><Original source={source} /></div>
-      <p className="location"><span>原文定位</span>{source.section}</p>
+      {source.section && <p className="location"><span>原文定位</span>{source.section}</p>}
+      {source.uploaded && <div className="credit"><Icon name="upload" size={13} /> {source.author} 上传 · {source.uploaded.slice(0, 10)}</div>}
       <div className="attributes">
         <TopicLinks source={source} topics={topics} />
         <span className="meta">{source.language}</span><span className="meta">{source.kind}</span>
