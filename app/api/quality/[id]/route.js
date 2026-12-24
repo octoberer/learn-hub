@@ -1,6 +1,6 @@
 import { sources } from "../../../../content/library.js";
 import { authenticated, json, readMetadata } from "../../../../lib/api.js";
-import { normalizeRating, replaceRating, summarize } from "../../../../lib/quality.js";
+import { normalizeRating, replaceRating, ratingDetail } from "../../../../lib/quality.js";
 import { changeCuratedRatings, changeUploads } from "../../../../lib/storage.js";
 import { InputError, uploadId } from "../../../../lib/upload.js";
 
@@ -8,15 +8,20 @@ export const runtime = "nodejs";
 
 async function update(request, { params }) {
   return authenticated(request, async account => {
+    if (request.headers.get("x-learn-hub-account") !== account.id) {
+      throw new InputError("请刷新页面后再评价，评价将显示你的飞书姓名。", 401);
+    }
     const { id } = await params;
     const missing = new InputError("资料已移除或不存在。", 404);
     const uploaded = uploadId.test(id);
     if (!uploaded && !sources.some(s => s.id === id)) throw missing;
-    const rating = request.method === "PUT" ? normalizeRating(await readMetadata(request)) : null;
+    const rating = request.method === "PUT" ? {
+      ...normalizeRating(await readMetadata(request)), name: account.name, at: Date.now(),
+    } : null;
     let quality;
     function change(rows) {
       const next = replaceRating(rows, id, account.id, rating);
-      quality = summarize(next.filter(row => row.id === id), account.id);
+      quality = ratingDetail(next.filter(row => row.id === id), account.id);
       return next;
     }
     if (uploaded) {

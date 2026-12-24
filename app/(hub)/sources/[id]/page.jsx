@@ -6,14 +6,14 @@ import { topics } from "../../../../content/topics.js";
 
 export async function generateMetadata({ params }) {
   const { id } = await params;
-  const data = await catalog();
+  const data = await catalog(id);
   return { title: data?.sources.find(item => item.id === id)?.question };
 }
 
 export default async function SourcePage({ params }) {
-  const data = await catalog();
-  if (!data) return null;
   const { id } = await params;
+  const data = await catalog(id);
+  if (!data) return null;
   const source = data.sources.find(item => item.id === id);
   if (!source && data.warning) return <p className="warning" role="alert">{data.warning}</p>;
   if (!source) notFound();

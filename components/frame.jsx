@@ -6,12 +6,15 @@ import { createContext, useContext, useEffect, useRef, useState } from "react";
 import { legacyPath } from "../lib/paths.js";
 import { personalSync } from "../lib/personal-sync.js";
 import { Icon, Mark } from "./icons.jsx";
+import { SiteVisit } from "./activity.jsx";
 
 const LibraryContext = createContext(null);
 export const useLibrary = () => useContext(LibraryContext);
 
-function Header({ account, count }) {
-  const personal = usePathname() === "/saved";
+function Header({ account, count, admin }) {
+  const path = usePathname();
+  const personal = path === "/saved";
+  const overview = path === "/overview";
   const menu = useRef(null);
   useEffect(() => {
     function dismiss(event) {
@@ -28,26 +31,31 @@ function Header({ account, count }) {
     <div className="mast-inner">
       <div className="mast-row">
         <Link className="identity" href="/"><Mark /><b>Learn Hub</b><span className="slash">/</span><span>割草机器人</span></Link>
+        <span className="visibility-note" title="登录成员可查看每份资料的浏览者和评价内容，管理员可按人查看使用情况。">
+          <Icon name="eye" size={15} />浏览与评价实名可见
+        </span>
         <details className="profile" ref={menu}>
           <summary aria-label={"账号菜单，" + account.name}>
             <span className="avatar">{Array.from(account.name)[0].toUpperCase()}</span>
             <span className="profile-name">{account.name}</span><Icon name="down" size={13} />
           </summary>
           <div className="popover">
-            <div><strong>{account.name}</strong><small>飞书账号</small></div>
+            <div><strong>{account.name}</strong><small>{admin ? "管理员" : "飞书账号"}</small></div>
+            <div><small>登录成员可查看每份资料的浏览者和评价。管理员可按人查看使用情况。收藏与笔记仅自己可见。</small></div>
             <form action="/auth/logout" method="post"><button><Icon name="logout" />退出登录</button></form>
           </div>
         </details>
       </div>
       <nav className="tabs" aria-label="主导航">
-        <Link href="/" aria-current={!personal ? "page" : undefined}><Icon name="book" size={17} />资料库</Link>
+        <Link href="/" aria-current={!personal && !overview ? "page" : undefined}><Icon name="book" size={17} />资料库</Link>
         <Link href="/saved" aria-current={personal ? "page" : undefined}><Icon name="star" size={17} />我的资料{count > 0 && <span className="counter">{count}</span>}</Link>
+        {admin && <Link href="/overview" prefetch={false} aria-current={overview ? "page" : undefined}><Icon name="chart" size={17} />使用概览</Link>}
       </nav>
     </div>
   </header>;
 }
 
-export function LibraryFrame({ account, children }) {
+export function LibraryFrame({ account, children, admin }) {
   const router = useRouter();
   const client = useRef(null);
   const pathname = usePathname();
@@ -88,9 +96,10 @@ export function LibraryFrame({ account, children }) {
     reload: () => client.current?.reload(),
   };
   const count = Object.values(records).filter(item => item.saved || item.note?.trim()).length;
-  return <LibraryContext.Provider value={{ ...state, ...actions }}>
+  return <LibraryContext.Provider value={{ ...state, ...actions, accountId: account.id }}>
     <a className="skip" href="#main">跳到正文</a>
-    <Header account={account} count={count} />
+    <Header account={account} count={count} admin={admin} />
+    {!pathname.startsWith("/sources/") && pathname !== "/overview" && <SiteVisit accountId={account.id} />}
     <main id="main" className="container">
       {error && <p className="warning" role="alert">{error} <button className="text-action" onClick={actions.reload}>重试同步</button></p>}
       {localWarning && <p className="warning" role="alert">{localWarning}</p>}

@@ -7,21 +7,23 @@ import { useSearchParams } from "next/navigation";
 import { networkPath, sourcePath, topicPath } from "../lib/library.js";
 import { EditClassification } from "./classification.jsx";
 import { Quality } from "./quality.jsx";
+import { Readers } from "./activity.jsx";
 import { EditRelations } from "./relations.jsx";
 import { Icon } from "./icons.jsx";
 import { useLibrary } from "./frame.jsx";
 import { Bookmark, Original, TopicLinks } from "./rows.jsx";
 
 export function Source({ source, topics, related, options }) {
-  const { records, ready, update, pending, conflicts, resolve, flush, error: syncError } = useLibrary();
+  const { accountId, records, ready, update, pending, conflicts, resolve, flush, error: syncError } = useLibrary();
   const params = useSearchParams();
   const personal = params.get("from") === "saved";
   const origin = sections.find(t => t.id === params.get("from"));
   const keep = new URLSearchParams(params);
   keep.delete("from");
   const suffix = keep.size ? "?" + keep : "";
-  const back = (personal ? "/saved" : topicPath(origin?.id)) + suffix;
-  const parent = personal ? "我的资料" : origin?.name || "全部资料";
+  const overview = params.get("from") === "overview";
+  const back = overview ? "/overview" + suffix : (personal ? "/saved" : topicPath(origin?.id)) + suffix;
+  const parent = overview ? "使用概览" : personal ? "我的资料" : origin?.name || "全部资料";
   const note = records[source.id]?.note || "";
   const conflict = conflicts[source.id];
   const [removing, setRemoving] = useState(false);
@@ -68,8 +70,9 @@ export function Source({ source, topics, related, options }) {
             {source.mine && <button disabled={removing} className="remove-source" onClick={remove}>{removing ? "正在移除…" : "移除我的上传"}</button>}
             {error && <p role="alert" className="warning">{error}</p>}
           </div>
+          <Readers key={source.id} id={source.id} accountId={accountId} />
         </section>
-        <Quality key={source.id} source={source} />
+        <Quality key={source.id} source={source} accountId={accountId} />
         <section className="notes">
           <h2><label htmlFor="note"><Icon name="edit" size={17} />我的笔记</label></h2>
           <textarea disabled={!ready} value={note} id="note" rows={5} maxLength={10000}

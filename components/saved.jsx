@@ -51,7 +51,7 @@ export function Saved({ sources, topics }) {
         </button>}
       </div>
       <p className="description">{group.id === "uploads" ? "你发布到资料库的文件和链接。打开资料可管理自己的上传。" :
-        group.id === "recent" ? "最近打开记录仅保存在这台设备上。" :
+        group.id === "recent" ? "这里列出本机最近打开的原文。登录成员可在资料详情查看浏览者。" :
         group.id === "archive" ? "早期记录和已移除资料的本机草稿可随笔记一起导出。" :
         "收藏和笔记随飞书账号同步，仅自己可见。"}
         {!error && ready && Object.keys(pending).length > 0 && <span role="status"> 正在同步…</span>}

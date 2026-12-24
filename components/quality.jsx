@@ -17,7 +17,7 @@ export function QualityLink({ quality, href }) {
   </Link>;
 }
 
-export function Quality({ source }) {
+export function Quality({ source, accountId }) {
   const router = useRouter();
   const [draft, setDraft] = useState(null);
   const [busy, setBusy] = useState(false);
@@ -31,7 +31,11 @@ export function Quality({ source }) {
   </section>;
   const selected = draft ?? summary.mine;
   const option = verdicts.find(v => v.id === selected?.verdict);
-  const reasonTotals = verdicts.flatMap(v => v.reasons).filter(name => summary.reasons[name]);
+  const historical = summary.total - summary.reviews.length;
+  const actions = summary.mine && !draft && <span className="review-actions">
+    <button type="button" disabled={busy} className="text-action" onClick={() => edit(summary.mine)}>修改</button>
+    <button type="button" disabled={busy} className="text-action" onClick={() => save(true)}>撤回评价</button>
+  </span>;
 
   function edit(value) {
     setDraft(value);
@@ -48,8 +52,10 @@ export function Quality({ source }) {
     setError("");
     setFeedback("");
     try {
-      const response = await fetch("/api/quality/" + source.id, remove ? { method: "DELETE" } : {
-        method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(draft),
+      const response = await fetch("/api/quality/" + source.id, {
+        method: remove ? "DELETE" : "PUT",
+        headers: { "Content-Type": "application/json", "x-learn-hub-account": accountId },
+        body: remove ? undefined : JSON.stringify(draft),
       });
       const data = await response.json().catch(() => null);
       if (!response.ok || !data?.quality) throw new Error(data?.error || "评价未保存，请稍后重试。");
@@ -69,7 +75,6 @@ export function Quality({ source }) {
       <h2 id="quality-title"><Icon name="comment" size={17} />资料质量</h2>
       <span>{summary.total ? summary.total + " 人评价" : "暂无评价"}</span>
     </header>
-    <p>你会推荐同事阅读这份资料吗？每人一票，团队仅看到汇总。</p>
     <fieldset disabled={busy}>
       <div className="quality-options" role="group" aria-label="我的评价">
         {verdicts.map(v => <button key={v.id} type="button" aria-pressed={v === option} data-choice={v.id}
@@ -78,9 +83,6 @@ export function Quality({ source }) {
           <small>{v.hint}</small>
         </button>)}
       </div>
-      {!!reasonTotals.length && <div className="quality-totals">
-        <span>团队反馈</span>{reasonTotals.map(name => <span key={name}>{name} {summary.reasons[name]}</span>)}
-      </div>}
       {draft ? <>
         <div className="quality-reasons" role="group" aria-label="评价理由">
           <span>理由（选填，可多选）</span>
@@ -88,18 +90,27 @@ export function Quality({ source }) {
             onClick={() => toggleReason(name)}>{draft.reasons.includes(name) && <Icon name="check" size={13} />}{name}</button>)}
         </div>
         <div className="quality-actions">
+          <span>你的飞书姓名、评价和理由对登录成员可见。</span>
           <button type="button" className="button green" onClick={() => save(false)}>
             {busy ? "保存中…" : summary.mine ? "更新评价" : "提交评价"}
           </button>
           <button type="button" className="button" onClick={() => edit(null)}>取消</button>
         </div>
-      </> : summary.mine && <div className="quality-actions">
+      </> : summary.mine && !summary.reviews.some(r => r.mine) && <div className="quality-actions">
         <span>我的评价 · {option.label}{summary.mine.reasons.map(r => " · " + r)}</span>
-        <button type="button" className="text-action" onClick={() => edit(summary.mine)}>修改</button>
-        <button type="button" className="text-action" onClick={() => save(true)}>撤回评价</button>
+        {actions}
       </div>}
     </fieldset>
     {feedback && <p role="status">{feedback}</p>}
     {error && <p role="alert" className="warning">{error}</p>}
+    {summary.reviews.length > 0 && <ul className="review-list" aria-label="评价明细">
+      {summary.reviews.map(({ name, verdict, reasons, mine }, index) => <li key={index}>
+        <strong>{name}{mine && "（我）"}</strong>
+        <span className="verdict" data-choice={verdict}>{verdicts.find(v => v.id === verdict).label}</span>
+        {reasons.length > 0 && <span>{reasons.join(" · ")}</span>}
+        {mine && actions}
+      </li>)}
+    </ul>}
+    {historical > 0 && <p>其中 {historical} 条早期评价仅计入票数。</p>}
   </section>;
 }

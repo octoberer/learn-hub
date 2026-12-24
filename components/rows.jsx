@@ -4,6 +4,7 @@ import Link from "next/link";
 import { dimensionById, products } from "../content/topics.js";
 import { useLibrary } from "./frame.jsx";
 import { QualityLink } from "./quality.jsx";
+import { sendActivity } from "./activity.jsx";
 import { Icon } from "./icons.jsx";
 import { sourcePath, topicPath } from "../lib/library.js";
 
@@ -18,8 +19,12 @@ export function Bookmark({ source }) {
 }
 
 export function Original({ source, primary = false }) {
-  const { update } = useLibrary();
-  const record = () => update(source.id, { opened: Date.now() });
+  const { update, accountId } = useLibrary();
+  const record = () => {
+    update(source.id, { opened: Date.now() });
+    // Opening the document must still work if usage storage is unavailable.
+    sendActivity(accountId, { kind: "open", id: source.id }).catch(() => {});
+  };
   return <a className={primary ? "button green" : "original"} href={source.url} target={source.file ? undefined : "_blank"} download={source.file?.name}
     rel="noopener noreferrer" onClick={record} onAuxClick={event => { if (event.button === 1) record(); }}
     aria-label={source.file ? "下载 " + source.file.name : "打开原文 " + source.title + "（新标签页）"}>

@@ -42,6 +42,7 @@ export function Login({ session }) {
     <section className="login-card">
       <h2>割草机器人研发资料库</h2>
       <p>按业务领域、专业技术、基础学科和技术探索查找或分享资料。</p>
+      <p>登录成员可查看每份资料的浏览者、评价人及评价内容。管理员可按人查看使用情况。收藏和笔记仅自己可见。</p>
       {message && <p className="login-error" role="alert">{message}</p>}
       {session.configured && <a className="button green" href={target.href}>使用飞书登录<Icon name="arrow" /></a>}
     </section>
