@@ -49,6 +49,14 @@ export function TopicLinks({ source, topics, detail = false }) {
   </span>;
 }
 
+function ReadingStatus({ opened, file }) {
+  if (opened == null) return <span className="read-state" title="暂时无法获取你的阅读记录">状态未知</span>;
+  const action = file ? "点击下载" : "打开原文";
+  return <span className="read-state" data-read={opened} title={"你" + (opened ? "已" : "尚未") + action}>
+    {opened && <Icon name="check" size={13} />}{opened ? "已读" : "未读"}
+  </span>;
+}
+
 function RowReaders({ source }) {
   const { audience } = useLibrary();
   const [expanded, setExpanded] = useState(false);
@@ -84,7 +92,10 @@ export function SourceRow({ source, topics, personal, from = "" }) {
   const link = sourcePath(source.id) + from;
   return <li className="source-row">
     <div className="row-body">
-      <h3><Link prefetch={false} href={link}>{source.question}</Link></h3>
+      <div className="row-title">
+        <h3><Link prefetch={false} href={link}>{source.question}</Link></h3>
+        <ReadingStatus opened={entry?.opened > 0 || source.openedByMe} file={source.file} />
+      </div>
       <div className="byline"><span>{source.publisher}{source.community && " · " + source.author}{source.published && <> · <time dateTime={source.published}>{source.published}</time></>}</span><span aria-hidden="true">·</span><Original source={source} /></div>
       <CommunityStats source={source} />
       {source.section && <p className="location"><span>原文定位</span>{source.section}</p>}

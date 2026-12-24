@@ -60,13 +60,29 @@ test("lists show unique readers per source, newest first, without leaking site v
   rows = recordActivity(rows, a, { ...view, id: "upload" }, now + 4);
   rows = recordActivity(rows, { id: "guest", name: "访客" }, parseActivity({ kind: "visit" }), now);
   rows = recordActivity(rows, { id: "gone", name: "已移除" }, { ...view, id: "deleted" }, now);
-  const list = withReaders(docs, rows.toReversed());
+  const list = withReaders(docs, rows.toReversed(), a.id);
   assert.deepEqual(list.map(s => s.readers), [[c.name, a.name, b.name], [], [a.name]]);
   assert.deepEqual(list[0].readers, readers(rows, "one"));
   assert.doesNotMatch(JSON.stringify(list), /访客|已移除|first-id|viewer|other-id|opens|viewAt/);
-  assert.equal(withReaders(docs, null)[0].readers, null);
-  assert.deepEqual(withReaders(docs, [])[0].readers, []);
+  assert.equal(withReaders(docs, null, a.id)[0].readers, null);
+  assert.deepEqual(withReaders(docs, [], a.id)[0].readers, []);
   assert.equal(docs[0].readers, undefined);
+});
+
+test("read status follows the signed-in account's original clicks, even for identical names", () => {
+  const flags = (rows, account) => withReaders(curated, rows, account.id).map(item => item.openedByMe);
+  let rows = recordActivity([], a, view, now);
+  rows = recordActivity(rows, b, open, now + 1);
+  assert.deepEqual(flags(rows, a), [false, false]);
+  assert.deepEqual(flags(rows, b), [true, false]);
+  rows = recordActivity(rows, a, { kind: "view-open", id: "two" }, now + 2);
+  assert.deepEqual(flags(rows, a), [false, true]);
+  assert.deepEqual(flags(rows, b), [true, false]);
+  rows = recordActivity(rows, a, { ...view, id: "two" }, now + 40 * day);
+  assert.deepEqual(flags(rows, a), [false, true]);
+  assert.deepEqual(flags(null, a), [null, null]);
+  assert.deepEqual(flags([], a), [false, false]);
+  assert.equal(curated[0].openedByMe, undefined);
 });
 
 test("recent windows include today in Beijing, visits without reads, and all-time totals survive compaction", () => {
