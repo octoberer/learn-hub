@@ -65,12 +65,14 @@ function RowReaders({ source }) {
 
 export function CommunityStats({ source }) {
   if (!source.community || source.uploaded) return null;
-  const { saves, likes, asOf } = source.community;
+  const { saves, likes, approvals, score, asOf } = source.community;
   return <div className="community-stats">
     <span>原站</span>
-    <span><Icon name="star" size={14} />收藏 {saves.toLocaleString("zh-CN")}</span>
-    {likes == null ? <span>点赞数未公开</span> :
-      <span><Icon name="like" size={14} />点赞 {likes.toLocaleString("zh-CN")}</span>}
+    {saves != null && <span><Icon name="star" size={14} />收藏 {saves.toLocaleString("zh-CN")}</span>}
+    {likes != null && <span><Icon name="like" size={14} />点赞 {likes.toLocaleString("zh-CN")}</span>}
+    {approvals != null && <span><Icon name="like" size={14} />赞同 {approvals.toLocaleString("zh-CN")}</span>}
+    {score != null && <span><Icon name="trend" size={14} />帖子得分 {score.toLocaleString("zh-CN")}</span>}
+    {likes == null && approvals == null && score == null && <span>点赞数未公开</span>}
     <time dateTime={asOf}>{asOf} 核对</time>
   </div>;
 }

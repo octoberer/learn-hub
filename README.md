@@ -15,7 +15,16 @@ npm run dev
 
 ## 在 Hub 里交付学习内容
 
-[社区热门](http://127.0.0.1:46827/community) 收录能从单篇原文核实收藏或点赞的中外社区文章。在 `content/community.js` 按默认推荐顺序维护，保留作者、发布日期、中文定位、适用范围和关联理由。用 `community.asOf` 记录核对日期，`saves` 记录收藏数，`likes` 只记录单篇的赞。DEV 取 Like，Instructables 取 Favorites。未公开点赞数时省略 `likes`，不把阅读量、所有表情反应或作者累计获赞填入。静态记录随内容更新，和站内个人收藏、质量评价分开。
+[社区热门](http://127.0.0.1:46827/community) 每周优先选取近期高收藏、高点赞的中外技术文章。新入选文章放在 `content/community.js` 前部，保留作者、首发日期、中文定位、适用范围和关联理由。每篇关联至少两份已有资料，其中一份为未标 `published` 的基础资料。带首发日期的条目自动进入「最新精选」，同一原文只维护一次。
+
+用 `community.asOf` 记录核对日期。只填原文公开的单篇指标，至少核实一项，缺失时省略对应字段。静态记录随内容更新，和站内收藏、评价分开。跨站转发时仅记录收录对象本身的数据，阅读量、表情总数、作者累计获赞和仓库 Star 均不可替代单篇指标。
+
+| 字段 | 单篇公开数据 | 排序 |
+| --- | --- | --- |
+| `saves` | 收藏数，包括 Instructables Favorites 和知乎收藏 | 收藏最多 |
+| `likes` | 点赞数，包括 DEV Like 和 GitHub 原讨论主帖的 👍 | 点赞最多 |
+| `approvals` | 知乎原文或回答的赞同数 | 单独展示 |
+| `score` | Reddit 原帖得分 | 单独展示 |
 
 [专题 · 一台智能割草机是如何工作的？](http://127.0.0.1:46827/guides/mower) 从作业场景进入资料库。每个问题有独立链接，例如 [Fleet 调度](http://127.0.0.1:46827/guides/mower?part=fleet)。在 `content/mower.js` 的 `sources` 中引用资料 ID，在 `links` 中写目标问题 ID 和关联理由。新增问题时在 `components/mower-field.jsx` 的 `targets` 中标注场景位置。专题补充原文放在 `content/mower-sources.js`，和全站共用资料 ID、评价和个人记录。上传时直接关联其中任意一份精选资料，即可出现在对应问题的「成员关联的资料」中。
 

@@ -95,7 +95,7 @@ export const recent = {
 };
 export const community = {
   id: "community", name: "社区热门", icon: "trend",
-  description: "首批文章在原站均获 200 次以上收藏，有公开点赞数的均获 40 赞以上。各平台计数方式不同，热度仅供选读参考。「质量」筛选依据站内评价。",
+  description: "每周优先选取近期高收藏、高点赞的中外文章。赞同、帖子得分单独展示，排序只比较对应指标。「质量」筛选依据站内评价。",
 };
 export const sections = [...products, ...dimensions, ...topics, recent, community];
 export const topicById = id => topics.find(t => t.id === id);

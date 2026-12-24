@@ -211,7 +211,8 @@ export function Directory({ sources, topics, active, warning }) {
       {popular && <div className="community-sort" role="group" aria-label="按原站数据排序">
         {communitySorts.map(([key, name]) => <button type="button" key={key} aria-pressed={sort === key}
           onClick={() => change("sort", key)}>{name}</button>)}
-        {sort === "likes" && results.some(item => item.community.likes == null) && <span>未公开点赞数的文章排在最后</span>}
+        {sort && results.some(item => item.community[sort] == null) &&
+          <span>缺少{sort === "likes" ? "点赞" : "收藏"}数的文章排在最后</span>}
       </div>}
       {scope.some(item => !item.quality) && <p role="status" className="warning">部分团队评价暂时无法加载，相关资料无法按质量筛选。</p>}
       {filtered && <div className="filter-info"><span role="status">找到 {results.length} 份资料{filters.publisher && " · " + filters.publisher}</span>
