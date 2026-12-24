@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { filterSources, networkPath, topicPath } from "../lib/library.js";
 import { dimensions, dimensionById, products, topicById, topicsOf } from "../content/topics.js";
 import { matchesQuality, qualityFilters } from "../lib/quality.js";
@@ -21,9 +21,25 @@ function Filter({ label, value, choices, onChange, counts }) {
 
 function Lookup({ query, onChange }) {
   const input = useRef(null);
+  const composing = useRef(false);
+  const [draft, setDraft] = useState(query);
+
+  // Next can render older search params while another keystroke is in flight.
+  // Accept navigation and filter resets only when they match the current URL.
+  useEffect(() => {
+    if (!composing.current && query === (new URLSearchParams(window.location.search).get("q") ?? "")) {
+      setDraft(query);
+    }
+  }, [query]);
+
+  function edit(value) {
+    setDraft(value);
+    if (!composing.current) onChange(value);
+  }
+
   useEffect(() => {
     const focus = (event) => {
-      if (event.key !== "/" || event.ctrlKey || event.altKey || event.metaKey ||
+      if (event.key !== "/" || event.isComposing || event.ctrlKey || event.altKey || event.metaKey ||
           event.target.matches("input, textarea, select, [contenteditable]")) return;
       event.preventDefault();
       input.current.focus();
@@ -33,9 +49,19 @@ function Lookup({ query, onChange }) {
   }, []);
   return <div className="lookup">
     <Icon name="search" size={17} />
-    <input ref={input} type="search" placeholder="搜索资料、主题、标签或来源" aria-label="搜索资料" value={query}
-      onChange={e => onChange(e.target.value)} onKeyDown={e => { if (e.key === "Escape") onChange(""); }} />
-    {!query && <kbd>/</kbd>}
+    <input ref={input} type="search" placeholder="搜索资料、主题、标签或来源" aria-label="搜索资料" value={draft}
+      onChange={event => edit(event.currentTarget.value)}
+      onCompositionStart={() => { composing.current = true; }}
+      onCompositionEnd={event => {
+        composing.current = false;
+        edit(event.currentTarget.value);
+      }}
+      onKeyDown={event => {
+        if (event.key !== "Escape" || composing.current || event.nativeEvent.isComposing) return;
+        event.preventDefault();
+        edit("");
+      }} />
+    {!draft && <kbd>/</kbd>}
   </div>;
 }
 
@@ -81,6 +107,7 @@ export function Directory({ sources, topics, active, warning }) {
 
   function change(key, value) {
     const next = new URLSearchParams(window.location.search);
+    if ((next.get(key) ?? "") === value) return;
     if (value) next.set(key, value);
     else next.delete(key);
     window.history.replaceState(null, "", topicPath(id) + (next.size ? "?" + next : ""));
