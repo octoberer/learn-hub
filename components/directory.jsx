@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { communityPicks, filterSources, latestArticles, networkPath, topicPath } from "../lib/library.js";
+import { communityPicks, filterSources, latestArticles, topicPath } from "../lib/library.js";
 import { community, dimensions, dimensionById, products, recent, topicById, topicsOf } from "../content/topics.js";
 import { editions } from "../content/editions.js";
 import { editionSources, isWeek, weekLabel } from "../lib/weeks.js";
@@ -180,10 +180,7 @@ export function Directory({ sources, topics, active, warning, current }) {
     <section className="directory-main">
       <div className="heading">
         <div className="title-line"><h1>{active?.name || "全部资料"}</h1><span className="counter">{scope.length}</span></div>
-        <div className="catalog-actions">
-          {results.length > 0 && <Link prefetch={false} className="button" href={networkPath(results[0].id)} title={"从「" + results[0].title + "」探索关联"}><Icon name="network" />关系图</Link>}
-          <Link prefetch={false} href={uploadUrl} className="button green"><Icon name="upload" />上传资料</Link>
-        </div>
+        <Link prefetch={false} href={uploadUrl} className="button green"><Icon name="upload" />上传资料</Link>
       </div>
       {subject ? <div className="direction-bar">
         <Link prefetch={false} href={target(dimension.id)}>{dimension.name}</Link>

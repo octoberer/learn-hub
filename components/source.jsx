@@ -5,7 +5,7 @@ import { useState } from "react";
 import { sections } from "../content/topics.js";
 import { mowerHref, mowerPart, mowerPartsFor, mowerTitle } from "../content/mower.js";
 import { useSearchParams } from "next/navigation";
-import { networkPath, sourcePath, topicPath } from "../lib/library.js";
+import { furtherReading, sourcePath, topicPath } from "../lib/library.js";
 import { Upload } from "./upload.jsx";
 import { Quality } from "./quality.jsx";
 import { Readers } from "./activity.jsx";
@@ -13,9 +13,34 @@ import { Icon } from "./icons.jsx";
 import { useLibrary } from "./frame.jsx";
 import { Bookmark, CommunityStats, Original, TopicLinks } from "./rows.jsx";
 
+function FurtherReading({ links, suffix }) {
+  const { featured, more } = furtherReading(links);
+  function entry(item) {
+    const credit = [item.label !== item.question && item.label, item.publisher, item.language].filter(Boolean);
+    return <li key={item.id}>
+      <Link prefetch={false} href={sourcePath(item.id) + suffix}>{item.question}</Link>
+      <div className="reading-credit">{item.incoming && "关联了本文 · "}{credit.join(" · ")}</div>
+      {item.reason && <p>{item.reason}</p>}
+    </li>;
+  }
+  return <aside className="related" aria-labelledby="reading-heading">
+    <h2 id="reading-heading"><Icon name="book" size={17} />延伸阅读</h2>
+    {featured.length > 0 && <ul>{featured.map(entry)}</ul>}
+    {more.length > 0 && <details>
+      <summary>
+        <span className="show-more">查看{featured.length > 0 && "其他"} {more.length} 篇关联资料</span>
+        <span className="show-less">收起关联资料</span>
+        <Icon name="down" size={15} />
+      </summary>
+      <ul>{more.map(entry)}</ul>
+    </details>}
+  </aside>;
+}
+
 export function Source({ source, topics, related, options }) {
   const { accountId, track, records, ready, update, pending, conflicts, resolve, flush, error: syncError, localWarning } = useLibrary();
-  const params = useSearchParams();
+  const params = new URLSearchParams(useSearchParams());
+  params.delete("mode");
   const personal = params.get("from") === "saved";
   const origin = sections.find(t => t.id === params.get("from"));
   const keep = new URLSearchParams(params);
@@ -75,7 +100,7 @@ export function Source({ source, topics, related, options }) {
       {source.tags?.length > 0 && <div className="source-tags">标签 {source.tags.map(tag =>
         <Link prefetch={false} key={tag} href={"/?q=" + encodeURIComponent(tag)}>#{tag}</Link>)}</div>}
     </div>
-    <div className="reading-grid">
+    <div className={related.length ? "reading-grid" : undefined}>
       <div>
         <section className="document">
           <header><Icon name="book" size={17} /><h2>原文资料</h2></header>
@@ -120,18 +145,7 @@ export function Source({ source, topics, related, options }) {
           </div>}
         </section>
       </div>
-      <aside className="related">
-        <header className="relation-head"><h2>关联资料 <span className="counter">{related.length}</span></h2>
-          <Link prefetch={false} className="button" href={networkPath(source.id)}><Icon name="network" />查看关系图</Link>
-        </header>
-        {!related.length && <p>尚未添加关联。打开关系图可以发现同主题资料。</p>}
-        {related.map(item => <div key={item.id}>
-          <span className="relation-kind">{item.type}</span>
-          <Link prefetch={false} href={sourcePath(item.id) + (params.size ? "?" + params : "")}>{item.question}</Link>
-          {item.reason && <p>{item.reason}</p>}
-          <span>{item.incoming ? "关联了本资料 · " : ""}{item.language}原文</span>
-        </div>)}
-      </aside>
+      {related.length > 0 && <FurtherReading links={related} suffix={params.size ? "?" + params : ""} />}
     </div>
   </article>;
 }

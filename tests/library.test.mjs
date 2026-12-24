@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { dimensions, sections, topicById, topicsOf } from "../content/topics.js";
 import { sources, topics } from "../content/library.js";
-import { connections, filterSources, latestArticles, sourcePath, topicPath } from "../lib/library.js";
+import { connections, filterSources, latestArticles, readingLimit, relationTypes, sourcePath, topicPath } from "../lib/library.js";
 import { safeReturnPath, legacyPath } from "../lib/paths.js";
 import { recordKey, previousKey, readRecords, previousNotes, exportText } from "../lib/records.js";
 
@@ -19,12 +19,13 @@ test("every reference has a unique id, an HTTPS original and an editorial entry 
     assert.equal(new Set(source.topics).size, source.topics.length);
     assert.ok(topicById(source.topics[0]).directions.includes(source.direction), source.id);
     assert.ok(source.topics.length && source.topics.every(id => topics.some(t => t.id === id)));
-    for (const key of ["question", "title", "publisher", "language", "kind", "section", "context", "scope"]) {
+    for (const key of ["label", "question", "title", "publisher", "language", "kind", "section", "context", "scope"]) {
       assert.ok(source[key].trim(), source.id + " / " + key);
     }
-    assert.ok(source.related.length);
+    assert.ok(Array.isArray(source.related), source.id);
     assert.equal(new Set(source.related.map(([id]) => id)).size, source.related.length, source.id);
-    for (const [id, why] of source.related) {
+    for (const [id, why, type] of source.related) {
+      assert.ok(relationTypes.includes(type), source.id);
       assert.notEqual(id, source.id);
       assert.ok(why.trim() && sources.some(s => s.id === id), source.id + " / " + id);
     }
@@ -43,15 +44,13 @@ test("latest articles are ordered by original date, independent of checks and te
   assert.equal(safeReturnPath("/recent"), "/recent");
 });
 
-test("dated articles support product and month filters and link to the existing library", () => {
+test("dated articles support product and month filters and up to three optional recommendations", () => {
   const dated = latestArticles(sources);
   assert.ok(dated.length >= 30);
   for (const item of dated) {
     assert.equal(new Date(item.published).toISOString().slice(0, 10), item.published);
     assert.ok(item.published <= item.checked, item.id);
-    const links = connections(item, sources);
-    assert.ok(links.length >= 2, item.id);
-    assert.ok(links.some(link => sources.some(s => s.id === link.id && !s.published)), item.id);
+    assert.ok(item.related.length <= readingLimit, item.id);
     const hits = filterSources(dated, topics, { query: item.published.slice(0, 7), product: item.products[0] });
     assert.ok(hits.includes(item));
   }
@@ -89,7 +88,6 @@ test("every subject has material and the new Chinese entry points connect to oth
     assert.ok(primary.length, id);
     for (const item of primary) {
       const links = connections(item, sources);
-      assert.ok(links.length >= 2, item.id);
       for (const link of links) {
         const other = sources.find(s => s.id === link.id);
         assert.ok(connections(other, sources).some(back => back.id === item.id));

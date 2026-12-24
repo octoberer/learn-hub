@@ -6,6 +6,8 @@ const config = {
     const existing = [
       ["/log", "/saved"],
       ["/map", "/"],
+      ["/network/:id", "/sources/:id"],
+      ["/network", "/"],
       ["/quests/:path*", "/"],
       ["/worlds/:path*", "/"],
       ["/fleet/:stage", "/fleet"],
