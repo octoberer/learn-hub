@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { dimensions, sections, topicById, topicsOf } from "../content/topics.js";
 import { sources, topics } from "../content/library.js";
-import { filterSources, sourcePath, topicPath } from "../lib/library.js";
+import { connections, filterSources, sourcePath, topicPath } from "../lib/library.js";
 import { safeReturnPath, legacyPath } from "../lib/paths.js";
 import { recordKey, previousKey, readRecords, previousNotes, exportText } from "../lib/records.js";
 
@@ -23,6 +23,7 @@ test("every reference has a unique id, an HTTPS original and an editorial entry 
       assert.ok(source[key].trim(), source.id + " / " + key);
     }
     assert.ok(source.related.length);
+    assert.equal(new Set(source.related.map(([id]) => id)).size, source.related.length, source.id);
     for (const [id, why] of source.related) {
       assert.notEqual(id, source.id);
       assert.ok(why.trim() && sources.some(s => s.id === id), source.id + " / " + id);
@@ -44,6 +45,29 @@ test("four dimensions cover every topic and preserve previous subject URLs and C
     assert.ok(topicById(id));
     assert.ok(filterSources(sources, topics, { topic: id, language: "中文" }).length, id);
   }
+});
+
+test("every subject has material and the new Chinese entry points connect to other readings", () => {
+  const entries = new Set([
+    "mechanical", "discrete", "calculus", "numerical", "organization", "os", "databases", "languages",
+    "agents", "ai-dev", "embodied", "swarm", "edge-ai", "sensors", "open-exploration",
+  ]);
+  for (const { id } of topics) {
+    const items = filterSources(sources, topics, { topic: id });
+    assert.ok(items.length, id);
+    if (!entries.delete(id)) continue;
+    const primary = items.filter(s => s.topics[0] === id && s.language === "中文");
+    assert.ok(primary.length, id);
+    for (const item of primary) {
+      const links = connections(item, sources);
+      assert.ok(links.length >= 2, item.id);
+      for (const link of links) {
+        const other = sources.find(s => s.id === link.id);
+        assert.ok(connections(other, sources).some(back => back.id === item.id));
+      }
+    }
+  }
+  assert.equal(entries.size, 0);
 });
 
 test("cross-listed material counts once per dimension, with direction specific to the primary topic", () => {
