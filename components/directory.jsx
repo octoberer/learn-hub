@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef } from "react";
 import { filterSources, networkPath, topicPath } from "../lib/library.js";
 import { dimensions, dimensionById, products, topicById, topicsOf } from "../content/topics.js";
+import { matchesQuality, qualityFilters } from "../lib/quality.js";
 import { Icon } from "./icons.jsx";
 import { SourceRow, Empty } from "./rows.jsx";
 
@@ -69,8 +70,10 @@ export function Directory({ sources, topics, active, warning }) {
     query: params.get("q") || "", language: selected("language"),
     kind: selected("kind"), publisher: selected("publisher"),
   };
-  const filtered = !!direction || Object.values(filters).some(Boolean);
-  const results = filterSources(scope, topics, { ...filters, topic, direction });
+  const quality = qualityFilters.includes(params.get("quality")) ? params.get("quality") : "";
+  const filtered = !!direction || !!quality || Object.values(filters).some(Boolean);
+  const results = filterSources(scope, topics, { ...filters, topic, direction })
+    .filter(item => matchesQuality(item.quality, quality));
   const from = new URLSearchParams(params);
   if (id) from.set("from", id);
   else from.delete("from");
@@ -148,11 +151,13 @@ export function Directory({ sources, topics, active, warning }) {
       <div className="toolbar">
         <Lookup query={filters.query} onChange={value => change("q", value)} />
         <div className="filters">
+          <Filter label="质量" value={quality} choices={qualityFilters} onChange={value => change("quality", value)} />
           <Filter label="语言" value={filters.language} choices={options("language")} onChange={value => change("language", value)} />
           <Filter label="类型" value={filters.kind} choices={options("kind")} onChange={value => change("kind", value)} />
           <Filter label="来源" value={filters.publisher} choices={options("publisher")} onChange={value => change("publisher", value)} />
         </div>
       </div>
+      {scope.some(item => !item.quality) && <p role="status" className="warning">部分团队评价暂时无法加载，相关资料无法按质量筛选。</p>}
       {filtered && <div className="filter-info"><span role="status">找到 {results.length} 份资料{filters.publisher && " · " + filters.publisher}</span>
         <button className="text-action" onClick={clear}><Icon name="clear" size={14} />清除筛选</button>
       </div>}

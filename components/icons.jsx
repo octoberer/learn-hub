@@ -1,4 +1,6 @@
 const paths = {
+  comment: "M4 3h16a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H9l-5 4v-4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Zm3 6h10M7 13h6",
+  issue: "M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0ZM12 7v6m0 4v-.2",
   business: "M4 7h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2Zm4 0V3h8v4M2 12c6 2 14 2 20 0m-10 1v2",
   engineering: "m7 6-6 6 6 6m10-12 6 6-6 6m-3-15-4 18",
   foundations: "M1 9 12 4l11 5-11 5L1 9Zm5 3v5q6 5 12 0v-5m4-2v7",

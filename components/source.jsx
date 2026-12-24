@@ -6,6 +6,7 @@ import { sections } from "../content/topics.js";
 import { useSearchParams } from "next/navigation";
 import { networkPath, sourcePath, topicPath } from "../lib/library.js";
 import { EditClassification } from "./classification.jsx";
+import { Quality } from "./quality.jsx";
 import { EditRelations } from "./relations.jsx";
 import { Icon } from "./icons.jsx";
 import { useLibrary } from "./frame.jsx";
@@ -25,7 +26,7 @@ export function Source({ source, topics, related, options }) {
   const [removing, setRemoving] = useState(false);
   const [error, setError] = useState("");
   async function remove() {
-    if (!window.confirm("确认从团队资料库移除这份资料及其关联？移除后所有成员都无法再打开这份资料。")) return;
+    if (!window.confirm("确认从团队资料库移除这份资料及其关联和评价？移除后所有成员都无法再打开这份资料。")) return;
     setRemoving(true);
     try {
       const result = await fetch("/api/uploads/" + source.id, { method: "DELETE" });
@@ -67,6 +68,7 @@ export function Source({ source, topics, related, options }) {
             {error && <p role="alert" className="warning">{error}</p>}
           </div>
         </section>
+        <Quality key={source.id} source={source} />
         <section className="notes">
           <h2><label htmlFor="note"><Icon name="edit" size={17} />我的笔记</label></h2>
           <textarea disabled={!ready} value={note} id="note" rows={5} maxLength={10000}

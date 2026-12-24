@@ -1,0 +1,105 @@
+"use client";
+
+import Link from "next/link";
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { verdicts } from "../lib/quality.js";
+import { Icon } from "./icons.jsx";
+
+export function QualityLink({ quality, href }) {
+  if (!quality) return null;
+  const label = quality.total ? verdicts.filter(v => quality.counts[v.id])
+    .map(v => quality.counts[v.id] + " 人" + (v.id === "issue" ? "反馈问题" : v.id === "reference" ? "认为可参考" : "推荐"))
+    .join(" · ") : "评价资料";
+  return <Link className={"quality-link" + (quality.counts.issue ? " flagged" : "")} href={href + "#quality"} prefetch={false}>
+    <Icon name={quality.counts.issue ? "issue" : "comment"} size={14} />
+    {label}{quality.mine && " · 已评价"}
+  </Link>;
+}
+
+export function Quality({ source }) {
+  const router = useRouter();
+  const [draft, setDraft] = useState(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [feedback, setFeedback] = useState("");
+  const [updated, setUpdated] = useState(null);
+  // Show the write result immediately, then use the refreshed team totals.
+  const summary = updated && updated.base === source.quality ? updated.value : source.quality;
+  if (!summary) return <section id="quality" className="quality-card">
+    <h2>资料质量</h2><p>团队评价暂时无法加载，请稍后刷新。</p>
+  </section>;
+  const selected = draft ?? summary.mine;
+  const option = verdicts.find(v => v.id === selected?.verdict);
+  const reasonTotals = verdicts.flatMap(v => v.reasons).filter(name => summary.reasons[name]);
+
+  function edit(value) {
+    setDraft(value);
+    setError("");
+    setFeedback("");
+  }
+  function toggleReason(name) {
+    const { reasons } = selected;
+    edit({ ...selected, reasons: reasons.includes(name) ? reasons.filter(s => s !== name) : [...reasons, name] });
+  }
+  async function save(remove) {
+    if (busy) return;
+    setBusy(true);
+    setError("");
+    setFeedback("");
+    try {
+      const response = await fetch("/api/quality/" + source.id, remove ? { method: "DELETE" } : {
+        method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(draft),
+      });
+      const data = await response.json().catch(() => null);
+      if (!response.ok || !data?.quality) throw new Error(data?.error || "评价未保存，请稍后重试。");
+      setUpdated({ base: source.quality, value: data.quality });
+      setDraft(null);
+      setFeedback(remove ? "已撤回评价" : summary.mine ? "已更新评价" : "已提交评价");
+      router.refresh();
+    } catch (e) {
+      setError(e instanceof TypeError ? "无法连接资料库，请检查网络后重试。" : e.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return <section id="quality" className="quality-card" aria-labelledby="quality-title">
+    <header>
+      <h2 id="quality-title"><Icon name="comment" size={17} />资料质量</h2>
+      <span>{summary.total ? summary.total + " 人评价" : "暂无评价"}</span>
+    </header>
+    <p>你会推荐同事阅读这份资料吗？每人一票，团队仅看到汇总。</p>
+    <fieldset disabled={busy}>
+      <div className="quality-options" role="group" aria-label="我的评价">
+        {verdicts.map(v => <button key={v.id} type="button" aria-pressed={v === option} data-choice={v.id}
+          onClick={() => edit(v.id === summary.mine?.verdict ? summary.mine : { verdict: v.id, reasons: [] })}>
+          <span>{v.label} <span className="counter">{summary.counts[v.id]}</span></span>
+          <small>{v.hint}</small>
+        </button>)}
+      </div>
+      {!!reasonTotals.length && <div className="quality-totals">
+        <span>团队反馈</span>{reasonTotals.map(name => <span key={name}>{name} {summary.reasons[name]}</span>)}
+      </div>}
+      {draft ? <>
+        <div className="quality-reasons" role="group" aria-label="评价理由">
+          <span>理由（选填，可多选）</span>
+          {option.reasons.map(name => <button type="button" key={name} aria-pressed={draft.reasons.includes(name)}
+            onClick={() => toggleReason(name)}>{draft.reasons.includes(name) && <Icon name="check" size={13} />}{name}</button>)}
+        </div>
+        <div className="quality-actions">
+          <button type="button" className="button green" onClick={() => save(false)}>
+            {busy ? "保存中…" : summary.mine ? "更新评价" : "提交评价"}
+          </button>
+          <button type="button" className="button" onClick={() => edit(null)}>取消</button>
+        </div>
+      </> : summary.mine && <div className="quality-actions">
+        <span>我的评价 · {option.label}{summary.mine.reasons.map(r => " · " + r)}</span>
+        <button type="button" className="text-action" onClick={() => edit(summary.mine)}>修改</button>
+        <button type="button" className="text-action" onClick={() => save(true)}>撤回评价</button>
+      </div>}
+    </fieldset>
+    {feedback && <p role="status">{feedback}</p>}
+    {error && <p role="alert" className="warning">{error}</p>}
+  </section>;
+}

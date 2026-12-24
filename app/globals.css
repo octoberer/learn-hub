@@ -168,6 +168,30 @@ kbd { background: white; border: 1px solid var(--border); border-radius: 4px; pa
 .document-body > h3 { font-size: 15px; margin: 20px 0 6px; }
 .document-body p { line-height: 1.8; }
 .locator p { margin-top: 2px; }
+.quality-link { color: var(--muted); display: inline-flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+.quality-link:hover { color: var(--blue); }
+.quality-link.flagged { color: #953800; }
+.quality-card { margin-top: 20px; border: 1px solid var(--border); border-radius: var(--radius); padding: 17px 20px; scroll-margin: 18px; }
+.quality-card header, .quality-card h2, .quality-actions, .quality-reasons, .quality-totals { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.quality-card header { justify-content: space-between; }
+.quality-card header > span, .quality-card p, .quality-actions, .quality-reasons, .quality-totals { color: var(--muted); font-size: 13px; }
+.quality-card p { margin-top: 6px; }
+.quality-card p[role=status] { color: #116329; }
+.quality-card fieldset { padding: 0; border: 0; min-width: 0; margin: 13px 0 0; }
+.quality-options { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 9px; }
+.quality-options button, .quality-reasons button { border: 1px solid var(--border); border-radius: 6px; font-size: 13px; padding: 9px 4px; background: white; }
+.quality-options button:hover, .quality-reasons button:hover { background: var(--subtle); }
+.quality-options button > span, .quality-reasons button { display: inline-flex; gap: 6px; align-items: center; font-weight: 500; }
+.quality-options small { display: block; margin-top: 3px; color: var(--muted); font-size: 12px; }
+.quality-card button[aria-pressed=true] { border-color: var(--blue); color: #0550ae; background: #ddf4ff73; }
+.quality-options [data-choice=recommend][aria-pressed=true] { background: #dafbe156; color: #116329; border-color: #1a7f37; }
+.quality-options [data-choice=issue][aria-pressed=true] { background: #fff8c5a1; color: #953800; border-color: #bf8700; }
+.quality-totals, .quality-reasons, .quality-actions { margin-top: 13px; }
+.quality-totals span:not(:first-child) { background: var(--subtle); border-radius: 4px; padding: 2px 7px; font-size: 12px; }
+.quality-reasons button { padding: 5px 10px; border-radius: 20px; }
+.quality-reasons span { width: 100%; }
+.quality-actions > span { margin-right: auto; }
+.quality-actions .text-action + .text-action { color: var(--muted); margin-left: 6px; }
 .notes { margin-top: 24px; }
 .notes label { gap: 7px; }
 textarea { display: block; padding: 12px; width: 100%; min-height: 100px; border-radius: var(--radius); border: 1px solid var(--border); resize: vertical; background: var(--subtle); outline: none; margin: 10px 0 5px; line-height: 1.7; scroll-margin: 60px; }
@@ -239,6 +263,11 @@ textarea:focus { background: #fff; }
   .byline { font-size: 13px; }
   .meta + .meta::before { margin: 0 6px 2px -3px; }
   .document-body { padding: 16px; }
+  .quality-card { padding: 14px 12px; }
+  .quality-options { gap: 5px; }
+  .quality-options button > span { gap: 3px; }
+  .quality-options .counter { min-width: 17px; padding: 0 4px; }
+  .quality-options small { font-size: 11px; }
   .document header { padding: 11px 16px; }
   .reference { flex-direction: column; align-items: flex-start; gap: 10px; }
   .reference h3 { font-size: 17px; }
@@ -271,6 +300,11 @@ textarea:focus { background: #fff; }
 .tag + .product-tag { margin-left: 4px; }
 .catalog .filter { max-width: 185px; }
 .catalog .filter span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (min-width: 631px) {
+  .catalog .toolbar { flex-wrap: wrap; }
+  .catalog .lookup { flex-basis: 210px; }
+  .catalog .filters { max-width: 100%; }
+}
 .credit { color: var(--muted); font-size: 12px; padding-top: 5px; }
 .mobile-topics { display: none; }
 .catalog-actions, .relation-actions, .relation-head { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
@@ -359,6 +393,7 @@ textarea:focus { background: #fff; }
   .catalog h1 { font-size: 19px; }
   .catalog .heading .button { padding-inline: 8px; }
   .catalog .filter { min-width: 0; max-width: none; flex: 1; }
+  .catalog .filters { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); }
   .products { gap: 3px; }
   .products a { font-size: 12px; gap: 3px; padding: 5px 6px; }
   .products .icon { display: none; }

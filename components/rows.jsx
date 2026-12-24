@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { dimensionById, products } from "../content/topics.js";
 import { useLibrary } from "./frame.jsx";
+import { QualityLink } from "./quality.jsx";
 import { Icon } from "./icons.jsx";
 import { sourcePath, topicPath } from "../lib/library.js";
 
@@ -56,6 +57,7 @@ export function SourceRow({ source, topics, personal, from = "" }) {
       <div className="attributes">
         <TopicLinks source={source} topics={topics} />
         <span className="meta">{source.language}</span><span className="meta">{source.kind}</span>
+        <QualityLink href={link} quality={source.quality} />
         {entry?.note?.trim() && <Link className="note-link" href={link + "#note"}><Icon name="edit" size={14} />笔记</Link>}
         {personal === "recent" && entry?.opened > 0 && <span>{new Date(entry.opened).toLocaleDateString("zh-CN")}</span>}
       </div>

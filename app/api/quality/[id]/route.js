@@ -1,0 +1,36 @@
+import { sources } from "../../../../content/library.js";
+import { authenticated, json, readMetadata } from "../../../../lib/api.js";
+import { normalizeRating, replaceRating, summarize } from "../../../../lib/quality.js";
+import { changeCuratedRatings, changeUploads } from "../../../../lib/storage.js";
+import { InputError, uploadId } from "../../../../lib/upload.js";
+
+export const runtime = "nodejs";
+
+async function update(request, { params }) {
+  return authenticated(request, async account => {
+    const { id } = await params;
+    const missing = new InputError("资料已移除或不存在。", 404);
+    const uploaded = uploadId.test(id);
+    if (!uploaded && !sources.some(s => s.id === id)) throw missing;
+    const rating = request.method === "PUT" ? normalizeRating(await readMetadata(request)) : null;
+    let quality;
+    function change(rows) {
+      const next = replaceRating(rows, id, account.id, rating);
+      quality = summarize(next.filter(row => row.id === id), account.id);
+      return next;
+    }
+    if (uploaded) {
+      // Keep upload votes with the document, so deletion removes both atomically.
+      await changeUploads(items => {
+        const item = items.find(s => s.id === id);
+        if (!item) throw missing;
+        return items.map(s => s === item ? { ...s, ratings: change(item.ratings ?? []) } : s);
+      });
+    } else {
+      await changeCuratedRatings(change);
+    }
+    return json({ quality });
+  });
+}
+
+export { update as PUT, update as DELETE };

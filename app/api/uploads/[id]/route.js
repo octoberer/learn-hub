@@ -1,4 +1,5 @@
-import { authenticated, download, editUpload, removeUpload, uploadPart } from "../../../../lib/upload-service.js";
+import { authenticated } from "../../../../lib/api.js";
+import { download, editUpload, removeUpload, uploadPart } from "../../../../lib/upload-service.js";
 export const runtime = "nodejs";
 export async function PATCH(request, { params }) {
   const { id } = await params;

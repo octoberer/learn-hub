@@ -44,6 +44,14 @@ npm run dev
 
 资料索引保存在桶内的 `library/catalog.json`，通过 ETag 条件写入处理并发更新。上传清单和文件分段也在 `library/` 下。备份时应保留整个目录。
 
+## 资料质量
+
+登录成员可以在[资料详情](http://127.0.0.1:46827/sources/transaction#quality)选择「推荐」「可参考」或「有问题」，再选填理由。每个飞书账号对一份资料只有一票，可修改或撤回。目录中的质量筛选可查找有人推荐、有人反馈问题、本人已评价或暂无评价的资料。同一份资料可以同时有人推荐和反馈问题。
+
+团队可见各档人数和各理由票数。多人选择多个理由时，理由总票数可能多于评价人数。除自己的选择外，浏览器不会收到其他评价人的账号或逐票记录。在人数很少的小组里仍可能根据计数变化推断是谁投了票。
+
+评价通过同站登录会话写入私有存储。服务端以内部账号标识区分投票，精选资料用独立的 `library/quality.json`，上传资料的评价随资料保存在 `library/catalog.json` 并随删除一起移除。和上传一样，R2 遇到并发写入会用最新版本重试。本机使用 `.learn-hub-data/` 下的同名文件。无需新增环境变量。
+
 ## 配置飞书登录
 
 1. 在飞书开放平台选择或创建企业自建应用。将它的 App ID 和 App Secret 填入项目下的 `.env`。如没有 `.env`，从 `.env.example` 复制一份。从飞书工作台访问资料库时，再为应用配置「网页应用」入口。
@@ -51,6 +59,8 @@ npm run dev
 3. 修改 `.env` 后重启 Next.js。本机访问地址需要和飞书回调使用相同的主机和端口。
 
 参考 [通过飞书登录 Web 应用](https://www.feishu.cn/content/7317091221654224898)和[获取访问凭证](https://open.feishu.cn/document/server-docs/api-call-guide/calling-process/get-access-token?lang=zh-CN)。
+
+当应用所有者能登录、其他同事被飞书拒绝时，先确认同事使用的企业身份，再核对飞书管理后台的应用可用范围与禁用名单，以及开发者后台已发布版本的可用范围。由管理员按需调整，或在开发者后台按发布页给出的审核规则提交版本。详见[飞书自建应用发布与审核](https://open.feishu.cn/document/best-practices/intro-to-custom-app-review?lang=zh-CN)。
 
 ## 登录与存档
 

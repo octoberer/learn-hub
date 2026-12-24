@@ -7,9 +7,9 @@ import { legacyPath, safeReturnPath } from "../lib/paths.js";
 
 const errors = {
   invalid_state: "登录已过期或由另一页面发起。请在此页面重新登录。",
-  denied: "飞书授权未完成，可以重新登录。",
+  denied: "飞书授权未完成。若提示拒绝访问，请确认当前企业身份，并请管理员核对「飞书登录」的应用可用范围。",
   credentials: "飞书未接受应用凭证。请核对服务端配置的 App ID 和 App Secret。",
-  app_access: "当前账号无法使用该飞书应用。请检查应用版本和可用范围。",
+  app_access: "当前账号无法使用该飞书应用。请切换至公司账号，或请管理员检查「飞书登录」的可用范围和禁用名单。",
   callback: "飞书回调地址不匹配。请核对开放平台安全设置和站点地址。",
   profile: "未能获取飞书身份，请核对应用的用户基本信息权限。",
   provider: "飞书登录暂时未完成，请重新登录。",
@@ -45,6 +45,6 @@ export function Login({ session }) {
       {message && <p className="login-error" role="alert">{message}</p>}
       {session.configured && <a className="button green" href={target.href}>使用飞书登录<Icon name="arrow" /></a>}
     </section>
-    <p className="login-foot">请使用已获应用访问权限的飞书账号</p>
+    <p className="login-foot">若飞书提示无权访问，请切换至公司账号，并请管理员确认你在应用可用范围内。</p>
   </main>;
 }
