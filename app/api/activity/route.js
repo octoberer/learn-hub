@@ -1,10 +1,9 @@
-import { sources } from "../../../content/library.js";
+import { isAvailable } from "../../../lib/documents.js";
 import { authenticated, json, readMetadata } from "../../../lib/api.js";
 import { parseActivity, readers, recordActivity } from "../../../lib/activity.js";
-import { changeActivity, getUploads } from "../../../lib/storage.js";
-import { InputError, uploadId } from "../../../lib/upload.js";
+import { changeActivity, getCatalogRows } from "../../../lib/storage.js";
+import { InputError } from "../../../lib/upload.js";
 
-const curated = new Set(sources.map(s => s.id));
 
 export async function POST(request) {
   return authenticated(request, async account => {
@@ -13,7 +12,7 @@ export async function POST(request) {
     }
     const event = parseActivity(await readMetadata(request, 512));
     const { id, kind } = event;
-    if (id && !curated.has(id) && !(uploadId.test(id) && (await getUploads()).some(s => s.id === id))) {
+    if (id && !isAvailable(await getCatalogRows({ forDisplay: true }), id)) {
       throw new InputError("资料已移除或不存在。", 404);
     }
     const rows = await changeActivity(items => recordActivity(items, account, event));

@@ -7,6 +7,7 @@ import { mowerHref, mowerPart, mowerPartsFor, mowerTitle } from "../content/mowe
 import { useSearchParams } from "next/navigation";
 import { networkPath, sourcePath, topicPath } from "../lib/library.js";
 import { EditClassification } from "./classification.jsx";
+import { Upload } from "./upload.jsx";
 import { Quality } from "./quality.jsx";
 import { Readers } from "./activity.jsx";
 import { EditRelations } from "./relations.jsx";
@@ -36,25 +37,37 @@ export function Source({ source, topics, related, options }) {
     event.preventDefault();
     if (!event.repeat) flush();
   }
+  const [editing, setEditing] = useState(false);
   const [removing, setRemoving] = useState(false);
   const [error, setError] = useState("");
   async function remove() {
-    if (!window.confirm("确认从团队资料库移除这份资料及其关联和评价？移除后所有成员都无法再打开这份资料。")) return;
+    if (!window.confirm("确定删除《" + source.title + "》？删除后，所有成员都无法在资料库查看它，关联和评价也会移除。")) return;
     setRemoving(true);
     try {
-      const result = await fetch("/api/uploads/" + source.id, { method: "DELETE" });
+      const result = await fetch("/api/uploads/" + source.id + "?revision=" + (source.revision ?? 0), { method: "DELETE" });
       if (!result.ok) throw new Error((await result.json()).error);
-      window.location.replace("/saved?tab=uploads");
+      window.location.replace(back);
     } catch (failure) {
       setError(failure.message);
       setRemoving(false);
     }
+  }
+  if (editing && source.canManage) {
+    return <Upload source={source} options={options} onCancel={() => setEditing(false)} />;
   }
   return <article className="source-page">
     <Link prefetch={false} className="return" href={back}><Icon name="back" />返回 {parent}</Link>
     <div className="heading">
       <h1>{source.question}</h1><Bookmark source={source} />
     </div>
+    <div className="source-owner">
+      <span className="creator">创建人 {source.creator}{source.uploaded && " · " + source.uploaded.slice(0, 10)}</span>
+      {source.canManage && <>
+        <button className="button" disabled={removing} onClick={() => { setError(""); setEditing(true); }}><Icon name="edit" />编辑资料</button>
+        <button className="button remove-source" disabled={removing} onClick={remove}>{removing ? "正在删除…" : "删除资料"}</button>
+      </>}
+    </div>
+    {error && <p role="alert" className="warning">{error}</p>}
     <div className="source-classification">
       <TopicLinks source={source} topics={topics} detail />
       {parts.length > 0 && <div className="guide-parts">
@@ -76,16 +89,16 @@ export function Source({ source, topics, related, options }) {
               </div>
                 <h3>{source.title}</h3>
                 <CommunityStats source={source} />
-                {source.uploaded ? <div className="reference-meta"><Icon name="upload" size={14} /> {source.author} 上传 · {source.uploaded.slice(0, 10)} · {source.file ? source.file.name : new URL(source.url).hostname}</div> :
-                <div className="reference-meta"><Icon name="check" size={14} />{new URL(source.url).hostname} · 链接核对于 <time dateTime={source.checked}>{source.checked}</time></div>}
+                {source.uploaded ? <div className="reference-meta"><Icon name="upload" size={14} /> {source.file ? source.file.name : new URL(source.url).hostname}</div> :
+                <div className="reference-meta">{source.checked && <Icon name="check" size={14} />}{new URL(source.url).hostname}
+                  {source.checked ? <> · 链接核对于 <time dateTime={source.checked}>{source.checked}</time></> : " · 新链接待核对"}
+                </div>}
               </div>
               <Original primary source={source} />
             </div>
             {source.section && <div className="locator"><Icon name="search" /><div><strong>原文定位</strong><p>{source.section}</p></div></div>}
             {source.context && <><h3>{source.uploaded ? "推荐理由" : "与业务的关系"}</h3><p>{source.context}</p></>}
             {source.scope && <><h3>适用范围</h3><p>{source.scope}</p></>}
-            {source.mine && <button disabled={removing} className="remove-source" onClick={remove}>{removing ? "正在移除…" : "移除我的上传"}</button>}
-            {error && <p role="alert" className="warning">{error}</p>}
           </div>
           <Readers key={source.id} id={source.id} track={track} />
         </section>

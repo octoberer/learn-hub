@@ -333,7 +333,10 @@ textarea:focus { background: #fff; }
   .catalog .lookup { flex-basis: 210px; }
   .catalog .filters { max-width: 100%; }
 }
-.credit { color: var(--muted); font-size: 12px; padding-top: 5px; }
+.creator { color: var(--muted); font-size: 12px; }
+.source-owner { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+.source-owner .creator { font-size: 13px; margin-right: 6px; }
+.source-owner .button { min-height: 30px; font-size: 13px; padding: 4px 10px; }
 .mobile-topics { display: none; }
 .catalog-actions, .relation-actions, .relation-head { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 .relation-head { justify-content: space-between; }
@@ -348,8 +351,8 @@ textarea:focus { background: #fff; }
 .relation-edit p { font-size: 12px; margin: 6px 0 12px; }
 .relation-edit :is(input,select) { display: block; min-width: 0; width: 100%; padding: 6px; border: 1px solid var(--border); border-radius: 6px; background: white; font-size: 13px; }
 .relation-fields .chosen-item input { margin-top: 7px; }
-.remove-source { display: block; margin-top: 18px; font-size: 13px; color: #cf222e; }
-.remove-source:hover { text-decoration: underline; }
+.source-owner .remove-source { color: #cf222e; }
+.source-owner .remove-source:hover { color: white; background: #cf222e; border-color: #cf222e; }
 .upload-page { max-width: 1010px; margin: auto; }
 .upload-page fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
 .upload-grid { display: grid; grid-template-columns: minmax(0, 1fr) 305px; gap: 38px; padding: 23px 0; border-top: 1px solid var(--border); }

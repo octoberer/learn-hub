@@ -15,5 +15,7 @@ export async function GET(request, { params }) {
 }
 export async function DELETE(request, { params }) {
   const { id } = await params;
-  return authenticated(request, account => removeUpload(id, account, request.nextUrl.searchParams.get("cancel") === "1"));
+  const query = request.nextUrl.searchParams;
+  const revision = Number(query.get("revision") ?? 0);
+  return authenticated(request, account => removeUpload(id, account, query.get("cancel") === "1", revision));
 }

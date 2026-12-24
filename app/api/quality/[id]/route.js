@@ -1,7 +1,7 @@
-import { sources } from "../../../../content/library.js";
+import { isAvailable } from "../../../../lib/documents.js";
 import { authenticated, json, readMetadata } from "../../../../lib/api.js";
 import { normalizeRating, replaceRating, ratingDetail } from "../../../../lib/quality.js";
-import { changeCuratedRatings, changeUploads } from "../../../../lib/storage.js";
+import { changeCuratedRatings, changeCatalogRows, getCatalogRows } from "../../../../lib/storage.js";
 import { InputError, uploadId } from "../../../../lib/upload.js";
 
 export const runtime = "nodejs";
@@ -14,7 +14,7 @@ async function update(request, { params }) {
     const { id } = await params;
     const missing = new InputError("资料已移除或不存在。", 404);
     const uploaded = uploadId.test(id);
-    if (!uploaded && !sources.some(s => s.id === id)) throw missing;
+    if (!uploaded && !isAvailable(await getCatalogRows(), id)) throw missing;
     const rating = request.method === "PUT" ? {
       ...normalizeRating(await readMetadata(request)), name: account.name, at: Date.now(),
     } : null;
@@ -26,7 +26,7 @@ async function update(request, { params }) {
     }
     if (uploaded) {
       // Keep upload votes with the document, so deletion removes both atomically.
-      await changeUploads(items => {
+      await changeCatalogRows(items => {
         const item = items.find(s => s.id === id);
         if (!item) throw missing;
         const before = item.ratings ?? [];

@@ -17,6 +17,6 @@ export default async function SourcePage({ params }) {
   const source = data.sources.find(item => item.id === id);
   if (!source && data.warning) return <p className="warning" role="alert">{data.warning}</p>;
   if (!source) notFound();
-  const options = source.mine ? data.sources.filter(s => s.id !== id).map(({ id, title }) => ({ id, title })) : [];
+  const options = source.canManage ? data.sources.filter(s => s.id !== id).map(({ id, title }) => ({ id, title })) : [];
   return <Source key={source.id} source={source} topics={topics} related={connections(source, data.sources)} options={options} />;
 }

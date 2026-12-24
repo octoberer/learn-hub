@@ -1,11 +1,10 @@
-import { sources } from "../../../content/library.js";
+import { isAvailable } from "../../../lib/documents.js";
 import { authenticated, json, readMetadata } from "../../../lib/api.js";
 import { applyChanges, validateChanges } from "../../../lib/record-changes.js";
-import { changePersonalRecords, getPersonalRecords, getUploads } from "../../../lib/storage.js";
-import { InputError, uploadId } from "../../../lib/upload.js";
+import { changePersonalRecords, getPersonalRecords, getCatalogRows } from "../../../lib/storage.js";
+import { InputError } from "../../../lib/upload.js";
 
 export const runtime = "nodejs";
-const curated = new Set(sources.map(source => source.id));
 
 async function records(request) {
   return authenticated(request, async account => {
@@ -16,9 +15,8 @@ async function records(request) {
     if (request.method === "GET") return json({ records: await getPersonalRecords(account) });
 
     const changes = validateChanges(await readMetadata(request, 65536));
-    const uploads = changes.some(c => uploadId.test(c.id)) ? await getUploads() : [];
-    // An old local bookmark may point to an upload that has since been removed.
-    const missing = changes.filter(c => !curated.has(c.id) && !uploads.some(s => s.id === c.id)).map(c => c.id);
+    const index = await getCatalogRows({ forDisplay: true });
+    const missing = changes.filter(c => !isAvailable(index, c.id)).map(c => c.id);
     const available = changes.filter(c => !missing.includes(c.id));
     let conflicts;
     const updated = await changePersonalRecords(account, rows => {

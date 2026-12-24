@@ -17,6 +17,7 @@ export function MowerGuide({ sources, warning }) {
   const params = useSearchParams();
   const part = mowerPart(params.get("part")) || mowerParts[0];
   const byId = new Map(sources.map(source => [source.id, source]));
+  const readings = part.sources.map(id => byId.get(id)).filter(Boolean);
   const team = sources.filter(source => source.uploaded && mowerPartsFor(source).includes(part));
   const reading = useRef(null);
   const map = useRef(null);
@@ -49,7 +50,7 @@ export function MowerGuide({ sources, warning }) {
       <div><h1>{mowerTitle}</h1>
         <p>从球场人员划定高草区，到机器定位、避障、割草和回充，选一个问题查看原文。图示综合了不同机型的方案。</p>
       </div>
-      <span>{mowerParts.length} 个问题<span aria-hidden="true"> · </span>{mowerSourceIds.size} 份精选资料</span>
+      <span>{mowerParts.length} 个问题<span aria-hidden="true"> · </span>{sources.filter(s => mowerSourceIds.has(s.id)).length} 份精选资料</span>
     </header>
     {warning && <p className="warning" role="alert">{warning}</p>}
     <nav id="questions" className="mower-map" ref={map} aria-label="整机专题问题" tabIndex={-1}>
@@ -77,8 +78,8 @@ export function MowerGuide({ sources, warning }) {
         })}
       </aside>
       <div className="part-sources">
-        <h3><Icon name="book" />相关原文 <span className="counter">{part.sources.length}</span></h3>
-        <ul className="source-list">{part.sources.map(id => row(byId.get(id)))}</ul>
+        <h3><Icon name="book" />相关原文 <span className="counter">{readings.length}</span></h3>
+        <ul className="source-list">{readings.map(row)}</ul>
         {team.length > 0 && <>
           <h3><Icon name="chain" />成员关联的资料 <span className="counter">{team.length}</span></h3>
           <ul className="source-list">{team.map(row)}</ul>

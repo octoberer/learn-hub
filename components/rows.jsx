@@ -65,6 +65,7 @@ function RowReaders({ source }) {
 
 export function CommunityStats({ source }) {
   if (!source.community || source.uploaded) return null;
+  if (source.community.unverified) return <div className="community-stats">原文链接已更新，热度待核对</div>;
   const { saves, likes, approvals, score, asOf } = source.community;
   return <div className="community-stats">
     <span>原站</span>
@@ -87,9 +88,9 @@ export function SourceRow({ source, topics, personal, from = "" }) {
       <div className="byline"><span>{source.publisher}{source.community && " · " + source.author}{source.published && <> · <time dateTime={source.published}>{source.published}</time></>}</span><span aria-hidden="true">·</span><Original source={source} /></div>
       <CommunityStats source={source} />
       {source.section && <p className="location"><span>原文定位</span>{source.section}</p>}
-      {source.uploaded && <div className="credit"><Icon name="upload" size={13} /> {source.author} 上传 · {source.uploaded.slice(0, 10)}</div>}
       <div className="attributes">
         <TopicLinks source={source} topics={topics} />
+        <span className="creator">创建人 {source.creator}{source.uploaded && " · " + source.uploaded.slice(0, 10)}</span>
         <span className="meta">{source.language}</span><span className="meta">{source.kind}</span>
         <RowReaders source={source} />
         <QualityLink href={link} quality={source.quality} />
