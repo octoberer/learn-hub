@@ -4,7 +4,7 @@ export { topics, products } from "./topics.js";
 
 export const sources = [
   {
-    id: "routes", label: "车辆路线", topics: ["scheduling", "operations", "graphs"], products: ["fleet"], language: "中文", kind: "图解",
+    id: "routes", label: "车辆路线", topics: ["scheduling", "operations", "graphs", "solutions"], direction: "路径优化", products: ["fleet"], language: "中文", kind: "图解",
     question: "多台车同时作业，总路程最短就能最早收工吗？",
     publisher: "Google OR-Tools", title: "车辆路线问题",
     checked: "2026-12-23", url: "https://developers.google.com/optimization/routing/vrp?hl=zh-cn",
@@ -19,7 +19,7 @@ export const sources = [
     ],
   },
   {
-    id: "offline", label: "离线数据", topics: ["computing", "architecture"], products: ["rtk"], language: "中文", kind: "图解",
+    id: "offline", label: "离线数据", topics: ["android", "distributed", "architecture", "fieldwork"], direction: "数据存储", products: ["rtk"], language: "中文", kind: "图解",
     question: "球场断网时，App 显示的作业数据从哪里来？",
     publisher: "Android Developers", title: "构建离线优先应用",
     checked: "2026-12-23", url: "https://developer.android.com/topic/architecture/data-layer/offline-first?hl=zh-cn#modeling-data",
@@ -33,7 +33,7 @@ export const sources = [
     ],
   },
   {
-    id: "lidar", label: "激光测距", topics: ["perception", "embedded"], products: ["laser"], language: "中文", kind: "概览",
+    id: "lidar", label: "激光测距", topics: ["perception", "hardware", "physics", "solutions"], direction: "激光雷达", products: ["laser"], language: "中文", kind: "概览",
     question: "激光雷达测到的距离，怎样变成一片点云？",
     publisher: "IBM", title: "什么是 LiDAR？",
     checked: "2026-12-23", url: "https://www.ibm.com/cn-zh/think/topics/lidar",
@@ -47,7 +47,7 @@ export const sources = [
     ],
   },
   {
-    id: "assignment", label: "地块分配", topics: ["scheduling", "operations"], products: ["fleet"], language: "中文", kind: "示例",
+    id: "assignment", label: "地块分配", topics: ["scheduling", "operations", "fieldwork"], direction: "车辆分配", products: ["fleet"], language: "中文", kind: "示例",
     question: "同一块草地交给不同的车，怎么比较分配成本？",
     publisher: "Google OR-Tools", title: "解决分配问题",
     checked: "2026-12-23", url: "https://developers.google.com/optimization/assignment/assignment_example?hl=zh-cn#example",
@@ -61,7 +61,7 @@ export const sources = [
     ],
   },
   {
-    id: "positioning", label: "RTK 定位", topics: ["perception", "iot"], products: ["rtk"], language: "中文", kind: "概览",
+    id: "positioning", label: "RTK 定位", topics: ["perception", "iot", "solutions"], direction: "GNSS 与 RTK", products: ["rtk"], language: "中文", kind: "概览",
     question: "RTK 定位为什么需要基准站？",
     publisher: "中国测绘学会", title: "从RTK、PPP到PPP-RTK",
     checked: "2026-12-23", url: "https://www.csgpc.org/detail/7644.html",
@@ -75,7 +75,7 @@ export const sources = [
     ],
   },
   {
-    id: "windows", label: "作业时间窗", topics: ["scheduling", "operations"], products: ["fleet"], language: "中文", kind: "图解",
+    id: "windows", label: "作业时间窗", topics: ["scheduling", "operations", "fieldwork"], direction: "时间窗", products: ["fleet"], language: "中文", kind: "图解",
     question: "不同球道的可作业时段不同，调度时怎么表示？",
     publisher: "Google OR-Tools", title: "时间窗的车辆路线问题",
     checked: "2026-12-23", url: "https://developers.google.com/optimization/routing/vrptw?hl=zh-cn#vrptw_example",
@@ -89,7 +89,7 @@ export const sources = [
     ],
   },
   {
-    id: "twins", label: "设备孪生", topics: ["iot", "distributed", "architecture"], products: ["rtk", "fleet"], language: "中文", kind: "示例",
+    id: "twins", label: "设备孪生", topics: ["iot", "backend", "distributed", "solutions"], direction: "设备孪生", products: ["rtk", "fleet"], language: "中文", kind: "示例",
     question: "后台设定的目标值和机器实际回报的值，怎么区分？",
     publisher: "Microsoft Learn", title: "了解并在 IoT 中心内使用设备孪生",
     checked: "2026-12-23", url: "https://learn.microsoft.com/zh-cn/azure/iot-hub/iot-hub-devguide-device-twins#reported-property-example",
@@ -103,7 +103,7 @@ export const sources = [
     ],
   },
   {
-    id: "updates", label: "OTA 升级", topics: ["embedded", "iot"], products: ["rtk"], language: "中文", kind: "概览",
+    id: "updates", label: "OTA 升级", topics: ["lifecycle", "iot", "embedded", "devops"], direction: "版本升级", products: ["rtk"], language: "中文", kind: "概览",
     question: "硬件和固件版本不同，如何分批推送 OTA 更新？",
     publisher: "Microsoft Learn", title: "什么是 IoT 中心的设备更新？",
     checked: "2026-12-23", url: "https://learn.microsoft.com/zh-cn/azure/iot-hub-device-update/understand-device-update#control-over-deployment-details",
@@ -117,7 +117,7 @@ export const sources = [
     ],
   },
   {
-    id: "ordering", label: "消息时序", topics: ["distributed", "iot", "computing"], products: ["fleet", "rtk"], language: "中文", kind: "示例",
+    id: "ordering", label: "消息时序", topics: ["backend", "distributed", "iot", "networks"], direction: "消息系统", products: ["fleet", "rtk"], language: "中文", kind: "示例",
     question: "较早的设备状态最后才到，界面该显示哪一条？",
     publisher: "AWS", title: "AWS IoT Device Shadow 服务",
     checked: "2026-12-23", url: "https://docs.aws.amazon.com/zh_cn/iot/latest/developerguide/iot-device-shadows.html#message-ordering",
@@ -131,7 +131,7 @@ export const sources = [
     ],
   },
   {
-    id: "course", label: "日本球场案例", topics: ["industry"], products: ["fleet", "rtk"], language: "日文", kind: "访谈",
+    id: "course", label: "日本球场案例", topics: ["customers", "industry", "services"], direction: "高尔夫球场高草区", products: ["fleet", "rtk"], language: "日文", kind: "访谈",
     question: "日本球场为什么要让多台机器养护高草区？",
     publisher: "Husqvarna 日本", title: "【導入事例】真駒内C.C. 様、CEORA®導入",
     checked: "2026-12-23", url: "https://www.husqvarna.com/jp/learn-and-discover/sapporo-country-ceora-customer-testimonials/",
@@ -145,7 +145,7 @@ export const sources = [
     ],
   },
   {
-    id: "rmf", label: "车队任务与回充", topics: ["scheduling", "robotics", "architecture"], products: ["fleet"], language: "英文", kind: "概览",
+    id: "rmf", label: "车队任务与回充", topics: ["robot-software", "scheduling", "fieldwork", "architecture"], direction: "任务执行", products: ["fleet"], language: "英文", kind: "概览",
     question: "机器人车队怎样接收新任务，又在何时安排回充？",
     publisher: "Open-RMF", title: "Tasks in RMF",
     checked: "2026-12-23", url: "https://osrf.github.io/ros2multirobotbook/task.html#tasks-in-rmf",
@@ -159,7 +159,7 @@ export const sources = [
     ],
   },
   {
-    id: "costmap", label: "导航代价地图", topics: ["geometry", "robotics", "perception"], products: ["laser"], language: "英文", kind: "概览",
+    id: "costmap", label: "导航代价地图", topics: ["perception", "robot-software", "geometry", "robotics"], direction: "避障", products: ["laser"], language: "英文", kind: "概览",
     question: "导航地图里怎样标出障碍物和禁入区？",
     publisher: "Nav2", title: "Environmental Representation",
     checked: "2026-12-23", url: "https://docs.nav2.org/rolling/getting_started/navigation_concepts/environmental_representation/#costmaps-and-layers",
@@ -173,7 +173,7 @@ export const sources = [
     ],
   },
   {
-    id: "slam", label: "定位与建图", topics: ["perception", "robotics"], products: ["laser"], language: "中文", kind: "图解",
+    id: "slam", label: "定位与建图", topics: ["perception", "robotics", "algebra"], direction: "SLAM", products: ["laser"], language: "中文", kind: "图解",
     question: "机器人边走边建图时，怎样知道自己在哪里？",
     publisher: "思岚科技", title: "SLAM技术大解析 它是如何帮助机器人实现智能行走的？",
     checked: "2026-12-23", url: "https://www.slamtec.com/cn/news/detail/294",
@@ -187,7 +187,7 @@ export const sources = [
     ],
   },
   {
-    id: "vision", label: "目标检测", topics: ["vision", "perception"], products: ["laser"], language: "中文", kind: "概览",
+    id: "vision", label: "目标检测", topics: ["computer-vision", "perception", "vision", "autonomy"], direction: "目标检测", products: ["laser"], language: "中文", kind: "概览",
     question: "如果引入摄像头，目标检测会给出哪些信息？",
     publisher: "AWS", title: "什么是目标检测？原理、算法与应用场景",
     checked: "2026-12-23", url: "https://aws.amazon.com/cn/what-is/object-detection/",
@@ -201,7 +201,7 @@ export const sources = [
     ],
   },
   {
-    id: "overlap", label: "区域相交", topics: ["geometry"], products: ["fleet", "laser", "rtk"], language: "中文", kind: "图解",
+    id: "overlap", label: "区域相交", topics: ["geometry", "web", "fieldwork"], direction: "区域运算", products: ["fleet", "laser", "rtk"], language: "中文", kind: "图解",
     question: "作业范围与禁入区重叠时，地图上怎样找到相交部分？",
     publisher: "Esri", title: "相交工具的工作原理",
     checked: "2026-12-23", url: "https://doc.esri.com/zh-cn/arcgis-pro/latest/tool-reference/analysis/how-intersect-analysis-works.html#30F",
@@ -215,7 +215,7 @@ export const sources = [
     ],
   },
   {
-    id: "simulator", label: "机器人仿真", topics: ["simulation", "robotics"], products: ["fleet", "laser"], language: "中文", kind: "概览",
+    id: "simulator", label: "机器人仿真", topics: ["simulation", "robot-software", "testing", "robotics"], direction: "机器人仿真", products: ["fleet", "laser"], language: "中文", kind: "概览",
     question: "在机器人仿真环境里，可以重复观察哪些现场情况？",
     publisher: "NVIDIA", title: "机器人仿真",
     checked: "2026-12-23", url: "https://www.nvidia.cn/use-cases/robotics-simulation/",
@@ -229,7 +229,7 @@ export const sources = [
     ],
   },
   {
-    id: "metrics", label: "漏检与误报", topics: ["vision", "statistics"], products: ["laser"], language: "中文", kind: "图解",
+    id: "metrics", label: "漏检与误报", topics: ["vision", "statistics", "computer-vision", "testing"], direction: "模型评估", products: ["laser"], language: "中文", kind: "图解",
     question: "评估视觉识别时，漏检和误报分别看什么指标？",
     publisher: "Google for Developers", title: "分类：准确率、召回率、精确率和相关指标",
     checked: "2026-12-23", url: "https://developers.google.com/machine-learning/crash-course/classification/accuracy-precision-recall?hl=zh-cn#recall_or_true_positive_rate",
@@ -243,7 +243,7 @@ export const sources = [
     ],
   },
   {
-    id: "touch", label: "户外交互", topics: ["interaction", "computing"], products: ["laser", "rtk"], language: "中文", kind: "图解",
+    id: "touch", label: "户外交互", topics: ["android", "interaction"], direction: "UI 与交互", products: ["laser", "rtk"], language: "中文", kind: "图解",
     question: "户外使用遥控器时，状态提示和操作按钮怎样更容易辨认？",
     publisher: "Android Developers", title: "无障碍",
     checked: "2026-12-23", url: "https://developer.android.com/design/ui/mobile/guides/foundations/accessibility?hl=zh-cn#design-vision",
@@ -257,7 +257,7 @@ export const sources = [
     ],
   },
   {
-    id: "paths", label: "图与通道", topics: ["graphs", "computing"], products: ["fleet", "laser"], language: "中文", kind: "图解",
+    id: "paths", label: "图与通道", topics: ["graphs", "algorithms", "computing"], direction: "图结构与连通性", products: ["fleet", "laser"], language: "中文", kind: "图解",
     question: "如何表示球场的单向通道、连通关系和转场距离？",
     publisher: "Hello 算法", title: "9.1 图",
     checked: "2026-12-23", url: "https://www.hello-algo.com/chapter_graph/graph/#911",
@@ -271,7 +271,7 @@ export const sources = [
     ],
   },
   {
-    id: "transforms", label: "坐标变换", topics: ["algebra", "geometry"], products: ["laser", "rtk"], language: "中文", kind: "图解",
+    id: "transforms", label: "坐标变换", topics: ["algebra", "geometry", "web"], direction: "空间变换", products: ["laser", "rtk"], language: "中文", kind: "图解",
     question: "车体方向变化后，同一个点怎样换到地图坐标系？",
     publisher: "Godot Engine", title: "矩阵与变换",
     checked: "2026-12-23", url: "https://docs.godotengine.org/zh-cn/4.x/tutorials/math/matrices_and_transforms.html",
@@ -285,7 +285,7 @@ export const sources = [
     ],
   },
   {
-    id: "lossless", label: "无损压缩", topics: ["coding", "computing"], products: ["rtk", "laser", "fleet"], language: "中文", kind: "概览",
+    id: "lossless", label: "无损压缩", topics: ["coding", "computing"], direction: "压缩", products: ["rtk", "laser", "fleet"], language: "中文", kind: "概览",
     question: "上传现场日志和地图时，哪些压缩方式能保留原始数据？",
     publisher: "MDN", title: "无损压缩",
     checked: "2026-12-23", url: "https://developer.mozilla.org/zh-CN/docs/Glossary/Lossless_compression",
@@ -299,7 +299,7 @@ export const sources = [
     ],
   },
   {
-    id: "feedback", label: "PID 控制", topics: ["control", "robotics", "embedded"], products: ["laser", "rtk"], language: "中英双语", kind: "图解",
+    id: "feedback", label: "PID 控制", topics: ["control", "robotics", "embedded"], direction: "PID", products: ["laser", "rtk"], language: "中英双语", kind: "图解",
     question: "车轮实际速度偏离目标时，反馈信号回到哪里？",
     publisher: "NI", title: "PID 控制器及其原理解释",
     checked: "2026-12-23", url: "https://www.ni.com/zh-cn/shop/labview/pid-theory-explained.html",
@@ -312,7 +312,7 @@ export const sources = [
     ],
   },
   {
-    id: "mbse", label: "系统建模", topics: ["systems", "architecture"], products: ["fleet", "laser", "rtk"], language: "中文", kind: "概览",
+    id: "mbse", label: "系统建模", topics: ["systems", "architecture"], direction: "系统建模", products: ["fleet", "laser", "rtk"], language: "中文", kind: "概览",
     question: "硬件、车端和 App 的需求如何与系统设计相互对应？",
     publisher: "IBM", title: "什么是基于模型的系统工程 (MBSE)？",
     checked: "2026-12-23", url: "https://www.ibm.com/cn-zh/think/topics/model-based-systems-engineering",
@@ -326,7 +326,7 @@ export const sources = [
     ],
   },
   {
-    id: "maintenance", label: "日常维护", topics: ["industry"], products: ["rtk", "laser"], language: "中文", kind: "问答",
+    id: "maintenance", label: "日常维护", topics: ["lifecycle", "industry", "services"], direction: "售后维护", products: ["rtk", "laser"], language: "中文", kind: "问答",
     question: "用了割草机器人，现场还有哪些人工维护工作？",
     publisher: "Husqvarna 中国", title: "Automower® 割草机器人常见问题解答",
     checked: "2026-12-23", url: "https://www.husqvarna.com/cn/liao-jie-he-fa-xian/husqvarna-fu-shi-hua-automower-ge-cao-ji-qi-ren-chang-jian-wen-ti-jie-da/",
@@ -339,7 +339,7 @@ export const sources = [
     ],
   },
   {
-    id: "motor", label: "电机调速", topics: ["control", "embedded"], products: ["rtk", "laser"], language: "中文", kind: "图解",
+    id: "motor", label: "电机调速", topics: ["hardware", "control", "embedded"], direction: "电机驱动", products: ["rtk", "laser"], language: "中文", kind: "图解",
     question: "电机控制器如何比较目标速度和测量速度？",
     publisher: "SimpleFOC", title: "速度控制环",
     checked: "2026-12-23", url: "https://docs.simplefoc.com/docs_chinese/velocity_loop#工作原理",

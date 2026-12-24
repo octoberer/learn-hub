@@ -21,6 +21,26 @@ test("accept only catalog ids, distinct relations and safe original links", () =
   assert.throws(() => validatePublication({ ...item, url: sources[0].url }, sources));
 });
 
+test("one primary topic drives classification, with optional direction, products, tags and cross-listing", () => {
+  const item = normalizeUpload({
+    ...base, dimension: "engineering", topics: ["android", "agents", "databases", "fieldwork", "backend"],
+    direction: "数据存储", tags: [" Room ", "room", "Kotlin"], products: [],
+  }, sources);
+  assert.deepEqual(item.topics, ["android", "agents", "databases", "fieldwork", "backend"]);
+  assert.deepEqual(item.tags, ["Room", "Kotlin"]);
+  assert.deepEqual(item.products, []);
+  assert.equal(item.direction, "数据存储");
+  const old = normalizeUpload({ ...base, topics: ["geometry", "graphs"] }, sources);
+  assert.deepEqual(old.topics, ["geometry", "graphs"]);
+  assert.equal(old.direction, "");
+  assert.deepEqual(old.tags, []);
+  for (const invalid of [{ topics: ["engineering"] }, { topics: ["geometry", "geometry"] },
+    { topics: ["geometry", "unknown"] }, { dimension: "foundations" }, { direction: "并发与异步" },
+    { tags: ["x".repeat(33)] }, { tags: "Java" }, { tags: [""] }, { tags: Array(9).fill("x") }]) {
+    assert.throws(() => normalizeUpload({ ...base, ...invalid }, sources));
+  }
+});
+
 test("user associations work in both directions, disappear on removal and do not duplicate curated links", () => {
   const item = { ...normalizeUpload(base, sources), id: "u-sample" };
   const all = [item, ...sources];

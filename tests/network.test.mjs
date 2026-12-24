@@ -27,7 +27,9 @@ test("show a cycle, a backlink and a shared second neighbor once, with no inferr
 
 test("topic discovery shows the actual shared subjects separately from explicit links", () => {
   const graph = neighborhood(sources, source("routes"), true);
-  assert.ok(graph.first.every(n => n.topic));
+  assert.deepEqual(graph.first.map(n => n.topic), source("routes").topics);
+  assert.equal(graph.first[0].dimension, "engineering");
+  assert.ok(graph.first.some(n => n.dimension === "foundations"));
   assert.equal(graph.second.filter(n => n.id === "assignment").length, 1);
   assert.equal(graph.second.find(n => n.id === "assignment").parents.length, 2);
   assert.ok(graph.edges.every(pair => pair.some(id => id.startsWith("@"))));

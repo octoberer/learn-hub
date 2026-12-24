@@ -5,6 +5,7 @@ import { useState } from "react";
 import { sections } from "../content/topics.js";
 import { useSearchParams } from "next/navigation";
 import { networkPath, sourcePath, topicPath } from "../lib/library.js";
+import { EditClassification } from "./classification.jsx";
 import { EditRelations } from "./relations.jsx";
 import { Icon } from "./icons.jsx";
 import { useLibrary } from "./frame.jsx";
@@ -40,7 +41,12 @@ export function Source({ source, topics, related, options }) {
     <div className="heading">
       <h1>{source.question}</h1><Bookmark source={source} />
     </div>
-    <TopicLinks source={source} topics={topics} />
+    <div className="source-classification">
+      <TopicLinks source={source} topics={topics} detail />
+      {source.tags?.length > 0 && <div className="source-tags">标签 {source.tags.map(tag =>
+        <Link key={tag} href={"/?q=" + encodeURIComponent(tag)}>#{tag}</Link>)}</div>}
+      {source.mine && <EditClassification source={source} />}
+    </div>
     <div className="reading-grid">
       <div>
         <section className="document">

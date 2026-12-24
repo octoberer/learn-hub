@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { dimensions, sections, topicById, topicsOf } from "../content/topics.js";
 import { sources, topics } from "../content/library.js";
 import { filterSources, sourcePath, topicPath } from "../lib/library.js";
 import { safeReturnPath, legacyPath } from "../lib/paths.js";
@@ -15,6 +16,8 @@ test("every reference has a unique id, an HTTPS original and an editorial entry 
     assert.ok(url.pathname.length > 1);
     assert.equal(new Date(source.checked).toISOString().slice(0, 10), source.checked);
     assert.match(source.id, /^[a-z][a-z0-9-]+$/);
+    assert.equal(new Set(source.topics).size, source.topics.length);
+    assert.ok(topicById(source.topics[0]).directions.includes(source.direction), source.id);
     assert.ok(source.topics.length && source.topics.every(id => topics.some(t => t.id === id)));
     for (const key of ["question", "title", "publisher", "language", "kind", "section", "context", "scope"]) {
       assert.ok(source[key].trim(), source.id + " / " + key);
@@ -27,10 +30,37 @@ test("every reference has a unique id, an HTTPS original and an editorial entry 
   }
 });
 
-test("each topic includes a Chinese source and all references can be found using their own metadata", () => {
-  for (const { id } of topics) {
-    assert.ok(filterSources(sources, topics, { topic: id, language: "中文" }).length);
+test("four dimensions cover every topic and preserve previous subject URLs and Chinese references", () => {
+  assert.deepEqual(dimensions.map(d => d.id), ["business", "engineering", "foundations", "exploration"]);
+  assert.equal(new Set(sections.map(t => t.id)).size, sections.length);
+  assert.deepEqual(dimensions.flatMap(d => topicsOf(d.id)), topics);
+  for (const t of topics) {
+    assert.ok(t.directions.length && t.directions.every(Boolean));
+    assert.equal(new Set(t.directions).size, t.directions.length);
   }
+  for (const id of ["industry", "computing", "iot", "embedded", "geometry", "perception", "robotics", "vision",
+    "architecture", "scheduling", "distributed", "simulation", "algebra", "statistics", "graphs", "operations",
+    "control", "systems", "coding", "interaction"]) {
+    assert.ok(topicById(id));
+    assert.ok(filterSources(sources, topics, { topic: id, language: "中文" }).length, id);
+  }
+});
+
+test("cross-listed material counts once per dimension, with direction specific to the primary topic", () => {
+  for (const { id, name } of dimensions) {
+    const items = filterSources(sources, topics, { dimension: id });
+    assert.deepEqual(items, sources.filter(s => s.topics.some(t => topicById(t).dimension === id)));
+    assert.deepEqual(items, filterSources(sources, topics, { query: name }));
+    assert.ok(items.some(s => s.language === "中文"));
+  }
+  const sample = [{ ...sources[0], topics: ["android", "web", "agents"], direction: "数据存储", tags: ["Room"] }];
+  assert.deepEqual(filterSources(sample, topics, { topic: "android", direction: "数据存储" }), sample);
+  assert.deepEqual(filterSources(sample, topics, { topic: "web", direction: "数据存储" }), []);
+  assert.deepEqual(filterSources(sample, topics, { dimension: "exploration", query: "数据存储 room" }), sample);
+  assert.deepEqual(filterSources(sample, topics, { dimension: "business" }), []);
+});
+
+test("all references can be found using their own metadata", () => {
   for (const item of sources) {
     for (const query of [item.question, item.publisher, item.title, ...item.tags]) {
       const hits = filterSources(sources, topics, { query, topic: item.topics[0], kind: item.kind,
@@ -44,7 +74,7 @@ test("each topic includes a Chinese source and all references can be found using
 });
 
 test("sign-in can return to every topic and article, without accepting arbitrary redirects", () => {
-  for (const path of ["/", "/saved", ...topics.map(t => topicPath(t.id)), ...sources.map(s => sourcePath(s.id))]) {
+  for (const path of ["/", "/saved", ...sections.map(t => topicPath(t.id)), ...sources.map(s => sourcePath(s.id))]) {
     assert.equal(safeReturnPath(path), path);
   }
   for (const invalid of [null, "https://site.example", "//site.example", "/sources/../escape", "/sources/%2F", "/fleet?test", "/auth/feishu", "/saved\n"]) {
@@ -80,7 +110,6 @@ test("previous text survives without importing scores or mixing account storage"
 });
 
 test("product filters and subjects are orthogonal and old product links still work", () => {
-  assert.equal(topics.length, 20);
   for (const id of ["fleet", "rtk", "laser"]) {
     assert.equal(safeReturnPath("/" + id), "/" + id);
     for (const topic of topics) {

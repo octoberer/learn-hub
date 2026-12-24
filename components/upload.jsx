@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useState } from "react";
-import { groups, products, topics } from "../content/topics.js";
+import { products } from "../content/topics.js";
+import { ClassificationFields, classificationPayload, initialClassification } from "./classification.jsx";
 import { extensions, fileInfo, languages, normalizeUpload, partSize, validatePublication } from "../lib/upload.js";
 import { sourcePath } from "../lib/library.js";
 import { Icon } from "./icons.jsx";
@@ -23,12 +24,20 @@ export function Upload({ options, warning, mode }) {
   const [title, setTitle] = useState("");
   const [error, setError] = useState("");
   const [progress, setProgress] = useState(null);
-  const [selected, setSelected] = useState(() => topics.filter(t => t.id === params.get("topic")).map(t => t.id));
+  const product = products.find(p => p.id === params.get("product"))?.id;
+  const initial = initialClassification({
+    dimension: params.get("dimension"), topics: [params.get("topic")],
+    direction: params.get("direction"), products: product ? [product] : [],
+  });
+  const [classification, setClassification] = useState(initial);
   const [related, setRelated] = useState(() => options.filter(t => t.id === params.get("related")).map(t => [t.id, ""]));
   const [drag, setDrag] = useState(false);
   const busy = progress !== null;
-  const activeProduct = params.get("product");
-  const back = "/" + (selected[0] || products.find(p => p.id === activeProduct)?.id || "");
+  const section = initial.primary || initial.dimension;
+  const backParams = new URLSearchParams();
+  if (section && product) backParams.set("product", product);
+  if (initial.direction) backParams.set("direction", initial.direction);
+  const back = "/" + (section || product || "") + (backParams.size ? "?" + backParams : "");
 
   function choose(f) {
     if (!f) return;
@@ -50,10 +59,9 @@ export function Upload({ options, warning, mode }) {
     let pending;
     try {
       setError("");
-      if (!selected.length) throw new Error("请至少选择一个知识主题。");
       if (type === "file" && !file) throw new Error("请选择要上传的文件。");
       const data = normalizeUpload({
-        ...Object.fromEntries(form), title, topics: selected, products: form.getAll("products"),
+        ...Object.fromEntries(form), title, ...classificationPayload(classification),
         related,
         file: type === "file" ? { name: file.name, size: file.size } : undefined,
       }, options);
@@ -124,20 +132,7 @@ export function Upload({ options, warning, mode }) {
             </label>
           </section>
           <aside className="form-side">
-            <section>
-              <h2>知识主题 * <small>可选 1–4 个</small></h2>
-              <select aria-label="添加知识主题" value="" disabled={busy || selected.length >= 4} onChange={e => setSelected([...selected, e.target.value])}>
-                <option value="" disabled>选择主题或基础学科</option>
-                {groups.map(g => <optgroup key={g.name} label={g.name}>{g.entries.map(([id, name]) =>
-                  <option key={id} value={id} disabled={selected.includes(id)}>{name}</option>)}</optgroup>)}
-              </select>
-              <div className="chosen">{selected.map(id => <button type="button" className="tag" key={id}
-                onClick={() => setSelected(selected.filter(v => v !== id))}>{topics.find(t => t.id === id).name} <Icon name="clear" size={13} /></button>)}</div>
-            </section>
-            <section>
-              <h2>适用产品线 <small>选填</small></h2>
-              {products.map(p => <label className="tick" key={p.id}><input type="checkbox" name="products" value={p.id} defaultChecked={p.id === activeProduct} />{p.name}</label>)}
-            </section>
+            <ClassificationFields value={classification} onChange={setClassification} />
             <section>
               <h2>关联资料 <small>选填</small></h2>
               <RelationFields options={options} rows={related} onChange={setRelated} />

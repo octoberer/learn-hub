@@ -41,7 +41,7 @@ export function Login({ session }) {
     <h1>登录 Learn Hub</h1>
     <section className="login-card">
       <h2>割草机器人研发资料库</h2>
-      <p>按业务问题查找技术原文，收藏资料，记录自己的想法。</p>
+      <p>按业务领域、专业技术、基础学科和技术探索查找或分享资料。</p>
       {message && <p className="login-error" role="alert">{message}</p>}
       {session.configured && <a className="button green" href={target.href}>使用飞书登录<Icon name="arrow" /></a>}
     </section>

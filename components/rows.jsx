@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { products } from "../content/topics.js";
+import { dimensionById, products } from "../content/topics.js";
 import { useLibrary } from "./frame.jsx";
 import { Icon } from "./icons.jsx";
 import { sourcePath, topicPath } from "../lib/library.js";
@@ -26,10 +26,21 @@ export function Original({ source, primary = false }) {
   </a>;
 }
 
-export function TopicLinks({ source, topics }) {
-  return <span className="topic-links">{source.topics.map(id =>
-    <Link prefetch={false} key={id} className={"tag " + id} href={topicPath(id)}>{topics.find(t => t.id === id).name}</Link>
-  )}{source.products.map(id => <Link prefetch={false} key={id} className="product-tag" href={topicPath(id)}>{products.find(p => p.id === id).name}</Link>)}</span>;
+export function TopicLinks({ source, topics, detail = false }) {
+  const [primary, ...extra] = source.topics.map(id => topics.find(t => t.id === id));
+  const dimension = dimensionById(primary.dimension);
+  return <span className="topic-links">
+    {detail && <span>主要归属</span>}
+    <span className="main-topic">
+      <Link prefetch={false} href={topicPath(dimension.id)}>{dimension.name}</Link> /{" "}
+      <Link prefetch={false} href={topicPath(primary.id)}>{primary.name}</Link>
+      {source.direction && <> / <Link prefetch={false} href={topicPath(primary.id) + "?direction=" + encodeURIComponent(source.direction)}>{source.direction}</Link></>}
+    </span>
+    {detail && !!extra.length && <span>关联主题</span>}
+    {extra.map(t => <Link prefetch={false} key={t.id} className="tag" title={dimensionById(t.dimension).name + " · 关联主题"}
+      href={topicPath(t.id)}>{t.name}</Link>)}
+    {source.products.map(id => <Link prefetch={false} key={id} className="product-tag" href={topicPath(id)}>{products.find(p => p.id === id).name}</Link>)}
+  </span>;
 }
 
 export function SourceRow({ source, topics, personal, from = "" }) {

@@ -5,7 +5,7 @@ import { useState, useSyncExternalStore } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { connections, networkPath, sourcePath, topicPath } from "../lib/library.js";
 import { layoutGraph, neighborhood } from "../lib/network.js";
-import { topics } from "../content/topics.js";
+import { topics, topicById, dimensionById } from "../content/topics.js";
 import { Icon } from "./icons.jsx";
 import "./network.css";
 
@@ -44,7 +44,7 @@ function Diagram({ graph, selected, select, compact }) {
       onMouseEnter={() => setHover(n.id)} onMouseLeave={() => setHover(null)}
       onClick={() => select(n)}>
       <strong>{n.label}</strong>
-      <small>{n.topic ? "知识主题" : n.depth === 0 ? "中心资料" : n.type || n.publisher}</small>
+      <small>{n.topic ? dimensionById(n.dimension).name : n.depth === 0 ? "中心资料" : n.type || n.publisher}</small>
     </button>)}
   </div>;
 }
@@ -59,9 +59,13 @@ function Details({ selected, sources, center, byTopic, href }) {
   const common = byTopic && !selected.topic && selected.id !== center.id
     ? topics.filter(t => center.topics.includes(t.id) && selected.topics.includes(t.id)) : [];
   const isTopic = !!selected.topic;
+  const subject = topicById(selected.topic || selected.topics[0]);
+  const dimension = dimensionById(subject.dimension);
   return <section className="network-inspector" aria-live="polite">
     <header>
       <div>
+        <p><Link href={topicPath(dimension.id)}>{dimension.name}</Link>
+          {!isTopic && <> / <Link href={topicPath(subject.id)}>{subject.name}</Link></>}</p>
         <h2>{selected.question || selected.label}</h2>
         {!isTopic && <p>{selected.publisher} · {selected.title} · {selected.language}</p>}
         {common.length > 0 && <p>与中心资料同属{common.map(t => "「" + t.name + "」").join("、")}</p>}
@@ -131,7 +135,7 @@ export function Network({ sources, initial }) {
       </div>
     </div>
     <p className="description">{byTopic
-      ? "按中心资料所属的主题发现其他原文。同一份资料可能同时属于多个主题。"
+      ? "按中心资料的主主题和关联主题发现其他原文。点击主题可以查看所属维度和相关资料。"
       : "连线表示编辑或上传者添加的关联。点选节点查看关联理由，也可以换一份资料作为中心。"}</p>
     <div className="network-panel">
       <label>中心资料<select value={center.id} onChange={e => router.push(href(e.target.value))}>

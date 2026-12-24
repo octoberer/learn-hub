@@ -148,7 +148,11 @@ kbd { background: white; border: 1px solid var(--border); border-radius: 4px; pa
 
 .source-page { max-width: 1120px; margin: auto; }
 .return { width: fit-content; color: var(--muted); font-size: 13px; margin-bottom: 18px; gap: 6px; }
-.source-page > .topic-links { margin: 12px 0 24px; }
+.source-classification { margin: 12px 0 24px; display: grid; justify-items: start; gap: 10px; font-size: 13px; }
+.source-tags { display: flex; flex-wrap: wrap; gap: 4px 12px; color: var(--muted); overflow-wrap: anywhere; }
+.main-topic { font-size: 12px; padding: 1px 8px; border-radius: 5px; background: #ddf4ff; color: #5282ad; line-height: 20px; }
+.main-topic a { color: #0550ae; font-weight: 500; }
+.topic-links .tag:not(:hover) { color: var(--muted); background: var(--subtle); box-shadow: inset 0 0 0 1px var(--hairline); }
 .reading-grid { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 36px; }
 .document { border: 1px solid var(--border); border-radius: var(--radius); }
 .document header { gap: 9px; border-radius: 6px 6px 0 0; padding: 12px 20px; border-bottom: 1px solid var(--border); background: var(--subtle); }
@@ -249,6 +253,10 @@ textarea:focus { background: #fff; }
 
 /* The knowledge directory and the product filter are independent. */
 .catalog .sidebar { padding-right: 19px; }
+.dimension-nav { display: grid; gap: 3px; }
+.dimension-nav [aria-current] .icon { color: var(--blue); }
+.direction-bar { display: flex; align-items: center; gap: 9px; margin: 12px 0 17px; font-size: 13px; flex-wrap: wrap; color: var(--muted); }
+.direction-bar .filter { padding: 3px 9px; }
 .topic-nav > div { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--hairline); scroll-margin: 16px; }
 .topic-nav .side-link { min-height: 33px; font-size: 13px; }
 .topic-nav h2 { font-size: 12px; margin-bottom: 6px; }
@@ -283,6 +291,14 @@ textarea:focus { background: #fff; }
 .upload-page { max-width: 1010px; margin: auto; }
 .upload-page fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
 .upload-grid { display: grid; grid-template-columns: minmax(0, 1fr) 305px; gap: 38px; padding: 23px 0; border-top: 1px solid var(--border); }
+.dimension-picker { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 7px; }
+.dimension-picker button { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 8px 3px; font-weight: 500; border: 1px solid var(--border); border-radius: 6px; font-size: 13px; }
+.dimension-picker button:hover { background: var(--subtle); }
+.dimension-picker button[aria-pressed=true] { color: #0550ae; border-color: var(--blue); background: #ddf4ff; }
+.upload-page .form-side select:disabled { color: var(--muted); background: var(--subtle); }
+.classification-edit.upload-page { width: min(100%, 460px); border: 1px solid var(--border); border-radius: 7px; padding: 18px; margin: 0; }
+.classification-edit .form-side { padding: 0; border: 0; }
+.classification-edit .button { margin-top: 10px; }
 .form-main, .form-side { min-width: 0; }
 .upload-modes { display: flex; gap: 0; margin-bottom: 16px; }
 .upload-modes button { background: var(--subtle); display: flex; align-items: center; gap: 7px; padding: 6px 14px; border: 1px solid var(--border); font-size: 13px; font-weight: 500; }
@@ -323,6 +339,9 @@ textarea:focus { background: #fff; }
 }
 @media(max-width:800px) {
   .catalog .sidebar { padding-right: 0; margin-bottom: 18px; }
+  .dimension-nav { display: flex; gap: 6px; margin-bottom: 10px; flex-wrap: wrap; }
+  .dimension-nav .side-link { flex: 1; white-space: nowrap; justify-content: center; }
+  .dimension-nav .icon, .dimension-nav .counter { display: none; }
   .topic-nav { display: none; }
   .mobile-topics { display: flex; gap: 12px; font-size: 13px; white-space: nowrap; align-items: center; font-weight: 600; }
   .upload-grid { grid-template-columns: minmax(0,1fr); }
@@ -330,6 +349,8 @@ textarea:focus { background: #fff; }
   .form-side { border-top: 1px solid var(--border); padding-top: 20px; }
 }
 @media(max-width:630px) {
+  .dimension-nav { gap: 4px; }
+  .dimension-nav .side-link { font-size: 12px; padding: 4px 2px; }
   .catalog .heading { flex-wrap: wrap; }
   .catalog-actions { gap: 5px; }
   .catalog-actions .button { font-size: 12px; padding-inline: 7px; gap: 5px; }

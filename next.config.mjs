@@ -10,9 +10,9 @@ const config = {
       ["/worlds/:path*", "/"],
       ["/fleet/:stage", "/fleet"],
       ["/atlas/:slug(industry|computing|iot|embedded|geometry|perception|robotics|vision|architecture|scheduling|distributed|simulation)", "/:slug"],
-      ["/atlas/foundations", "/#foundations"],
+      ["/atlas/foundations", "/foundations"],
       ["/atlas/dispatch", "/scheduling"],
-      ["/atlas/offline", "/computing"],
+      ["/atlas/offline", "/android"],
       ["/atlas/:path*", "/"],
     ].map(([source, destination]) => ({ source, destination, permanent: false }));
     return [...domainRedirects(), ...existing];

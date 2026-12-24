@@ -2,7 +2,7 @@ import "./globals.css";
 
 export const metadata = {
   title: { default: "Learn Hub", template: "%s · Learn Hub" },
-  description: "围绕割草机器人业务问题查找技术文档、图解和现场案例。",
+  description: "按业务领域、专业技术、基础学科和技术探索查找或分享研发资料。",
 };
 export const viewport = { themeColor: "#f6f8fa" };
 
