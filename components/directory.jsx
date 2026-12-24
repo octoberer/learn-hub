@@ -3,8 +3,8 @@
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { filterSources, networkPath, topicPath } from "../lib/library.js";
-import { dimensions, dimensionById, products, topicById, topicsOf } from "../content/topics.js";
+import { filterSources, latestArticles, networkPath, topicPath } from "../lib/library.js";
+import { dimensions, dimensionById, products, recent, topicById, topicsOf } from "../content/topics.js";
 import { matchesQuality, qualityFilters } from "../lib/quality.js";
 import { Icon } from "./icons.jsx";
 import { SourceRow, Empty } from "./rows.jsx";
@@ -72,11 +72,13 @@ export function Directory({ sources, topics, active, warning }) {
   const subject = topicById(id);
   const topic = subject?.id;
   const dimension = dimensionById(subject?.dimension || id);
-  const section = topic || dimension?.id;
+  const latest = id === recent.id;
+  const section = topic || dimension?.id || (latest ? recent.id : "");
   const product = products.find(p => p.id === (section ? params.get("product") : id))?.id || "";
   const direction = subject?.directions.includes(params.get("direction")) ? params.get("direction") : "";
   const catalog = filterSources(sources, topics, { product });
-  const scope = filterSources(catalog, topics, { topic, dimension: dimension?.id });
+  const dated = latestArticles(catalog);
+  const scope = latest ? dated : filterSources(catalog, topics, { topic, dimension: dimension?.id });
   const visible = topicsOf(dimension?.id || "engineering");
   const directionCounts = new Map();
   for (const item of scope) {
@@ -130,6 +132,9 @@ export function Directory({ sources, topics, active, warning }) {
       <nav className="dimension-nav" aria-label="知识维度">
         <Link prefetch={false} className="side-link" href={topicPath(product)} aria-current={!section ? "page" : undefined}>
           <Icon name="layers" size={17} />全部资料<span className="counter">{catalog.length}</span>
+        </Link>
+        <Link prefetch={false} className="side-link" href={target(recent.id)} aria-current={latest ? "page" : undefined}>
+          <Icon name={recent.icon} size={17} />{recent.name}<span className="counter">{dated.length}</span>
         </Link>
         {dimensions.map(d => <Link prefetch={false} key={d.id} className="side-link" href={target(d.id)}
           aria-current={dimension?.id === d.id ? (topic ? "location" : "page") : undefined}>

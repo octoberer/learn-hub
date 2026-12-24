@@ -1,3 +1,5 @@
+import { articles } from "./articles.js";
+
 // Only source metadata, editorial questions and reading locations belong here.
 // Each related link explains the connection, without imposing a reading order.
 export { topics, products } from "./topics.js";
@@ -594,4 +596,5 @@ export const sources = [
       ["value-reference", "把点集交给另一个模块时，值得先弄清传递的是数值副本、共享对象还是内存位置。", "补充阅读"],
     ],
   },
+  ...articles,
 ];

@@ -70,7 +70,7 @@ export function SourceRow({ source, topics, personal, from = "" }) {
   return <li className="source-row">
     <div className="row-body">
       <h3><Link prefetch={false} href={link}>{source.question}</Link></h3>
-      <div className="byline"><span>{source.publisher}</span><span aria-hidden="true">·</span><Original source={source} /></div>
+      <div className="byline"><span>{source.publisher}{source.published && <> · <time dateTime={source.published}>{source.published}</time></>}</span><span aria-hidden="true">·</span><Original source={source} /></div>
       {source.section && <p className="location"><span>原文定位</span>{source.section}</p>}
       {source.uploaded && <div className="credit"><Icon name="upload" size={13} /> {source.author} 上传 · {source.uploaded.slice(0, 10)}</div>}
       <div className="attributes">

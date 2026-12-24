@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { dimensions, sections, topicById, topicsOf } from "../content/topics.js";
 import { sources, topics } from "../content/library.js";
-import { connections, filterSources, sourcePath, topicPath } from "../lib/library.js";
+import { connections, filterSources, latestArticles, sourcePath, topicPath } from "../lib/library.js";
 import { safeReturnPath, legacyPath } from "../lib/paths.js";
 import { recordKey, previousKey, readRecords, previousNotes, exportText } from "../lib/records.js";
 
@@ -28,6 +28,35 @@ test("every reference has a unique id, an HTTPS original and an editorial entry 
       assert.notEqual(id, source.id);
       assert.ok(why.trim() && sources.some(s => s.id === id), source.id + " / " + id);
     }
+  }
+});
+
+test("latest articles are ordered by original date, independent of checks and team uploads", () => {
+  const sample = [
+    { id: "earlier", published: "2026-08-21", checked: "2026-12-24" },
+    { id: "team", uploaded: "2026-12-24", published: "2026-12-23" },
+    { id: "undated", checked: "2026-12-24" },
+    { id: "later", published: "2026-10-05", checked: "2026-12-10" },
+  ];
+  assert.deepEqual(latestArticles(sample).map(s => s.id), ["later", "earlier"]);
+  assert.equal(sample[0].id, "earlier");
+  assert.equal(safeReturnPath("/recent"), "/recent");
+});
+
+test("dated articles support product and month filters and link to the existing library", () => {
+  const dated = latestArticles(sources);
+  assert.ok(dated.length >= 30);
+  for (const item of dated) {
+    assert.equal(new Date(item.published).toISOString().slice(0, 10), item.published);
+    assert.ok(item.published <= item.checked, item.id);
+    const links = connections(item, sources);
+    assert.ok(links.length >= 2, item.id);
+    assert.ok(links.some(link => sources.some(s => s.id === link.id && !s.published)), item.id);
+    const hits = filterSources(dated, topics, { query: item.published.slice(0, 7), product: item.products[0] });
+    assert.ok(hits.includes(item));
+  }
+  for (const product of ["fleet", "rtk", "laser"]) {
+    assert.ok(filterSources(dated, topics, { product, language: "中文" }).length);
   }
 });
 

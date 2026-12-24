@@ -88,7 +88,11 @@ export const topics = [
   ]),
 ];
 
-export const sections = [...products, ...dimensions, ...topics];
+export const recent = {
+  id: "recent", name: "最新精选", icon: "history",
+  description: "按原文发布日期从新到旧排列，仅列出已核实发布日期的精选文章。",
+};
+export const sections = [...products, ...dimensions, ...topics, recent];
 export const topicById = id => topics.find(t => t.id === id);
 export const dimensionById = id => dimensions.find(d => d.id === id);
 export const topicsOf = id => topics.filter(t => t.dimension === id);

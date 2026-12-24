@@ -57,7 +57,9 @@ export function Source({ source, topics, related, options }) {
           <header><Icon name="book" size={17} /><h2>原文资料</h2></header>
           <div className="document-body">
             <div className="reference">
-              <div><div className="publication">{source.publisher} · {source.language} · {source.kind}</div>
+              <div><div className="publication">{source.publisher} · {source.language} · {source.kind}
+                {source.published && <> · 发布于 <time dateTime={source.published}>{source.published}</time></>}
+              </div>
                 <h3>{source.title}</h3>
                 {source.uploaded ? <div className="reference-meta"><Icon name="upload" size={14} /> {source.author} 上传 · {source.uploaded.slice(0, 10)} · {source.file ? source.file.name : new URL(source.url).hostname}</div> :
                 <div className="reference-meta"><Icon name="check" size={14} />{new URL(source.url).hostname} · 链接核对于 <time dateTime={source.checked}>{source.checked}</time></div>}
