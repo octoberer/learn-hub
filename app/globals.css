@@ -129,6 +129,12 @@ kbd { background: white; border: 1px solid var(--border); border-radius: 4px; pa
 .location > span { font-weight: 500; margin-right: 9px; }
 .attributes, .topic-links { display: flex; align-items: center; flex-wrap: wrap; color: var(--muted); }
 .attributes { gap: 14px; margin-top: 11px; font-size: 12px; }
+.row-readers, .row-readers > span:first-child { display: inline-flex; align-items: center; gap: 5px; }
+.row-readers { min-width: 0; flex-wrap: wrap; row-gap: 3px; }
+.row-readers > span:first-child { white-space: nowrap; }
+.row-readers > span:nth-child(2) { color: var(--ink); min-width: 0; }
+.row-readers button { color: var(--blue); white-space: nowrap; }
+.row-readers button:hover { text-decoration: underline; }
 .topic-links { gap: 6px; }
 .tag { display: inline-block; border-radius: 20px; background: #ddf4ff; color: #0969da; font-size: 12px; font-weight: 500; padding: 1px 9px; line-height: 19px; }
 .tag.rtk { color: #116329; background: #dafbe1; }

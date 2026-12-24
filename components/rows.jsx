@@ -1,10 +1,10 @@
 "use client";
 
 import Link from "next/link";
+import { useState } from "react";
 import { dimensionById, products } from "../content/topics.js";
 import { useLibrary } from "./frame.jsx";
 import { QualityLink } from "./quality.jsx";
-import { sendActivity } from "./activity.jsx";
 import { Icon } from "./icons.jsx";
 import { sourcePath, topicPath } from "../lib/library.js";
 
@@ -19,11 +19,11 @@ export function Bookmark({ source }) {
 }
 
 export function Original({ source, primary = false }) {
-  const { update, accountId } = useLibrary();
+  const { update, track } = useLibrary();
   const record = () => {
     update(source.id, { opened: Date.now() });
     // Opening the document must still work if usage storage is unavailable.
-    sendActivity(accountId, { kind: "open", id: source.id }).catch(() => {});
+    track({ kind: "open", id: source.id }).catch(() => {});
   };
   return <a className={primary ? "button green" : "original"} href={source.url} target={source.file ? undefined : "_blank"} download={source.file?.name}
     rel="noopener noreferrer" onClick={record} onAuxClick={event => { if (event.button === 1) record(); }}
@@ -49,6 +49,20 @@ export function TopicLinks({ source, topics, detail = false }) {
   </span>;
 }
 
+function RowReaders({ source }) {
+  const { audience } = useLibrary();
+  const [expanded, setExpanded] = useState(false);
+  const recent = audience[source.id];
+  const names = recent && recent.length >= (source.readers?.length ?? 0) ? recent : source.readers;
+  const limit = 3;
+  return <span className="row-readers">
+    <span><Icon name="eye" size={14} />{names ? names.length + " 人浏览" : "浏览记录暂不可用"}</span>
+    {!!names?.length && <span>{(expanded ? names : names.slice(0, limit)).join("、")}</span>}
+    {names?.length > limit && <button type="button" aria-expanded={expanded}
+      onClick={() => setExpanded(!expanded)}>{expanded ? "收起" : "另 " + (names.length - limit) + " 人"}</button>}
+  </span>;
+}
+
 export function SourceRow({ source, topics, personal, from = "" }) {
   const { records } = useLibrary();
   const entry = records[source.id];
@@ -62,6 +76,7 @@ export function SourceRow({ source, topics, personal, from = "" }) {
       <div className="attributes">
         <TopicLinks source={source} topics={topics} />
         <span className="meta">{source.language}</span><span className="meta">{source.kind}</span>
+        <RowReaders source={source} />
         <QualityLink href={link} quality={source.quality} />
         {entry?.note?.trim() && <Link className="note-link" href={link + "#note"}><Icon name="edit" size={14} />笔记</Link>}
         {personal === "recent" && entry?.opened > 0 && <span>{new Date(entry.opened).toLocaleDateString("zh-CN")}</span>}

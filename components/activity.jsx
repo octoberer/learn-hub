@@ -1,9 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Icon } from "./icons.jsx";
 
-export async function sendActivity(accountId, event) {
+async function sendActivity(accountId, event) {
   const post = () => fetch("/api/activity", {
     method: "POST", keepalive: true,
     headers: { "Content-Type": "application/json", "x-learn-hub-account": accountId },
@@ -19,9 +19,23 @@ export async function sendActivity(accountId, event) {
   return response.json();
 }
 
+// Keep successful reads visible when returning to a cached list or opening
+// the original in a separate tab. Never manufacture a view from a list row.
+export function useActivity(accountId) {
+  const [audience, setAudience] = useState({});
+  const track = useCallback(async event => {
+    const result = await sendActivity(accountId, event);
+    if (result.readers) {
+      setAudience(previous => ({ ...previous, [event.id]: result.readers }));
+    }
+    return result;
+  }, [accountId]);
+  return { audience, track };
+}
+
 // Server renders and Next.js prefetches do not count. Wait for a visible
 // document, including links first opened in a background tab.
-function useVisit(accountId, id, retry = 0) {
+function useVisit(track, id, retry = 0) {
   const [readers, setReaders] = useState(null);
   useEffect(() => {
     let active = true;
@@ -29,7 +43,7 @@ function useVisit(accountId, id, retry = 0) {
     function visit() {
       if (document.visibilityState !== "visible") return;
       document.removeEventListener("visibilitychange", visit);
-      sendActivity(accountId, id ? { kind: "view", id } : { kind: "visit" })
+      track(id ? { kind: "view", id } : { kind: "visit" })
         .then(data => { if (active && id) setReaders(data.readers); })
         .catch(() => { if (active && id) setReaders(false); });
     }
@@ -39,18 +53,18 @@ function useVisit(accountId, id, retry = 0) {
       active = false;
       document.removeEventListener("visibilitychange", visit);
     };
-  }, [accountId, id, retry]);
+  }, [track, id, retry]);
   return readers;
 }
 
-export function SiteVisit({ accountId }) {
-  useVisit(accountId, null);
+export function SiteVisit({ track }) {
+  useVisit(track, null);
   return null;
 }
 
-export function Readers({ id, accountId }) {
+export function Readers({ id, track }) {
   const [retry, setRetry] = useState(0);
-  const names = useVisit(accountId, id, retry);
+  const names = useVisit(track, id, retry);
   return <footer className="readers">
     <Icon name="eye" />
     {names === false ? <><span>浏览名单暂时不可用</span>

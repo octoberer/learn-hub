@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { parseActivity, readers, recordActivity, overview } from "../lib/activity.js";
+import { parseActivity, readers, recordActivity, overview, withReaders } from "../lib/activity.js";
 import { isAdmin } from "../lib/admin.js";
 import { safeReturnPath } from "../lib/paths.js";
 import { normalizeRating, ratingDetail, replaceRating } from "../lib/quality.js";
@@ -48,6 +48,25 @@ test("deduplicates rapid visits, keeps identical names separate and never serial
   assert.equal(people.length, 3);
   assert.deepEqual(people.map(p => [p.items[0].views, p.items[0].opens]), [[0, 1], [2, 1], [1, 0]]);
   assert.doesNotMatch(JSON.stringify(people), /first-id|second-id|viewer|third/);
+});
+
+test("lists show unique readers per source, newest first, without leaking site visits or identities", () => {
+  const c = { id: "other-id", name: "小李" };
+  const docs = [...curated, { id: "upload" }];
+  let rows = recordActivity([], a, view, now);
+  rows = recordActivity(rows, b, open, now + 1);
+  rows = recordActivity(rows, a, open, now + 2);
+  rows = recordActivity(rows, c, view, now + 3);
+  rows = recordActivity(rows, a, { ...view, id: "upload" }, now + 4);
+  rows = recordActivity(rows, { id: "guest", name: "访客" }, parseActivity({ kind: "visit" }), now);
+  rows = recordActivity(rows, { id: "gone", name: "已移除" }, { ...view, id: "deleted" }, now);
+  const list = withReaders(docs, rows.toReversed());
+  assert.deepEqual(list.map(s => s.readers), [[c.name, a.name, b.name], [], [a.name]]);
+  assert.deepEqual(list[0].readers, readers(rows, "one"));
+  assert.doesNotMatch(JSON.stringify(list), /访客|已移除|first-id|viewer|other-id|opens|viewAt/);
+  assert.equal(withReaders(docs, null)[0].readers, null);
+  assert.deepEqual(withReaders(docs, [])[0].readers, []);
+  assert.equal(docs[0].readers, undefined);
 });
 
 test("recent windows include today in Beijing, visits without reads, and all-time totals survive compaction", () => {

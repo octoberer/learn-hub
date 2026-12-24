@@ -1,9 +1,9 @@
-import { catalog } from "../../lib/catalog.js";
+import { listCatalog } from "../../lib/catalog.js";
 import { Directory } from "../../components/directory.jsx";
 import { topics } from "../../content/topics.js";
 
 export default async function Home() {
-  const data = await catalog();
+  const data = await listCatalog();
   if (!data) return null;
   return <Directory sources={data.sources} topics={topics} warning={data.warning} />;
 }

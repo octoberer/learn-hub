@@ -6,7 +6,7 @@ import { createContext, useContext, useEffect, useRef, useState } from "react";
 import { legacyPath } from "../lib/paths.js";
 import { personalSync } from "../lib/personal-sync.js";
 import { Icon, Mark } from "./icons.jsx";
-import { SiteVisit } from "./activity.jsx";
+import { SiteVisit, useActivity } from "./activity.jsx";
 
 const LibraryContext = createContext(null);
 export const useLibrary = () => useContext(LibraryContext);
@@ -56,6 +56,7 @@ function Header({ account, count, admin }) {
 }
 
 export function LibraryFrame({ account, children, admin }) {
+  const activity = useActivity(account.id);
   const router = useRouter();
   const client = useRef(null);
   const pathname = usePathname();
@@ -96,10 +97,10 @@ export function LibraryFrame({ account, children, admin }) {
     reload: () => client.current?.reload(),
   };
   const count = Object.values(records).filter(item => item.saved || item.note?.trim()).length;
-  return <LibraryContext.Provider value={{ ...state, ...actions, accountId: account.id }}>
+  return <LibraryContext.Provider value={{ ...state, ...actions, ...activity, accountId: account.id }}>
     <a className="skip" href="#main">跳到正文</a>
     <Header account={account} count={count} admin={admin} />
-    {!pathname.startsWith("/sources/") && pathname !== "/overview" && <SiteVisit accountId={account.id} />}
+    {!pathname.startsWith("/sources/") && pathname !== "/overview" && <SiteVisit track={activity.track} />}
     <main id="main" className="container">
       {error && <p className="warning" role="alert">{error} <button className="text-action" onClick={actions.reload}>重试同步</button></p>}
       {localWarning && <p className="warning" role="alert">{localWarning}</p>}

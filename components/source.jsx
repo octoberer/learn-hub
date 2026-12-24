@@ -14,7 +14,7 @@ import { useLibrary } from "./frame.jsx";
 import { Bookmark, Original, TopicLinks } from "./rows.jsx";
 
 export function Source({ source, topics, related, options }) {
-  const { accountId, records, ready, update, pending, conflicts, resolve, flush, error: syncError } = useLibrary();
+  const { accountId, track, records, ready, update, pending, conflicts, resolve, flush, error: syncError } = useLibrary();
   const params = useSearchParams();
   const personal = params.get("from") === "saved";
   const origin = sections.find(t => t.id === params.get("from"));
@@ -70,7 +70,7 @@ export function Source({ source, topics, related, options }) {
             {source.mine && <button disabled={removing} className="remove-source" onClick={remove}>{removing ? "正在移除…" : "移除我的上传"}</button>}
             {error && <p role="alert" className="warning">{error}</p>}
           </div>
-          <Readers key={source.id} id={source.id} accountId={accountId} />
+          <Readers key={source.id} id={source.id} track={track} />
         </section>
         <Quality key={source.id} source={source} accountId={accountId} />
         <section className="notes">

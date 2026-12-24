@@ -17,6 +17,6 @@ export async function POST(request) {
       throw new InputError("资料已移除或不存在。", 404);
     }
     const rows = await changeActivity(items => recordActivity(items, account, event));
-    return json(kind === "view" ? { readers: readers(rows, id) } : { ok: true });
+    return json(kind === "visit" ? { ok: true } : { readers: readers(rows, id) });
   }, "浏览记录暂时不可用，请稍后重试。");
 }
