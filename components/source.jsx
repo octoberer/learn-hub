@@ -41,14 +41,14 @@ export function Source({ source, topics, related, options }) {
     }
   }
   return <article className="source-page">
-    <Link className="return" href={back}><Icon name="back" />返回 {parent}</Link>
+    <Link prefetch={false} className="return" href={back}><Icon name="back" />返回 {parent}</Link>
     <div className="heading">
       <h1>{source.question}</h1><Bookmark source={source} />
     </div>
     <div className="source-classification">
       <TopicLinks source={source} topics={topics} detail />
       {source.tags?.length > 0 && <div className="source-tags">标签 {source.tags.map(tag =>
-        <Link key={tag} href={"/?q=" + encodeURIComponent(tag)}>#{tag}</Link>)}</div>}
+        <Link prefetch={false} key={tag} href={"/?q=" + encodeURIComponent(tag)}>#{tag}</Link>)}</div>}
       {source.mine && <EditClassification source={source} />}
     </div>
     <div className="reading-grid">
@@ -89,17 +89,17 @@ export function Source({ source, topics, related, options }) {
       </div>
       <aside className="related">
         <header className="relation-head"><h2>关联资料 <span className="counter">{related.length}</span></h2>
-          <Link className="button" href={networkPath(source.id)}><Icon name="network" />查看关系图</Link>
+          <Link prefetch={false} className="button" href={networkPath(source.id)}><Icon name="network" />查看关系图</Link>
         </header>
         {!related.length && <p>尚未添加关联。打开关系图可以发现同主题资料。</p>}
         {related.map(item => <div key={item.id}>
           <span className="relation-kind">{item.type}</span>
-          <Link href={sourcePath(item.id) + (params.size ? "?" + params : "")}>{item.question}</Link>
+          <Link prefetch={false} href={sourcePath(item.id) + (params.size ? "?" + params : "")}>{item.question}</Link>
           {item.reason && <p>{item.reason}</p>}
           <span>{item.incoming ? "关联了本资料 · " : ""}{item.language}原文</span>
         </div>)}
         <footer className="relation-actions">
-          <Link className="button" href={"/upload?related=" + source.id + "&topic=" + source.topics[0]}><Icon name="plus" />添加关联资料</Link>
+          <Link prefetch={false} className="button" href={"/upload?related=" + source.id + "&topic=" + source.topics[0]}><Icon name="plus" />添加关联资料</Link>
           {source.mine && <EditRelations source={source} options={options} />}
         </footer>
       </aside>

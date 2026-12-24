@@ -64,16 +64,16 @@ function Details({ selected, sources, center, byTopic, href }) {
   return <section className="network-inspector" aria-live="polite">
     <header>
       <div>
-        <p><Link href={topicPath(dimension.id)}>{dimension.name}</Link>
-          {!isTopic && <> / <Link href={topicPath(subject.id)}>{subject.name}</Link></>}</p>
+        <p><Link prefetch={false} href={topicPath(dimension.id)}>{dimension.name}</Link>
+          {!isTopic && <> / <Link prefetch={false} href={topicPath(subject.id)}>{subject.name}</Link></>}</p>
         <h2>{selected.question || selected.label}</h2>
         {!isTopic && <p>{selected.publisher} · {selected.title} · {selected.language}</p>}
         {common.length > 0 && <p>与中心资料同属{common.map(t => "「" + t.name + "」").join("、")}</p>}
         {!!via?.length && <p>通过{via.map(t => "「" + t + "」").join("、")}与中心资料相连</p>}
       </div>
       <div className="catalog-actions">
-        {!isTopic && center.id !== selected.id && <Link className="button" href={href(selected.id)}><Icon name="network" />设为中心</Link>}
-        <Link className="button" href={isTopic ? topicPath(selected.topic) : sourcePath(selected.id)}>
+        {!isTopic && center.id !== selected.id && <Link prefetch={false} className="button" href={href(selected.id)}><Icon name="network" />设为中心</Link>}
+        <Link prefetch={false} className="button" href={isTopic ? topicPath(selected.topic) : sourcePath(selected.id)}>
           {isTopic ? "查看主题" : "查看资料"}<Icon name="arrow" />
         </Link>
       </div>
@@ -112,8 +112,8 @@ function Explore({ sources, center, byTopic, href, compact }) {
       </div>
     </> : <div className="empty">
       <h3>这份资料还没有直接关联</h3>
-      <Link className="button" href={networkPath(center.id) + "?mode=topics"}>探索共同主题</Link>
-      <Link className="button" href={"/upload?related=" + center.id + "&topic=" + center.topics[0]}>添加关联资料</Link>
+      <Link prefetch={false} className="button" href={networkPath(center.id) + "?mode=topics"}>探索共同主题</Link>
+      <Link prefetch={false} className="button" href={"/upload?related=" + center.id + "&topic=" + center.topics[0]}>添加关联资料</Link>
     </div>}
     <Details selected={selected} sources={sources} center={center} byTopic={byTopic} href={href} />
   </>;
@@ -126,12 +126,12 @@ export function Network({ sources, initial }) {
   const byTopic = useSearchParams().get("mode") === "topics";
   const href = id => networkPath(id) + (byTopic ? "?mode=topics" : "");
   return <article className="network">
-    <Link className="return" href="/"><Icon name="back" />返回资料库</Link>
+    <Link prefetch={false} className="return" href="/"><Icon name="back" />返回资料库</Link>
     <div className="heading">
       <h1><Icon name="network" size={24} />资料关系图</h1>
       <div className="view-switch">
-        <Link aria-current={!byTopic ? "page" : undefined} href={networkPath(initial)}>资料关联</Link>
-        <Link aria-current={byTopic ? "page" : undefined} href={networkPath(initial) + "?mode=topics"}>共同主题</Link>
+        <Link prefetch={false} aria-current={!byTopic ? "page" : undefined} href={networkPath(initial)}>资料关联</Link>
+        <Link prefetch={false} aria-current={byTopic ? "page" : undefined} href={networkPath(initial) + "?mode=topics"}>共同主题</Link>
       </div>
     </div>
     <p className="description">{byTopic

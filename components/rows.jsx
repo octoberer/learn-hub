@@ -78,10 +78,10 @@ export function SourceRow({ source, topics, personal, from = "" }) {
         <span className="meta">{source.language}</span><span className="meta">{source.kind}</span>
         <RowReaders source={source} />
         <QualityLink href={link} quality={source.quality} />
-        {entry?.note?.trim() && <Link className="note-link" href={link + "#note"}><Icon name="edit" size={14} />笔记</Link>}
+        {entry?.note?.trim() && <Link prefetch={false} className="note-link" href={link + "#note"}><Icon name="edit" size={14} />笔记</Link>}
         {personal === "recent" && entry?.opened > 0 && <span>{new Date(entry.opened).toLocaleDateString("zh-CN")}</span>}
       </div>
-      {personal && entry?.note?.trim() && <Link className="preview" href={link + "#note"}>{entry.note}</Link>}
+      {personal && entry?.note?.trim() && <Link prefetch={false} className="preview" href={link + "#note"}>{entry.note}</Link>}
     </div>
     <Bookmark source={source} />
   </li>;

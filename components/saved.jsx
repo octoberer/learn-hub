@@ -37,7 +37,7 @@ export function Saved({ sources, topics }) {
       <nav aria-label="个人记录">
         <h2>我的资料</h2>
         <div className="side-items">
-          {groups.map(g => <Link className="side-link" key={g.id} href={"/saved?tab=" + g.id} aria-current={group === g ? "page" : undefined}>
+          {groups.map(g => <Link prefetch={false} className="side-link" key={g.id} href={"/saved?tab=" + g.id} aria-current={group === g ? "page" : undefined}>
             <Icon name={g.icon} size={17} />{g.title}{ready && <span className="counter">{g.items.length}</span>}
           </Link>)}
         </div>
@@ -45,7 +45,7 @@ export function Saved({ sources, topics }) {
     </aside>
     <section className="directory-main">
       <div className="heading"><h1>{group.title}</h1>
-        {group.id === "uploads" ? <Link className="button green" href="/upload"><Icon name="upload" />上传资料</Link> :
+        {group.id === "uploads" ? <Link prefetch={false} className="button green" href="/upload"><Icon name="upload" />上传资料</Link> :
         <button className="button" onClick={download} disabled={!starred.length && !notes.length && !archive.length}>
           <Icon name="download" />导出收藏和笔记
         </button>}
@@ -58,7 +58,7 @@ export function Saved({ sources, topics }) {
       </p>
       {!ready && group.id !== "uploads" ? <p role="status">{error ? "账号记录暂不可用。" : "正在读取账号记录…"}</p> :
         !group.items.length ? <Empty title={group.emptyTitle} icon={group.icon}>
-          <p>{group.empty}</p><Link className="button" href="/">浏览资料库</Link>
+          <p>{group.empty}</p><Link prefetch={false} className="button" href="/">浏览资料库</Link>
         </Empty> :
         group.id === "archive" ? <ul className="source-list">{archive.map(item =>
           <li className="archived" key={item.label}><h3>{item.label}</h3><p>{item.text}</p></li>

@@ -128,10 +128,10 @@ export function Directory({ sources, topics, active, warning }) {
   return <div className="directory catalog">
     <aside className="sidebar">
       <nav className="dimension-nav" aria-label="知识维度">
-        <Link className="side-link" href={topicPath(product)} aria-current={!section ? "page" : undefined}>
+        <Link prefetch={false} className="side-link" href={topicPath(product)} aria-current={!section ? "page" : undefined}>
           <Icon name="layers" size={17} />全部资料<span className="counter">{catalog.length}</span>
         </Link>
-        {dimensions.map(d => <Link key={d.id} className="side-link" href={target(d.id)}
+        {dimensions.map(d => <Link prefetch={false} key={d.id} className="side-link" href={target(d.id)}
           aria-current={dimension?.id === d.id ? (topic ? "location" : "page") : undefined}>
           <Icon name={d.icon} size={17} />{d.name}<span className="counter">{counts.get(d.id) || 0}</span>
         </Link>)}
@@ -158,12 +158,12 @@ export function Directory({ sources, topics, active, warning }) {
       <div className="heading">
         <div className="title-line"><h1>{active?.name || "全部资料"}</h1><span className="counter">{scope.length}</span></div>
         <div className="catalog-actions">
-          {results.length > 0 && <Link className="button" href={networkPath(results[0].id)} title={"从「" + results[0].title + "」探索关联"}><Icon name="network" />关系图</Link>}
-          <Link href={uploadUrl} className="button green"><Icon name="upload" />上传资料</Link>
+          {results.length > 0 && <Link prefetch={false} className="button" href={networkPath(results[0].id)} title={"从「" + results[0].title + "」探索关联"}><Icon name="network" />关系图</Link>}
+          <Link prefetch={false} href={uploadUrl} className="button green"><Icon name="upload" />上传资料</Link>
         </div>
       </div>
       {subject ? <div className="direction-bar">
-        <Link href={target(dimension.id)}>{dimension.name}</Link>
+        <Link prefetch={false} href={target(dimension.id)}>{dimension.name}</Link>
         <span>/</span>
         <Filter label="细分方向" value={direction} choices={subject.directions} counts={directionCounts} onChange={value => change("direction", value)} />
         <span>{direction ? "仅显示归入该方向的资料" : "包含主主题和关联主题下的资料"}</span>
@@ -171,7 +171,7 @@ export function Directory({ sources, topics, active, warning }) {
       {warning && <p className="warning" role="alert">{warning}</p>}
       <nav className="products" aria-label="产品线">
         {[{ id: "", name: "全部产品线" }, ...products].map(p =>
-          <Link key={p.id} href={target(section, p.id, direction)} aria-current={product === p.id ? "page" : undefined}>
+          <Link prefetch={false} key={p.id} href={target(section, p.id, direction)} aria-current={product === p.id ? "page" : undefined}>
             {p.icon && <Icon name={p.icon} />}{p.name}
           </Link>)}
       </nav>
@@ -193,8 +193,8 @@ export function Directory({ sources, topics, active, warning }) {
       </ul> : <Empty title={filtered || product ? "没有匹配的资料" : "这个主题还没有资料"}>
         {filtered || product ? <p>可以放宽筛选条件，或上传新的资料。</p> : <p>分享一份文档或链接，上传时已为你选好主题。</p>}
         {filtered ? <button className="button" onClick={clear}>清除筛选</button> : product ?
-          <Link className="button" href={topicPath(section)}>查看全部产品线</Link> :
-          <Link className="button" href={uploadUrl}><Icon name="upload" />上传第一份资料</Link>}
+          <Link prefetch={false} className="button" href={topicPath(section)}>查看全部产品线</Link> :
+          <Link prefetch={false} className="button" href={uploadUrl}><Icon name="upload" />上传第一份资料</Link>}
       </Empty>}
     </section>
   </div>;

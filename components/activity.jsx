@@ -1,6 +1,7 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { createActivityQueue } from "../lib/activity-queue.js";
 import { Icon } from "./icons.jsx";
 
 async function sendActivity(accountId, event) {
@@ -23,14 +24,24 @@ async function sendActivity(accountId, event) {
 // the original in a separate tab. Never manufacture a view from a list row.
 export function useActivity(accountId) {
   const [audience, setAudience] = useState({});
-  const track = useCallback(async event => {
+  const queue = useMemo(() => createActivityQueue(async event => {
     const result = await sendActivity(accountId, event);
     if (result.readers) {
       setAudience(previous => ({ ...previous, [event.id]: result.readers }));
     }
     return result;
-  }, [accountId]);
-  return { audience, track };
+  }), [accountId]);
+  useEffect(() => {
+    const hide = () => { if (document.visibilityState === "hidden") queue.flush(); };
+    document.addEventListener("visibilitychange", hide);
+    window.addEventListener("pagehide", queue.flush);
+    return () => {
+      document.removeEventListener("visibilitychange", hide);
+      window.removeEventListener("pagehide", queue.flush);
+      queue.flush();
+    };
+  }, [queue]);
+  return { audience, track: queue.track };
 }
 
 // Server renders and Next.js prefetches do not count. Wait for a visible

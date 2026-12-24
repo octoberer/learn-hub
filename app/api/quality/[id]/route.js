@@ -29,7 +29,10 @@ async function update(request, { params }) {
       await changeUploads(items => {
         const item = items.find(s => s.id === id);
         if (!item) throw missing;
-        return items.map(s => s === item ? { ...s, ratings: change(item.ratings ?? []) } : s);
+        const before = item.ratings ?? [];
+        const ratings = change(before);
+        if (ratings === before) return items;
+        return items.map(s => s === item ? { ...s, ratings } : s);
       });
     } else {
       await changeCuratedRatings(change);

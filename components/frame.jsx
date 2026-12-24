@@ -30,7 +30,7 @@ function Header({ account, count, admin }) {
   return <header className="mast">
     <div className="mast-inner">
       <div className="mast-row">
-        <Link className="identity" href="/"><Mark /><b>Learn Hub</b><span className="slash">/</span><span>割草机器人</span></Link>
+        <Link prefetch={false} className="identity" href="/"><Mark /><b>Learn Hub</b><span className="slash">/</span><span>割草机器人</span></Link>
         <span className="visibility-note" title="登录成员可查看每份资料的浏览者和评价内容，管理员可按人查看使用情况。">
           <Icon name="eye" size={15} />浏览与评价实名可见
         </span>
@@ -47,8 +47,8 @@ function Header({ account, count, admin }) {
         </details>
       </div>
       <nav className="tabs" aria-label="主导航">
-        <Link href="/" aria-current={!personal && !overview ? "page" : undefined}><Icon name="book" size={17} />资料库</Link>
-        <Link href="/saved" aria-current={personal ? "page" : undefined}><Icon name="star" size={17} />我的资料{count > 0 && <span className="counter">{count}</span>}</Link>
+        <Link prefetch={false} href="/" aria-current={!personal && !overview ? "page" : undefined}><Icon name="book" size={17} />资料库</Link>
+        <Link prefetch={false} href="/saved" aria-current={personal ? "page" : undefined}><Icon name="star" size={17} />我的资料{count > 0 && <span className="counter">{count}</span>}</Link>
         {admin && <Link href="/overview" prefetch={false} aria-current={overview ? "page" : undefined}><Icon name="chart" size={17} />使用概览</Link>}
       </nav>
     </div>
@@ -85,7 +85,7 @@ export function LibraryFrame({ account, children, admin }) {
 
   useEffect(() => {
     if (pathname !== previousPath.current && (pathname === "/saved" || pathname.startsWith("/sources/"))) {
-      client.current?.reload();
+      client.current?.recheck();
     }
     previousPath.current = pathname;
   }, [pathname]);
@@ -105,7 +105,7 @@ export function LibraryFrame({ account, children, admin }) {
       {error && <p className="warning" role="alert">{error} <button className="text-action" onClick={actions.reload}>重试同步</button></p>}
       {localWarning && <p className="warning" role="alert">{localWarning}</p>}
       {conflict && <p className="warning" role="alert">同一份笔记有不同版本，已保留你的草稿。
-        <Link href={"/sources/" + conflict + "#note"}>对比并选择版本</Link></p>}
+        <Link prefetch={false} href={"/sources/" + conflict + "#note"}>对比并选择版本</Link></p>}
       {children}
     </main>
   </LibraryContext.Provider>;
