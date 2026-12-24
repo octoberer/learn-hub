@@ -338,18 +338,12 @@ textarea:focus { background: #fff; }
 .source-owner .creator { font-size: 13px; margin-right: 6px; }
 .source-owner .button { min-height: 30px; font-size: 13px; padding: 4px 10px; }
 .mobile-topics { display: none; }
-.catalog-actions, .relation-actions, .relation-head { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.catalog-actions, .relation-head { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 .relation-head { justify-content: space-between; }
 .relation-head h2 { margin: 0; }
 .related .button { line-height: 20px; font-weight: 500; padding: 5px 9px; }
-.relation-actions { margin-top: 14px; }
 .relation-kind, .related .relation-kind { display: inline-block; width: fit-content; color: var(--muted); background: var(--subtle); border: 1px solid var(--hairline); border-radius: 5px; font-size: 12px; padding: 0 6px; }
 .related .relation-kind { display: block; margin-bottom: 6px; }
-.relation-edit { width: 100%; }
-.relation-edit fieldset { padding: 0; margin: 8px 0; min-width: 0; border: none; }
-.relation-edit legend { padding: 0; font-weight: 600; }
-.relation-edit p { font-size: 12px; margin: 6px 0 12px; }
-.relation-edit :is(input,select) { display: block; min-width: 0; width: 100%; padding: 6px; border: 1px solid var(--border); border-radius: 6px; background: white; font-size: 13px; }
 .relation-fields .chosen-item input { margin-top: 7px; }
 .source-owner .remove-source { color: #cf222e; }
 .source-owner .remove-source:hover { color: white; background: #cf222e; border-color: #cf222e; }
@@ -361,9 +355,6 @@ textarea:focus { background: #fff; }
 .dimension-picker button:hover { background: var(--subtle); }
 .dimension-picker button[aria-pressed=true] { color: #0550ae; border-color: var(--blue); background: #ddf4ff; }
 .upload-page .form-side select:disabled { color: var(--muted); background: var(--subtle); }
-.classification-edit.upload-page { width: min(100%, 460px); border: 1px solid var(--border); border-radius: 7px; padding: 18px; margin: 0; }
-.classification-edit .form-side { padding: 0; border: 0; }
-.classification-edit .button { margin-top: 10px; }
 .form-main, .form-side { min-width: 0; }
 .upload-modes { display: flex; gap: 0; margin-bottom: 16px; }
 .upload-modes button { background: var(--subtle); display: flex; align-items: center; gap: 7px; padding: 6px 14px; border: 1px solid var(--border); font-size: 13px; font-weight: 500; }

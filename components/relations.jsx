@@ -1,6 +1,5 @@
 "use client";
 
-import { useState } from "react";
 import { relationTypes } from "../lib/library.js";
 import { Icon } from "./icons.jsx";
 
@@ -28,37 +27,4 @@ export function RelationFields({ options, rows, onChange }) {
       </div>;
     })}
   </div>;
-}
-
-export function EditRelations({ source, options }) {
-  const [editing, setEditing] = useState(false);
-  const [rows, setRows] = useState(source.related);
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
-  async function save(event) {
-    event.preventDefault();
-    setBusy(true);
-    try {
-      const response = await fetch("/api/uploads/" + source.id, {
-        method: "PATCH", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ related: rows, revision: source.revision ?? 0 }),
-      });
-      if (!response.ok) throw new Error((await response.json()).error);
-      window.location.reload();
-    } catch (e) {
-      setBusy(false);
-      setError(e.message || "保存失败，请稍后重试。");
-    }
-  }
-  if (!editing) return <button className="button" onClick={() => setEditing(true)}><Icon name="edit" />编辑关联</button>;
-  return <form className="relation-edit" onSubmit={save}>
-    <fieldset disabled={busy}>
-      <legend>编辑我添加的关联</legend>
-      <RelationFields options={options} rows={rows} onChange={setRows} />
-      <p>其他资料指向此处的关联由对方维护。</p>
-      {error && <div className="warning" role="alert">{error}</div>}
-      <button type="submit" className="button green">{busy ? "保存中…" : "保存关联"}</button>{" "}
-      <button type="button" className="button" onClick={() => { setRows(source.related); setError(""); setEditing(false); }}>取消</button>
-    </fieldset>
-  </form>;
 }

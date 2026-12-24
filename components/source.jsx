@@ -6,11 +6,9 @@ import { sections } from "../content/topics.js";
 import { mowerHref, mowerPart, mowerPartsFor, mowerTitle } from "../content/mower.js";
 import { useSearchParams } from "next/navigation";
 import { networkPath, sourcePath, topicPath } from "../lib/library.js";
-import { EditClassification } from "./classification.jsx";
 import { Upload } from "./upload.jsx";
 import { Quality } from "./quality.jsx";
 import { Readers } from "./activity.jsx";
-import { EditRelations } from "./relations.jsx";
 import { Icon } from "./icons.jsx";
 import { useLibrary } from "./frame.jsx";
 import { Bookmark, CommunityStats, Original, TopicLinks } from "./rows.jsx";
@@ -76,7 +74,6 @@ export function Source({ source, topics, related, options }) {
       </div>}
       {source.tags?.length > 0 && <div className="source-tags">标签 {source.tags.map(tag =>
         <Link prefetch={false} key={tag} href={"/?q=" + encodeURIComponent(tag)}>#{tag}</Link>)}</div>}
-      {source.mine && <EditClassification source={source} />}
     </div>
     <div className="reading-grid">
       <div>
@@ -134,10 +131,6 @@ export function Source({ source, topics, related, options }) {
           {item.reason && <p>{item.reason}</p>}
           <span>{item.incoming ? "关联了本资料 · " : ""}{item.language}原文</span>
         </div>)}
-        <footer className="relation-actions">
-          <Link prefetch={false} className="button" href={"/upload?related=" + source.id + "&topic=" + source.topics[0]}><Icon name="plus" />添加关联资料</Link>
-          {source.mine && <EditRelations source={source} options={options} />}
-        </footer>
       </aside>
     </div>
   </article>;

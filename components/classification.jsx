@@ -1,6 +1,5 @@
 "use client";
 
-import { useState } from "react";
 import { dimensions, dimensionById, products, topicById, topicsOf } from "../content/topics.js";
 import { normalizeClassification } from "../lib/upload.js";
 import { Icon } from "./icons.jsx";
@@ -87,36 +86,4 @@ export function ClassificationFields({ value, onChange }) {
       </label>)}
     </section>
   </>;
-}
-
-export function EditClassification({ source }) {
-  const [value, setValue] = useState(null);
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
-  async function save(event) {
-    event.preventDefault();
-    setBusy(true);
-    try {
-      const response = await fetch("/api/uploads/" + source.id, {
-        method: "PATCH", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ classification: classificationPayload(value), revision: source.revision ?? 0 }),
-      });
-      if (!response.ok) throw new Error((await response.json()).error);
-      window.location.reload();
-    } catch (failure) {
-      setBusy(false);
-      setError(failure.message || "保存失败，请稍后重试。");
-    }
-  }
-  if (!value) return <button className="button" onClick={() => setValue(initialClassification(source))}>
-    <Icon name="edit" />编辑分类
-  </button>;
-  return <form className="classification-edit upload-page" onSubmit={save}>
-    <fieldset className="form-side" disabled={busy}>
-      <ClassificationFields value={value} onChange={setValue} />
-      {error && <p role="alert" className="warning">{error}</p>}
-      <button type="submit" className="button green">{busy ? "保存中…" : "保存分类"}</button>{" "}
-      <button type="button" className="button" onClick={() => { setError(""); setValue(null); }}>取消</button>
-    </fieldset>
-  </form>;
 }
