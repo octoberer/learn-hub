@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { createContext, useContext, useEffect, useRef, useState } from "react";
 import { legacyPath } from "../lib/paths.js";
-import { recordKey, previousKey, readRecords, previousNotes } from "../lib/records.js";
+import { personalSync } from "../lib/personal-sync.js";
 import { Icon, Mark } from "./icons.jsx";
 
 const LibraryContext = createContext(null);
@@ -49,13 +49,14 @@ function Header({ account, count }) {
 
 export function LibraryFrame({ account, children }) {
   const router = useRouter();
-  const key = recordKey(account.id);
-  const [records, setRecords] = useState({});
-  const [archive, setArchive] = useState([]);
-  const [ready, setReady] = useState(false);
-  const [warning, setWarning] = useState("");
-  const snapshot = useRef({});
-  const writable = useRef(false);
+  const client = useRef(null);
+  const pathname = usePathname();
+  const previousPath = useRef(pathname);
+  const [state, setState] = useState({
+    records: {}, archive: [], ready: false, conflicts: {}, pending: {}, error: "", localWarning: "",
+  });
+  const { records, error, localWarning, conflicts } = state;
+  const conflict = Object.keys(conflicts)[0];
 
   useEffect(() => {
     const follow = () => {
@@ -68,47 +69,33 @@ export function LibraryFrame({ account, children }) {
   }, [router]);
 
   useEffect(() => {
-    const load = () => {
-      try {
-        snapshot.current = readRecords(localStorage.getItem(key));
-        setRecords(snapshot.current);
-        writable.current = true;
-      } catch {
-        writable.current = false;
-        setWarning("本机记录无法读取，改动只能暂存在当前页面。请在离开前导出。");
-      }
-    };
-    load();
-    try {
-      setArchive(previousNotes(localStorage.getItem(previousKey(account.id))));
-    } catch {
-      if (writable.current) setWarning("部分早期笔记无法读取，原记录已保留。");
-    }
-    setReady(true);
-    const sync = event => { if (event.key === key || event.key === null) load(); };
-    window.addEventListener("storage", sync);
-    return () => window.removeEventListener("storage", sync);
-  }, [key, account.id]);
+    const store = personalSync(account.id, setState);
+    client.current = store;
+    return () => store.close();
+  }, [account.id]);
 
-  function update(id, changes) {
-    const next = { ...snapshot.current, [id]: { ...snapshot.current[id], ...changes } };
-    snapshot.current = next;
-    setRecords(next);
-    if (!writable.current) return;
-    try {
-      localStorage.setItem(key, JSON.stringify(next));
-    } catch {
-      writable.current = false;
-      setWarning("浏览器无法保存记录，改动只能暂存在当前页面。请在离开前导出。");
+  useEffect(() => {
+    if (pathname !== previousPath.current && (pathname === "/saved" || pathname.startsWith("/sources/"))) {
+      client.current?.reload();
     }
-  }
+    previousPath.current = pathname;
+  }, [pathname]);
 
+  const actions = {
+    update: (id, changes) => client.current?.update(id, changes),
+    resolve: (id, keep) => client.current?.resolve(id, keep),
+    flush: () => client.current?.flush(),
+    reload: () => client.current?.reload(),
+  };
   const count = Object.values(records).filter(item => item.saved || item.note?.trim()).length;
-  return <LibraryContext.Provider value={{ records, archive, ready, warning, update }}>
+  return <LibraryContext.Provider value={{ ...state, ...actions }}>
     <a className="skip" href="#main">跳到正文</a>
     <Header account={account} count={count} />
     <main id="main" className="container">
-      {warning && <p className="warning" role="alert">{warning}</p>}
+      {error && <p className="warning" role="alert">{error} <button className="text-action" onClick={actions.reload}>重试同步</button></p>}
+      {localWarning && <p className="warning" role="alert">{localWarning}</p>}
+      {conflict && <p className="warning" role="alert">同一份笔记有不同版本，已保留你的草稿。
+        <Link href={"/sources/" + conflict + "#note"}>对比并选择版本</Link></p>}
       {children}
     </main>
   </LibraryContext.Provider>;

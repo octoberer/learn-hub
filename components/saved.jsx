@@ -8,7 +8,7 @@ import { useLibrary } from "./frame.jsx";
 import { SourceRow, Empty } from "./rows.jsx";
 
 export function Saved({ sources, topics }) {
-  const { records, archive, ready } = useLibrary();
+  const { records, archive, ready, error, pending } = useLibrary();
   const params = useSearchParams();
   const starred = sources.filter(s => records[s.id]?.saved);
   const notes = sources.filter(s => records[s.id]?.note?.trim());
@@ -50,8 +50,13 @@ export function Saved({ sources, topics }) {
           <Icon name="download" />导出收藏和笔记
         </button>}
       </div>
-      <p className="description">{group.id === "uploads" ? "你发布到资料库的文件和链接。打开资料可管理自己的上传。" : "按飞书账号保存在当前浏览器，换设备前请先导出。"}</p>
-      {!ready ? <p role="status">正在读取本机记录…</p> :
+      <p className="description">{group.id === "uploads" ? "你发布到资料库的文件和链接。打开资料可管理自己的上传。" :
+        group.id === "recent" ? "最近打开记录仅保存在这台设备上。" :
+        group.id === "archive" ? "早期记录和已移除资料的本机草稿可随笔记一起导出。" :
+        "收藏和笔记随飞书账号同步，仅自己可见。"}
+        {!error && ready && Object.keys(pending).length > 0 && <span role="status"> 正在同步…</span>}
+      </p>
+      {!ready && group.id !== "uploads" ? <p role="status">{error ? "账号记录暂不可用。" : "正在读取账号记录…"}</p> :
         !group.items.length ? <Empty title={group.emptyTitle} icon={group.icon}>
           <p>{group.empty}</p><Link className="button" href="/">浏览资料库</Link>
         </Empty> :

@@ -13,7 +13,7 @@ import { useLibrary } from "./frame.jsx";
 import { Bookmark, Original, TopicLinks } from "./rows.jsx";
 
 export function Source({ source, topics, related, options }) {
-  const { records, ready, update, warning } = useLibrary();
+  const { records, ready, update, pending, conflicts, resolve, flush, error: syncError } = useLibrary();
   const params = useSearchParams();
   const personal = params.get("from") === "saved";
   const origin = sections.find(t => t.id === params.get("from"));
@@ -23,6 +23,7 @@ export function Source({ source, topics, related, options }) {
   const back = (personal ? "/saved" : topicPath(origin?.id)) + suffix;
   const parent = personal ? "我的资料" : origin?.name || "全部资料";
   const note = records[source.id]?.note || "";
+  const conflict = conflicts[source.id];
   const [removing, setRemoving] = useState(false);
   const [error, setError] = useState("");
   async function remove() {
@@ -73,8 +74,14 @@ export function Source({ source, topics, related, options }) {
           <h2><label htmlFor="note"><Icon name="edit" size={17} />我的笔记</label></h2>
           <textarea disabled={!ready} value={note} id="note" rows={5} maxLength={10000}
             placeholder="写下原文中的发现、疑问，或者与实际业务的差异…"
-            onChange={e => update(source.id, { note: e.target.value })} />
-          <small>{warning ? "请留意页面上方的本机存储提示。" : "笔记自动保存在当前浏览器，可在「我的资料」查看。"}</small>
+            onBlur={flush} onChange={e => update(source.id, { note: e.target.value })} />
+          {conflict !== undefined ? <div className="note-conflict">
+            <strong>账号中的另一版笔记</strong>
+            <p>{conflict || "另一台设备已清空这份笔记。"}</p>
+            <button className="button" onClick={() => resolve(source.id, true)}>保存上方草稿</button>
+            <button className="button" onClick={() => resolve(source.id, false)}>使用账号版本</button>
+          </div> : <small role="status">{syncError ? "同步遇到问题，请在页面顶部重试。" : !ready ? "正在读取笔记…" :
+            pending[source.id] ? "正在同步…" : note ? "已同步到飞书账号 · 仅自己可见" : "笔记自动随飞书账号同步，仅自己可见。"}</small>}
         </section>
       </div>
       <aside className="related">
