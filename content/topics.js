@@ -91,11 +91,11 @@ export const topics = [
 
 export const recent = {
   id: "recent", name: "最新精选", icon: "history",
-  description: "按原文发布日期从新到旧排列，仅列出已核实发布日期的精选文章。",
+  description: "按收录周查找新技术和工程实践。所选范围内的文章按原文发布日期从新到旧排列。",
 };
 export const community = {
   id: "community", name: "社区热门", icon: "trend",
-  description: "每周优先选取近期高收藏、高点赞的中外文章。赞同、帖子得分单独展示，排序只比较对应指标。「质量」筛选依据站内评价。",
+  description: "每周精选中外社区的近期热门文章和经典实践。原站收藏、点赞、赞同和帖子得分分别展示。「质量」筛选依据站内评价。",
 };
 export const sections = [...products, ...dimensions, ...topics, recent, community];
 export const topicById = id => topics.find(t => t.id === id);

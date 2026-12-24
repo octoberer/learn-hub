@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 import { Mark, Icon } from "./icons.jsx";
 import { legacyPath, safeReturnPath } from "../lib/paths.js";
+import { isWeek } from "../lib/weeks.js";
 import { mowerHref, mowerPart, mowerPath } from "../content/mower.js";
 
 const errors = {
@@ -30,7 +31,10 @@ export function Login({ session }) {
   }, []);
 
   const target = new URL("/auth/feishu", session.origin);
-  const route = pathname === mowerPath ? mowerHref(mowerPart(query.get("part"))) : pathname;
+  const week = query.get("week");
+  const archive = (pathname === "/recent" || pathname === "/community") && isWeek(week);
+  const route = pathname === mowerPath ? mowerHref(mowerPart(query.get("part"))) :
+    archive ? pathname + "?week=" + week : pathname;
   target.searchParams.set("route", safeReturnPath(oldPath ?? route));
   const missing = session.hosted
     ? "请在 Vercel 项目中配置飞书 App ID、App Secret 和 HTTPS 站点地址，再重新部署。"

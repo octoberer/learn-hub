@@ -5,6 +5,8 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { communityPicks, filterSources, latestArticles, networkPath, topicPath } from "../lib/library.js";
 import { community, dimensions, dimensionById, products, recent, topicById, topicsOf } from "../content/topics.js";
+import { editions } from "../content/editions.js";
+import { editionSources, isWeek, weekLabel } from "../lib/weeks.js";
 import { matchesQuality, qualityFilters } from "../lib/quality.js";
 import { Icon } from "./icons.jsx";
 import { SourceRow, Empty } from "./rows.jsx";
@@ -68,7 +70,7 @@ function Lookup({ query, onChange }) {
   </div>;
 }
 
-export function Directory({ sources, topics, active, warning }) {
+export function Directory({ sources, topics, active, warning, current }) {
   const params = useSearchParams();
   const router = useRouter();
   const id = active?.id || "";
@@ -78,13 +80,17 @@ export function Directory({ sources, topics, active, warning }) {
   const dimension = dimensionById(subject?.dimension || id);
   const latest = id === recent.id;
   const popular = id === community.id;
+  const weekly = latest || popular;
+  const selectedWeek = weekly && isWeek(params.get("week")) ? params.get("week") : "";
+  const week = selectedWeek || current;
+  const weeks = [...new Set([current, ...editions.map(issue => issue.week), week, "all"])];
   const sort = popular && communitySorts.some(([key]) => key === params.get("sort")) ? params.get("sort") : "";
-  const section = topic || dimension?.id || (latest || popular ? id : "");
+  const section = topic || dimension?.id || (weekly ? id : "");
   const product = products.find(p => p.id === (section ? params.get("product") : id))?.id || "";
   const direction = subject?.directions.includes(params.get("direction")) ? params.get("direction") : "";
   const catalog = filterSources(sources, topics, { product });
-  const dated = latestArticles(catalog);
-  const picks = communityPicks(catalog, sort);
+  const dated = latestArticles(editionSources(catalog, editions, week, recent.id));
+  const picks = communityPicks(editionSources(catalog, editions, week, community.id), sort);
   const scope = latest ? dated : popular ? picks : filterSources(catalog, topics, { topic, dimension: dimension?.id });
   const visible = topicsOf(dimension?.id || "engineering");
   const directionCounts = new Map();
@@ -125,6 +131,7 @@ export function Directory({ sources, topics, active, warning }) {
     const query = new URLSearchParams();
     if (line && key) query.set("product", line);
     if (sub) query.set("direction", sub);
+    if (selectedWeek && (key === recent.id || key === community.id)) query.set("week", selectedWeek);
     if (key === community.id && sort) query.set("sort", sort);
     return topicPath(key || line) + (query.size ? "?" + query : "");
   }
@@ -193,12 +200,19 @@ export function Directory({ sources, topics, active, warning }) {
         <small>{mowerParts.length} 个问题</small><Icon name="arrow" />
       </Link>}
       {warning && <p className="warning" role="alert">{warning}</p>}
-      <nav className="products" aria-label="产品线">
-        {[{ id: "", name: "全部产品线" }, ...products].map(p =>
-          <Link prefetch={false} key={p.id} href={target(section, p.id, direction)} aria-current={product === p.id ? "page" : undefined}>
-            {p.icon && <Icon name={p.icon} />}{p.name}
-          </Link>)}
-      </nav>
+      <div className={weekly ? "edition-bar" : undefined}>
+        <nav className="products" aria-label="产品线">
+          {[{ id: "", name: "全部产品线" }, ...products].map(p =>
+            <Link prefetch={false} key={p.id} href={target(section, p.id, direction)} aria-current={product === p.id ? "page" : undefined}>
+              {p.icon && <Icon name={p.icon} />}{p.name}
+            </Link>)}
+        </nav>
+        {weekly && <label className="edition-picker">收录周
+          <select aria-label="收录周" value={week} onChange={event => change("week", event.target.value === current ? "" : event.target.value)}>
+            {weeks.map(value => <option key={value} value={value}>{weekLabel(value, current)}</option>)}
+          </select>
+        </label>}
+      </div>
       <div className="toolbar">
         <Lookup query={filters.query} onChange={value => change("q", value)} />
         <div className="filters">
@@ -220,10 +234,14 @@ export function Directory({ sources, topics, active, warning }) {
       </div>}
       {results.length ? <ul className="source-list">
         {results.map(source => <SourceRow key={source.id} source={source} topics={topics} from={fromQuery} />)}
-      </ul> : <Empty title={filtered || product ? "没有匹配的资料" : "这个主题还没有资料"}>
+      </ul> : weekly && !scope.length && !product ?
+        <Empty icon="history" title={week === current ? "本周暂未收录新文章" : "这一周没有收录文章"}>
+          <p>可以选择其他收录周，或查看全部往期文章。</p>
+          <button className="button" onClick={() => change("week", "all")}>查看全部收录周</button>
+        </Empty> : <Empty title={filtered || product ? "没有匹配的资料" : "这个主题还没有资料"}>
         {filtered || product ? <p>可以放宽筛选条件，或上传新的资料。</p> : <p>分享一份文档或链接，上传时已为你选好主题。</p>}
         {filtered ? <button className="button" onClick={clear}>清除筛选</button> : product ?
-          <Link prefetch={false} className="button" href={topicPath(section)}>查看全部产品线</Link> :
+          <Link prefetch={false} className="button" href={target(section, "")}>查看全部产品线</Link> :
           <Link prefetch={false} className="button" href={uploadUrl}><Icon name="upload" />上传第一份资料</Link>}
       </Empty>}
     </section>
