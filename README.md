@@ -15,6 +15,8 @@ npm run dev
 
 ## 在 Hub 里交付学习内容
 
+[社区热门](http://127.0.0.1:46827/community) 收录能从单篇原文核实收藏或点赞的中外社区文章。在 `content/community.js` 按默认推荐顺序维护，保留作者、发布日期、中文定位、适用范围和关联理由。用 `community.asOf` 记录核对日期，`saves` 记录收藏数，`likes` 只记录单篇的赞。DEV 取 Like，Instructables 取 Favorites。未公开点赞数时省略 `likes`，不把阅读量、所有表情反应或作者累计获赞填入。静态记录随内容更新，和站内个人收藏、质量评价分开。
+
 [专题 · 一台智能割草机是如何工作的？](http://127.0.0.1:46827/guides/mower) 从作业场景进入资料库。每个问题有独立链接，例如 [Fleet 调度](http://127.0.0.1:46827/guides/mower?part=fleet)。在 `content/mower.js` 的 `sources` 中引用资料 ID，在 `links` 中写目标问题 ID 和关联理由。新增问题时在 `components/mower-field.jsx` 的 `targets` 中标注场景位置。专题补充原文放在 `content/mower-sources.js`，和全站共用资料 ID、评价和个人记录。上传时直接关联其中任意一份精选资料，即可出现在对应问题的「成员关联的资料」中。
 
 [最新精选](http://127.0.0.1:46827/recent) 按原文发布日期倒序展示有明确日期的文章。在 `content/articles.js` 收录有发布日期的精选文章，沿用原有主题、标签与关系格式。用 `published` 记录原文发布日，用 `checked` 记录最近一次核对链接的日期。两者均为 YYYY-MM-DD。没有可靠发布日期的资料继续在 `content/library.js` 中维护，仍可在全部资料和各主题查到。

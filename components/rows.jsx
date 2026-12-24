@@ -63,6 +63,18 @@ function RowReaders({ source }) {
   </span>;
 }
 
+export function CommunityStats({ source }) {
+  if (!source.community || source.uploaded) return null;
+  const { saves, likes, asOf } = source.community;
+  return <div className="community-stats">
+    <span>原站</span>
+    <span><Icon name="star" size={14} />收藏 {saves.toLocaleString("zh-CN")}</span>
+    {likes == null ? <span>点赞数未公开</span> :
+      <span><Icon name="like" size={14} />点赞 {likes.toLocaleString("zh-CN")}</span>}
+    <time dateTime={asOf}>{asOf} 核对</time>
+  </div>;
+}
+
 export function SourceRow({ source, topics, personal, from = "" }) {
   const { records } = useLibrary();
   const entry = records[source.id];
@@ -70,7 +82,8 @@ export function SourceRow({ source, topics, personal, from = "" }) {
   return <li className="source-row">
     <div className="row-body">
       <h3><Link prefetch={false} href={link}>{source.question}</Link></h3>
-      <div className="byline"><span>{source.publisher}{source.published && <> · <time dateTime={source.published}>{source.published}</time></>}</span><span aria-hidden="true">·</span><Original source={source} /></div>
+      <div className="byline"><span>{source.publisher}{source.community && " · " + source.author}{source.published && <> · <time dateTime={source.published}>{source.published}</time></>}</span><span aria-hidden="true">·</span><Original source={source} /></div>
+      <CommunityStats source={source} />
       {source.section && <p className="location"><span>原文定位</span>{source.section}</p>}
       {source.uploaded && <div className="credit"><Icon name="upload" size={13} /> {source.author} 上传 · {source.uploaded.slice(0, 10)}</div>}
       <div className="attributes">

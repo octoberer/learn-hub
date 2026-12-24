@@ -1,4 +1,5 @@
 import { articles } from "./articles.js";
+import { communityArticles } from "./community.js";
 import { mowerSources } from "./mower-sources.js";
 
 // Only source metadata, editorial questions and reading locations belong here.
@@ -599,4 +600,5 @@ export const sources = [
   },
   ...articles,
   ...mowerSources,
+  ...communityArticles,
 ];

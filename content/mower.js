@@ -14,7 +14,7 @@ export const mowerParts = [
     id: "machine", name: "整机构造", prompt: "靠什么割草？",
     question: "从电池到刀片，哪些部件一起完成一次切割？",
     cue: "对照整机框图和刀盘近景，分别找出行走与切割用的驱动。再看刀片磨损为什么也会影响一次充电能割完的面积。",
-    sources: ["mower-blocks", "blade-disc", "battery-pack", "motor", "maintenance", "mbse"],
+    sources: ["mower-blocks", "mower-prototype", "blade-disc", "battery-pack", "motor", "maintenance", "mbse"],
     links: [["drive", "两侧车轮怎样配合转向？"], ["coverage", "刀盘的有效割幅怎样影响路线？"]],
   },
   {
@@ -35,7 +35,7 @@ export const mowerParts = [
     id: "location", name: "定位建图", prompt: "我在哪里？",
     question: "机器怎么知道自己还在作业区内？",
     cue: "日本 RTK 版可从基准站、定向和虚拟边界读起。激光版可从激光测距、SLAM 和坐标变换读起。两条线都要把车的位置与地图边界放到一起。",
-    sources: ["positioning", "mower-rtk", "virtual-edge", "lidar", "slam", "transforms", "odometry"],
+    sources: ["positioning", "mower-rtk", "virtual-edge", "lidar", "slam", "transforms", "odometry", "gps-rover"],
     links: [["app", "地图上的边界由谁设定？"], ["coverage", "知道位置后，怎么走遍整个区域？"]],
   },
   {
@@ -49,21 +49,21 @@ export const mowerParts = [
     id: "app", name: "遥控器与 App", prompt: "怎样下发作业？",
     question: "工作人员画好作业区、按下开始，界面该显示什么？",
     cue: "从真实产品的作业区设置出发，对照指令回执和长任务反馈，找出「已送达」「执行中」「已完成」各自需要的依据。再看断网时屏幕可能保留什么。",
-    sources: ["work-area", "touch", "delivery-receipt", "ros-action", "offline", "network-payload"],
+    sources: ["work-area", "touch", "delivery-receipt", "ros-action", "offline", "network-payload", "xhr-progress"],
     links: [["cloud", "App 和后台看到的进度为什么不一致？"], ["location", "画出的区域如何对应现场位置？"]],
   },
   {
     id: "cloud", name: "设备通信", prompt: "怎样传回进度？",
     question: "云端的进度停在 60%，车也停了吗？",
     cue: "沿着车内报文、云端上报和 App 本地数据追一次进度。尤其留意最后一次上报时间、消息到达顺序和掉线后的补传。",
-    sources: ["twins", "can-bus", "delivery-receipt", "ordering", "offline-alert", "overseas-mqtt", "offline"],
+    sources: ["twins", "can-bus", "delivery-receipt", "ordering", "offline-alert", "overseas-mqtt", "offline", "live-feed"],
     links: [["diagnosis", "还能从哪些记录判断失联原因？"], ["app", "用户看到的进度来自哪份数据？"]],
   },
   {
     id: "fleet", name: "Fleet 调度", prompt: "多台车怎样分工？",
     question: "几台车要在开场前割完不同地块，还共用一个充电位，怎么安排？",
     cue: "先分辨地块归谁、按什么顺序转场和最晚何时离场三个问题。再看低电量或充电位被占用时，原有安排会受到什么影响。",
-    sources: ["assignment", "routes", "windows", "rmf", "rmf-reservation", "charging-dock", "night-fleet", "shared-slam"],
+    sources: ["assignment", "relational-map", "routes", "windows", "rmf", "rmf-reservation", "concurrent-claim", "charging-dock", "night-fleet", "shared-slam"],
     links: [["coverage", "分到一块地后，单车怎样覆盖它？"], ["field", "为什么球场会限制机器进场的时间？"]],
   },
   {

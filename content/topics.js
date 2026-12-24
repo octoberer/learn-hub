@@ -93,7 +93,11 @@ export const recent = {
   id: "recent", name: "最新精选", icon: "history",
   description: "按原文发布日期从新到旧排列，仅列出已核实发布日期的精选文章。",
 };
-export const sections = [...products, ...dimensions, ...topics, recent];
+export const community = {
+  id: "community", name: "社区热门", icon: "trend",
+  description: "首批文章在原站均获 200 次以上收藏，有公开点赞数的均获 40 赞以上。各平台计数方式不同，热度仅供选读参考。「质量」筛选依据站内评价。",
+};
+export const sections = [...products, ...dimensions, ...topics, recent, community];
 export const topicById = id => topics.find(t => t.id === id);
 export const dimensionById = id => dimensions.find(d => d.id === id);
 export const topicsOf = id => topics.filter(t => t.dimension === id);

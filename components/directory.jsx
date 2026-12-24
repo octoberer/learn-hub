@@ -3,12 +3,14 @@
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { filterSources, latestArticles, networkPath, topicPath } from "../lib/library.js";
-import { dimensions, dimensionById, products, recent, topicById, topicsOf } from "../content/topics.js";
+import { communityPicks, filterSources, latestArticles, networkPath, topicPath } from "../lib/library.js";
+import { community, dimensions, dimensionById, products, recent, topicById, topicsOf } from "../content/topics.js";
 import { matchesQuality, qualityFilters } from "../lib/quality.js";
 import { Icon } from "./icons.jsx";
 import { SourceRow, Empty } from "./rows.jsx";
 import { mowerPath, mowerTitle, mowerParts } from "../content/mower.js";
+
+const communitySorts = [["", "精选顺序"], ["saves", "收藏最多"], ["likes", "点赞最多"]];
 
 function Filter({ label, value, choices, onChange, counts }) {
   return <label className="button filter">
@@ -75,12 +77,15 @@ export function Directory({ sources, topics, active, warning }) {
   const relatedTopic = topicById(subject?.relatedTopic);
   const dimension = dimensionById(subject?.dimension || id);
   const latest = id === recent.id;
-  const section = topic || dimension?.id || (latest ? recent.id : "");
+  const popular = id === community.id;
+  const sort = popular && communitySorts.some(([key]) => key === params.get("sort")) ? params.get("sort") : "";
+  const section = topic || dimension?.id || (latest || popular ? id : "");
   const product = products.find(p => p.id === (section ? params.get("product") : id))?.id || "";
   const direction = subject?.directions.includes(params.get("direction")) ? params.get("direction") : "";
   const catalog = filterSources(sources, topics, { product });
   const dated = latestArticles(catalog);
-  const scope = latest ? dated : filterSources(catalog, topics, { topic, dimension: dimension?.id });
+  const picks = communityPicks(catalog, sort);
+  const scope = latest ? dated : popular ? picks : filterSources(catalog, topics, { topic, dimension: dimension?.id });
   const visible = topicsOf(dimension?.id || "engineering");
   const directionCounts = new Map();
   for (const item of scope) {
@@ -120,6 +125,7 @@ export function Directory({ sources, topics, active, warning }) {
     const query = new URLSearchParams();
     if (line && key) query.set("product", line);
     if (sub) query.set("direction", sub);
+    if (key === community.id && sort) query.set("sort", sort);
     return topicPath(key || line) + (query.size ? "?" + query : "");
   }
   const clear = () => window.history.replaceState(null, "", target(section));
@@ -137,6 +143,9 @@ export function Directory({ sources, topics, active, warning }) {
         </Link>
         <Link prefetch={false} className="side-link" href={target(recent.id)} aria-current={latest ? "page" : undefined}>
           <Icon name={recent.icon} size={17} />{recent.name}<span className="counter">{dated.length}</span>
+        </Link>
+        <Link prefetch={false} className="side-link" href={target(community.id)} aria-current={popular ? "page" : undefined}>
+          <Icon name={community.icon} size={17} />{community.name}<span className="counter">{picks.length}</span>
         </Link>
         {dimensions.map(d => <Link prefetch={false} key={d.id} className="side-link" href={target(d.id)}
           aria-current={dimension?.id === d.id ? (topic ? "location" : "page") : undefined}>
@@ -199,6 +208,11 @@ export function Directory({ sources, topics, active, warning }) {
           <Filter label="来源" value={filters.publisher} choices={options("publisher")} onChange={value => change("publisher", value)} />
         </div>
       </div>
+      {popular && <div className="community-sort" role="group" aria-label="按原站数据排序">
+        {communitySorts.map(([key, name]) => <button type="button" key={key} aria-pressed={sort === key}
+          onClick={() => change("sort", key)}>{name}</button>)}
+        {sort === "likes" && results.some(item => item.community.likes == null) && <span>未公开点赞数的文章排在最后</span>}
+      </div>}
       {scope.some(item => !item.quality) && <p role="status" className="warning">部分团队评价暂时无法加载，相关资料无法按质量筛选。</p>}
       {filtered && <div className="filter-info"><span role="status">找到 {results.length} 份资料{filters.publisher && " · " + filters.publisher}</span>
         <button className="text-action" onClick={clear}><Icon name="clear" size={14} />清除筛选</button>
