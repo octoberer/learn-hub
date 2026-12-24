@@ -4,6 +4,7 @@ import { createDisplayCache } from "../lib/display-cache.js";
 import { createActivityQueue } from "../lib/activity-queue.js";
 import { parseActivity, recordActivity } from "../lib/activity.js";
 import { personalSync } from "../lib/personal-sync.js";
+import { applyChanges } from "../lib/record-changes.js";
 import { replaceRating } from "../lib/quality.js";
 
 test("overlapping list reads share a load, expire and retry failures", async t => {
@@ -101,7 +102,7 @@ test("identical reviews and repeated withdrawals do not trigger storage writes",
   assert.equal(replaceRating(rows, "doc", "other", null), rows);
 });
 
-test("personal sync batches typing and focus checks without losing immediate saves or offline retries", async t => {
+async function setupPersonal(t, beforeWrite) {
   t.mock.timers.enable({ apis: ["setTimeout", "Date"], now: 100000 });
   const tick = async ms => {
     t.mock.timers.tick(ms);
@@ -127,52 +128,132 @@ test("personal sync batches typing and focus checks without losing immediate sav
       else delete globalThis[key];
     });
   }
-  const writes = [];
-  let reads = 0;
+  const calls = { writes: [], reads: 0 };
+  let records = [];
   t.mock.method(globalThis, "fetch", async (_, opts) => {
-    if (opts.body) writes.push(JSON.parse(opts.body));
-    else reads++;
-    return { ok: true, json: async () => ({ records: [] }) };
+    if (!opts.body) {
+      calls.reads++;
+      return { ok: true, json: async () => ({ records }) };
+    }
+    const changes = JSON.parse(opts.body);
+    calls.writes.push(changes);
+    await beforeWrite?.(calls.writes.length);
+    const result = applyChanges(records, changes);
+    records = result.records;
+    return { ok: true, json: async () => result };
   });
-  client = personalSync("test", () => {});
+  let state;
+  client = personalSync("test", value => { state = value; });
   await tick(0);
-  assert.equal(reads, 1);
+  return { client, tick, calls, storage, snapshot: () => state };
+}
+
+test("personal sync batches focus checks and bookmarks but flushes immediately on exit", async t => {
+  const { client, tick, calls, storage } = await setupPersonal(t);
+  const { writes } = calls;
+  assert.equal(calls.reads, 1);
   for (let i = 0; i < 5; i++) {
     window.dispatchEvent(new Event("focus"));
     document.dispatchEvent(new Event("visibilitychange"));
     client.recheck();
   }
   await tick(14999);
-  assert.equal(reads, 1);
+  assert.equal(calls.reads, 1);
   await tick(1);
   await tick(30000);
-  assert.equal(reads, 2); // No periodic polling.
+  assert.equal(calls.reads, 2); // No periodic polling.
   client.update("one", { saved: true });
   client.update("two", { saved: true });
   await tick(299);
   assert.equal(writes.length, 0);
   await tick(1);
   assert.equal(writes[0].length, 2);
-  for (let i = 0; i < 8; i++) {
-    client.update("one", { note: String(i) });
-    await tick(1000);
-  }
-  assert.equal(writes.length, 2);
-  assert.equal(writes[1][0].note, "7");
-  client.update("one", { note: "last" });
-  await tick(1599);
-  assert.equal(writes.length, 2);
-  await tick(1);
-  assert.equal(writes.length, 3);
   client.update("one", { note: "blur" });
   await client.flush();
-  assert.equal(writes[3][0].note, "blur");
+  assert.equal(writes[1][0].note, "blur");
   client.update("two", { note: "hide" });
+  document.visibilityState = "hidden";
+  document.dispatchEvent(new Event("visibilitychange"));
   window.dispatchEvent(new Event("pagehide"));
+  await tick(30000);
+  assert.equal(writes[2][0].note, "hide");
+  assert.equal(writes.length, 3);
+  assert.equal(storage.size, 0);
+});
+
+test("notes are durable locally on input and sync five seconds after the last edit", async t => {
+  const { client, tick, calls, storage, snapshot } = await setupPersonal(t);
+  const text = "第一段\n\n第二段\n\n".repeat(1000);
+  client.update("one", { note: "草稿" });
+  await tick(4999);
+  client.update("one", { note: text });
+  assert.equal(JSON.parse(storage.values().next().value).note, text);
+  assert.equal(snapshot().pending.one, "waiting");
+  await tick(4999);
+  assert.equal(calls.writes.length, 0);
+  await tick(1);
+  assert.equal(calls.writes[0][0].note, text);
+  assert.equal(snapshot().pending.one, undefined);
+  assert.equal(storage.size, 0);
+  await client.flush();
+  await tick(30000);
+  assert.equal(calls.writes.length, 1);
+});
+
+test("ten minutes of continuous typing saves every 30 seconds, even with a focus check queued", async t => {
+  const { client, tick, calls } = await setupPersonal(t);
+  client.recheck();
+  for (let i = 1; i <= 600; i++) {
+    client.update("one", { note: "多段文字\n".repeat(i) });
+    if (i % 10 === 0) client.recheck();
+    await tick(1000);
+    assert.equal(calls.writes.length, Math.floor(i / 30));
+  }
+  assert.equal(calls.reads, 1);
+  assert.equal(calls.writes.length, 20);
+  assert.equal(calls.writes.at(-1)[0].note, "多段文字\n".repeat(600));
+});
+
+test("a slow save keeps the next edit's timer unless a manual flush was requested", async t => {
+  const first = Promise.withResolvers();
+  const second = Promise.withResolvers();
+  const { client, tick, calls, snapshot } = await setupPersonal(t, n => [first, second][n - 1]?.promise);
+  client.update("one", { note: "甲" });
+  await tick(5000);
+  assert.equal(snapshot().pending.one, "saving");
+  client.update("one", { note: "乙" });
+  first.resolve();
   await tick(0);
-  assert.equal(writes[4][0].note, "hide");
+  assert.equal(snapshot().pending.one, "waiting");
+  await tick(4999);
+  assert.equal(calls.writes.length, 1);
+  await tick(1);
+  assert.equal(calls.writes.length, 2);
+  client.update("one", { note: "丙" });
+  client.flush();
+  client.flush();
+  second.resolve();
+  await tick(0);
+  assert.deepEqual(calls.writes[2], [{ id: "one", note: "丙", revision: 2 }]);
+  await tick(30000);
+  assert.equal(calls.writes.length, 3);
+  assert.equal(snapshot().records.one.note, "丙");
+});
+
+test("failed saves retain local drafts and reconnect sends the latest text only once", async t => {
+  const { client, tick, calls, storage, snapshot } = await setupPersonal(t, n => {
+    if (n === 1) throw new Error("Offline");
+  });
+  client.update("one", { note: "途中" });
+  await client.flush();
+  assert.ok(snapshot().error);
+  assert.equal(storage.size, 1);
+  client.update("one", { note: "完成" });
   window.dispatchEvent(new Event("online"));
   await tick(0);
-  assert.equal(reads, 3);
+  assert.equal(snapshot().error, "");
+  assert.equal(calls.writes[1][0].note, "完成");
   assert.equal(storage.size, 0);
+  await tick(30000);
+  assert.equal(calls.writes.length, 2);
 });

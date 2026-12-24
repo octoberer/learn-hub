@@ -15,7 +15,7 @@ import { useLibrary } from "./frame.jsx";
 import { Bookmark, Original, TopicLinks } from "./rows.jsx";
 
 export function Source({ source, topics, related, options }) {
-  const { accountId, track, records, ready, update, pending, conflicts, resolve, flush, error: syncError } = useLibrary();
+  const { accountId, track, records, ready, update, pending, conflicts, resolve, flush, error: syncError, localWarning } = useLibrary();
   const params = useSearchParams();
   const personal = params.get("from") === "saved";
   const origin = sections.find(t => t.id === params.get("from"));
@@ -30,6 +30,12 @@ export function Source({ source, topics, related, options }) {
   const parent = guide ? "专题 · " + guide.name : overview ? "使用概览" : personal ? "我的资料" : origin?.name || "全部资料";
   const note = records[source.id]?.note || "";
   const conflict = conflicts[source.id];
+  function saveShortcut(event) {
+    if (!(event.ctrlKey || event.metaKey) || event.altKey || event.shiftKey ||
+        event.key.toLowerCase() !== "s" || event.nativeEvent.isComposing) return;
+    event.preventDefault();
+    if (!event.repeat) flush();
+  }
   const [removing, setRemoving] = useState(false);
   const [error, setError] = useState("");
   async function remove() {
@@ -87,14 +93,20 @@ export function Source({ source, topics, related, options }) {
           <h2><label htmlFor="note"><Icon name="edit" size={17} />我的笔记</label></h2>
           <textarea disabled={!ready} value={note} id="note" rows={5} maxLength={10000}
             placeholder="写下原文中的发现、疑问，或者与实际业务的差异…"
+            aria-keyshortcuts="Control+S Meta+S" onKeyDown={saveShortcut}
             onBlur={flush} onChange={e => update(source.id, { note: e.target.value })} />
           {conflict !== undefined ? <div className="note-conflict">
             <strong>账号中的另一版笔记</strong>
             <p>{conflict || "另一台设备已清空这份笔记。"}</p>
             <button className="button" onClick={() => resolve(source.id, true)}>保存上方草稿</button>
             <button className="button" onClick={() => resolve(source.id, false)}>使用账号版本</button>
-          </div> : <small role="status">{syncError ? "同步遇到问题，请在页面顶部重试。" : !ready ? "正在读取笔记…" :
-            pending[source.id] ? "正在同步…" : note ? "已同步到飞书账号 · 仅自己可见" : "笔记自动随飞书账号同步，仅自己可见。"}</small>}
+          </div> : <div className="note-status">
+            <small role="status">{syncError ? "同步遇到问题，请在页面顶部重试。" : !ready ? "正在读取笔记…" :
+              pending[source.id] === "saving" ? "正在同步…" :
+              pending[source.id] === "waiting" ? (localWarning ? "等待同步…" : "草稿已暂存本机 · 等待同步") :
+              note ? "已同步到飞书账号 · 仅自己可见" : "笔记自动随飞书账号同步，仅自己可见。"}</small>
+            <small className="note-shortcut">Ctrl / ⌘ + S 立即保存</small>
+          </div>}
         </section>
       </div>
       <aside className="related">

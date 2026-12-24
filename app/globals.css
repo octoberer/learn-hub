@@ -200,6 +200,10 @@ kbd { background: white; border: 1px solid var(--border); border-radius: 4px; pa
 .review-actions { display: flex; gap: 14px; margin-left: auto; }
 .review-actions .text-action + .text-action { color: var(--muted); }
 .notes { margin-top: 24px; }
+.note-status { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; }
+@media (pointer: coarse) {
+  .note-shortcut { display: none; }
+}
 .note-conflict { margin-top: 10px; padding: 14px; border: 1px solid #d4a72c; border-radius: 6px; background: #fff8c5; }
 .note-conflict p { margin: 8px 0; white-space: pre-wrap; overflow-wrap: anywhere; }
 .note-conflict .button { margin: 4px 8px 0 0; }

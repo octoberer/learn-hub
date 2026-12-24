@@ -87,9 +87,10 @@ export function LibraryFrame({ account, children, admin }) {
   }, [account.id]);
 
   useEffect(() => {
-    if (pathname !== previousPath.current && (pathname === "/saved" || pathname.startsWith("/sources/"))) {
-      client.current?.recheck();
-    }
+    if (pathname === previousPath.current) return;
+    // History navigation can unmount a focused note without firing blur.
+    if (previousPath.current.startsWith("/sources/")) client.current?.flush();
+    if (pathname === "/saved" || pathname.startsWith("/sources/")) client.current?.recheck();
     previousPath.current = pathname;
   }, [pathname]);
 
