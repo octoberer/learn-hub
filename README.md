@@ -15,6 +15,8 @@ npm run dev
 
 ## 在 Hub 里交付学习内容
 
+[专题 · 一台智能割草机是如何工作的？](http://127.0.0.1:46827/guides/mower) 从作业场景进入资料库。每个问题有独立链接，例如 [Fleet 调度](http://127.0.0.1:46827/guides/mower?part=fleet)。在 `content/mower.js` 的 `sources` 中引用资料 ID，在 `links` 中写目标问题 ID 和关联理由。新增问题时在 `components/mower-field.jsx` 的 `targets` 中标注场景位置。专题补充原文放在 `content/mower-sources.js`，和全站共用资料 ID、评价和个人记录。上传时直接关联其中任意一份精选资料，即可出现在对应问题的「成员关联的资料」中。
+
 [最新精选](http://127.0.0.1:46827/recent) 按原文发布日期倒序展示有明确日期的文章。在 `content/articles.js` 收录有发布日期的精选文章，沿用原有主题、标签与关系格式。用 `published` 记录原文发布日，用 `checked` 记录最近一次核对链接的日期。两者均为 YYYY-MM-DD。没有可靠发布日期的资料继续在 `content/library.js` 中维护，仍可在全部资料和各主题查到。
 
 [资料库](http://127.0.0.1:46827/) 按[业务领域](http://127.0.0.1:46827/business)、[专业技术](http://127.0.0.1:46827/engineering)、[基础学科](http://127.0.0.1:46827/foundations)、[技术探索](http://127.0.0.1:46827/exploration)组织。可以叠加 [Fleet 多机调度](http://127.0.0.1:46827/fleet)、[RTK 版](http://127.0.0.1:46827/rtk) 或 [激光版](http://127.0.0.1:46827/laser) 产品线筛选，再按来源、语言和类型缩小范围。点开一个问题，可以查看原文位置、它与业务的关系、适用范围和关联资料。

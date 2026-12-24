@@ -18,6 +18,7 @@ test("only the explicitly configured old host can select the previous callback",
 test("redirect only the legacy site and leave its saved records and OAuth accessible", () => {
   const rules = domainRedirects(env);
   assert.ok(rules.some(r => r.source === "/network/:id"));
+  assert.ok(rules.some(r => r.source === "/guides/mower" && r.destination === env.LEARN_HUB_ORIGIN + r.source));
   for (const r of rules) {
     assert.ok(r.destination.startsWith(env.LEARN_HUB_ORIGIN + "/"));
     assert.doesNotMatch(r.source, /saved|auth|api/);

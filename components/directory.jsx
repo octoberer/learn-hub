@@ -8,6 +8,7 @@ import { dimensions, dimensionById, products, recent, topicById, topicsOf } from
 import { matchesQuality, qualityFilters } from "../lib/quality.js";
 import { Icon } from "./icons.jsx";
 import { SourceRow, Empty } from "./rows.jsx";
+import { mowerPath, mowerTitle, mowerParts } from "../content/mower.js";
 
 function Filter({ label, value, choices, onChange, counts }) {
   return <label className="button filter">
@@ -173,6 +174,10 @@ export function Directory({ sources, topics, active, warning }) {
         <Filter label="细分方向" value={direction} choices={subject.directions} counts={directionCounts} onChange={value => change("direction", value)} />
         <span>{direction ? "仅显示归入该方向的资料" : "包含主主题和关联主题下的资料"}</span>
       </div> : <p className="description">{active?.description || "按业务领域、专业技术、基础学科和技术探索查找资料。同一份资料可以出现在多个主题下。"}</p>}
+      {!active && <Link prefetch={false} className="guide-entry" href={mowerPath}>
+        <Icon name="layers" /><span>专题</span><strong>{mowerTitle}</strong>
+        <small>{mowerParts.length} 个问题</small><Icon name="arrow" />
+      </Link>}
       {warning && <p className="warning" role="alert">{warning}</p>}
       <nav className="products" aria-label="产品线">
         {[{ id: "", name: "全部产品线" }, ...products].map(p =>

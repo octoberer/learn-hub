@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 import { Mark, Icon } from "./icons.jsx";
 import { legacyPath, safeReturnPath } from "../lib/paths.js";
+import { mowerHref, mowerPart, mowerPath } from "../content/mower.js";
 
 const errors = {
   invalid_state: "登录已过期或由另一页面发起。请在此页面重新登录。",
@@ -29,7 +30,8 @@ export function Login({ session }) {
   }, []);
 
   const target = new URL("/auth/feishu", session.origin);
-  target.searchParams.set("route", safeReturnPath(oldPath ?? pathname));
+  const route = pathname === mowerPath ? mowerHref(mowerPart(query.get("part"))) : pathname;
+  target.searchParams.set("route", safeReturnPath(oldPath ?? route));
   const missing = session.hosted
     ? "请在 Vercel 项目中配置飞书 App ID、App Secret 和 HTTPS 站点地址，再重新部署。"
     : "请先在项目的 .env 填写飞书 App ID 和 App Secret，再重启本地服务。";

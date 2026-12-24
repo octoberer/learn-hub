@@ -121,7 +121,7 @@ test("all references can be found using their own metadata", () => {
       assert.ok(hits.includes(item), query);
     }
   }
-  assert.deepEqual(filterSources(sources, topics, { query: "  oTa  升级 " }).map(s => s.id), ["updates"]);
+  assert.deepEqual(filterSources(sources, topics, { query: "  oTa  升级 " }).map(s => s.id), ["updates", "update-bundle", "firmware-rollback"]);
   assert.deepEqual(filterSources(sources, topics, { topic: "laser", query: "OTA" }), []);
   assert.equal(filterSources(sources, topics, { query: "   " }).length, sources.length);
 });

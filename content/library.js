@@ -1,4 +1,5 @@
 import { articles } from "./articles.js";
+import { mowerSources } from "./mower-sources.js";
 
 // Only source metadata, editorial questions and reading locations belong here.
 // Each related link explains the connection, without imposing a reading order.
@@ -597,4 +598,5 @@ export const sources = [
     ],
   },
   ...articles,
+  ...mowerSources,
 ];

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { sections } from "../content/topics.js";
+import { mowerHref, mowerPart, mowerPartsFor, mowerTitle } from "../content/mower.js";
 import { useSearchParams } from "next/navigation";
 import { networkPath, sourcePath, topicPath } from "../lib/library.js";
 import { EditClassification } from "./classification.jsx";
@@ -22,8 +23,11 @@ export function Source({ source, topics, related, options }) {
   keep.delete("from");
   const suffix = keep.size ? "?" + keep : "";
   const overview = params.get("from") === "overview";
-  const back = overview ? "/overview" + suffix : (personal ? "/saved" : topicPath(origin?.id)) + suffix;
-  const parent = overview ? "使用概览" : personal ? "我的资料" : origin?.name || "全部资料";
+  const guide = params.get("from") === "mower" && mowerPart(params.get("part"));
+  const parts = mowerPartsFor(source);
+  const back = guide ? mowerHref(guide) + "#reading" :
+    overview ? "/overview" + suffix : (personal ? "/saved" : topicPath(origin?.id)) + suffix;
+  const parent = guide ? "专题 · " + guide.name : overview ? "使用概览" : personal ? "我的资料" : origin?.name || "全部资料";
   const note = records[source.id]?.note || "";
   const conflict = conflicts[source.id];
   const [removing, setRemoving] = useState(false);
@@ -47,6 +51,10 @@ export function Source({ source, topics, related, options }) {
     </div>
     <div className="source-classification">
       <TopicLinks source={source} topics={topics} detail />
+      {parts.length > 0 && <div className="guide-parts">
+        <Icon name="layers" size={15} />专题 · {mowerTitle}
+        {parts.map(part => <Link prefetch={false} key={part.id} href={mowerHref(part) + "#reading"}>{part.name}</Link>)}
+      </div>}
       {source.tags?.length > 0 && <div className="source-tags">标签 {source.tags.map(tag =>
         <Link prefetch={false} key={tag} href={"/?q=" + encodeURIComponent(tag)}>#{tag}</Link>)}</div>}
       {source.mine && <EditClassification source={source} />}
