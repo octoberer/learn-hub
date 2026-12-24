@@ -113,6 +113,25 @@ test("cross-listed material counts once per dimension, with direction specific t
   assert.deepEqual(filterSources(sample, topics, { dimension: "business" }), []);
 });
 
+test("simulation keeps its engineering directions and cross-lists frontier work in exploration", () => {
+  const engineering = topicById("simulation");
+  const frontier = topicById("world-models");
+  assert.equal(engineering.dimension, "engineering");
+  assert.deepEqual(engineering.directions, ["机器人仿真", "物理仿真", "虚拟场景", "合成数据", "虚实迁移", "数字孪生"]);
+  assert.equal(frontier.dimension, "exploration");
+  assert.equal(engineering.relatedTopic, frontier.id);
+  assert.equal(frontier.relatedTopic, engineering.id);
+  const general = filterSources(sources, topics, { dimension: "engineering", topic: engineering.id });
+  const advanced = filterSources(sources, topics, { dimension: "exploration", topic: frontier.id });
+  assert.ok(general.some(s => s.id === "simulator"));
+  assert.ok(!advanced.some(s => s.id === "simulator"));
+  for (const id of ["scenario-replay", "simulation-choice"]) {
+    const item = general.find(s => s.id === id);
+    assert.equal(item.topics[0], engineering.id);
+    assert.ok(advanced.includes(item));
+  }
+});
+
 test("all references can be found using their own metadata", () => {
   for (const item of sources) {
     for (const query of [item.question, item.publisher, item.title, ...item.tags]) {

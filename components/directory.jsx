@@ -72,6 +72,7 @@ export function Directory({ sources, topics, active, warning }) {
   const id = active?.id || "";
   const subject = topicById(id);
   const topic = subject?.id;
+  const relatedTopic = topicById(subject?.relatedTopic);
   const dimension = dimensionById(subject?.dimension || id);
   const latest = id === recent.id;
   const section = topic || dimension?.id || (latest ? recent.id : "");
@@ -171,8 +172,12 @@ export function Directory({ sources, topics, active, warning }) {
       {subject ? <div className="direction-bar">
         <Link prefetch={false} href={target(dimension.id)}>{dimension.name}</Link>
         <span>/</span>
-        <Filter label="细分方向" value={direction} choices={subject.directions} counts={directionCounts} onChange={value => change("direction", value)} />
+        {(directionCounts.size > 0 || direction) && <Filter label="细分方向" value={direction}
+          choices={subject.directions} counts={directionCounts} onChange={value => change("direction", value)} />}
         <span>{direction ? "仅显示归入该方向的资料" : "包含主主题和关联主题下的资料"}</span>
+        {relatedTopic && counts.has(relatedTopic.id) && <Link prefetch={false} href={target(relatedTopic.id)}>
+          <Icon name="chain" size={14} /> {dimensionById(relatedTopic.dimension).name} · {relatedTopic.name}
+        </Link>}
       </div> : <p className="description">{active?.description || "按业务领域、专业技术、基础学科和技术探索查找资料。同一份资料可以出现在多个主题下。"}</p>}
       {!active && <Link prefetch={false} className="guide-entry" href={mowerPath}>
         <Icon name="layers" /><span>专题</span><strong>{mowerTitle}</strong>

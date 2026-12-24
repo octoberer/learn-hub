@@ -336,14 +336,14 @@ export const articles = [
     ],
   },
   {
-    id: "scenario-replay", label: "场景变体", topics: ["simulation", "testing", "perception"], direction: "虚拟场景", products: ["laser"], language: "中文", kind: "示例",
+    id: "scenario-replay", label: "场景变体", topics: ["simulation", "testing", "perception", "world-models"], direction: "虚拟场景", products: ["laser"], language: "中文", kind: "示例",
     question: "一段正常行驶录像，怎样变成可对比的突发障碍测试？",
     publisher: "NVIDIA 技术博客", title: "如何借助 NVIDIA Halos SAFE 评估辅助驾驶汽车的行为与安全性能",
     published: "2026-12-10", checked: "2026-12-24", url: "https://developer.nvidia.cn/blog/how-to-evaluate-autonomous-vehicle-behavior-and-safety-performance-with-nvidia-halos-safe/#步骤_2：检查加塞变体场景",
     section: "步骤 2、3 的加塞变体与原场景对比，留意两次策略输出",
     context: "案例把一次车辆切入迁移到已有场景里，前后运行同一套策略。适合了解测试人员如何只改变关键交互，再观察车辆行为有何不同。",
     scope: "这是汽车仿真案例，场景中的速度、距离和评价标准均不能直接用作割草机的避障验收条件。",
-    tags: ["场景回放", "仿真", "避障", "Halos", "测试用例"],
+    tags: ["场景回放", "场景生成", "仿真", "避障", "Halos", "测试用例"],
     related: [
       ["simulator", "仿真平台提供可控环境，变体示例进一步说明要改变哪项输入。", "原理与应用"],
       ["metrics", "检测到目标的比例与车辆面对目标时采取的行动需要分别评价。", "方案对照"],
@@ -379,14 +379,14 @@ export const articles = [
     ],
   },
   {
-    id: "simulation-choice", label: "仿真数据选择", topics: ["simulation", "sensors", "computer-vision"], direction: "合成数据", products: ["laser"], language: "中文", kind: "指南",
+    id: "simulation-choice", label: "仿真数据选择", topics: ["simulation", "sensors", "computer-vision", "world-models"], direction: "合成数据", products: ["laser"], language: "中文", kind: "指南",
     question: "相机与激光雷达要一起测试，哪些模拟数据能成对生成？",
     publisher: "NVIDIA 技术博客", title: "使用 NVIDIA Cosmos 构建用于交互式仿真的世界模型",
     published: "2026-11-02", checked: "2026-12-24", url: "https://developer.nvidia.cn/blog/build-world-models-for-interactive-simulation-with-nvidia-cosmos/#which_cosmos_simulation_workflow_should_you_use",
     section: "「您应该使用哪种 Cosmos 模拟工作流程？」下的智能汽车模拟与机器人仿真",
     context: "文章按传感器、场景控制输入和输出形式区分多种仿真方案。重点对照多视角视频和联合生成 RGB、LiDAR 时需要提供哪些条件。",
     scope: "原文介绍特定模型与硬件的能力。生成数据是否覆盖草丛遮挡、低矮物体等情况，需要真实样本验证。",
-    tags: ["激光雷达", "RGB", "多视角", "合成数据", "Cosmos"],
+    tags: ["激光雷达", "RGB", "多视角", "合成数据", "Cosmos", "世界模型", "生成式仿真"],
     related: [
       ["lidar", "了解真实测距数据的含义后，可以检查合成场景是否提供了相应的观测量。", "原理与应用"],
       ["scenario-replay", "生成场景与评估同一场景中的行为是相邻的两步。", "环节衔接"],

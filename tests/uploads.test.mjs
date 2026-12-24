@@ -41,6 +41,20 @@ test("one primary topic drives classification, with optional direction, products
   }
 });
 
+test("old simulation uploads retain their IDs, new uploads can link either way across dimensions", () => {
+  const old = normalizeUpload({ ...base, topics: ["simulation"], direction: "数字孪生" }, sources);
+  assert.deepEqual(old.topics, ["simulation"]);
+  assert.equal(old.direction, "数字孪生");
+  for (const [dimension, topics, direction] of [
+    ["engineering", ["simulation", "world-models"], "合成数据"],
+    ["exploration", ["world-models", "simulation"], "世界模型"],
+  ]) {
+    const item = normalizeUpload({ ...base, dimension, topics, direction }, sources);
+    assert.deepEqual(item.topics, topics);
+    assert.equal(item.direction, direction);
+  }
+});
+
 test("user associations work in both directions, disappear on removal and do not duplicate curated links", () => {
   const item = { ...normalizeUpload(base, sources), id: "u-sample" };
   const all = [item, ...sources];

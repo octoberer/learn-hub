@@ -16,8 +16,8 @@ export const dimensions = [
 ];
 
 function group(dimension, entries, family = "") {
-  return entries.map(([id, name, directions]) => ({
-    id, name, dimension, family, directions: directions.split("|"),
+  return entries.map(([id, name, directions, relatedTopic]) => ({
+    id, name, dimension, family, directions: directions.split("|"), relatedTopic,
   }));
 }
 
@@ -42,6 +42,7 @@ export const topics = [
     ["geometry", "空间计算与 GIS", "坐标系统|坐标转换|计算几何|空间索引|地图数据|区域运算|地图编辑"],
     ["perception", "定位、感知与导航", "GNSS 与 RTK|IMU|激光雷达|点云|SLAM|传感器融合|路径规划|避障"],
     ["scheduling", "多机协同与调度", "任务建模|车辆分配|路径优化|时间窗|资源约束|多机冲突|动态重调度|能源管理"],
+    ["simulation", "仿真与数字孪生", "机器人仿真|物理仿真|虚拟场景|合成数据|虚实迁移|数字孪生", "world-models"],
     ["testing", "测试与质量工程", "软件测试基础|程序与系统基础|接口测试|数据库测试|自动化测试|性能测试|移动端测试|物联网测试|机器人测试|问题诊断|质量工程"],
     ["devops", "DevOps 与基础设施", "Git|CI/CD|容器与编排|环境管理|自动化发布|云计算|边缘服务|可观测性|可靠性工程"],
     ["architecture", "软件工程与系统架构", "代码质量与重构|设计模式|技术债|系统架构|领域建模|建模与设计|信息安全|AI 辅助工程"],
@@ -79,9 +80,9 @@ export const topics = [
     ["ai-dev", "AI 辅助研发", "Coding Agent|自动化代码审查|智能测试|上下文管理"],
     ["computer-vision", "计算机视觉", "目标检测|语义分割|深度估计|视觉定位"],
     ["embodied", "具身智能", "VLA|模仿学习|机器人基础模型"],
+    ["world-models", "世界模型与生成式仿真", "世界模型|生成式仿真|场景生成", "simulation"],
     ["autonomy", "自主导航与智能决策", "学习型规划|自适应控制|强化学习"],
     ["swarm", "群体智能", "多智能体协同|分布式决策|群体优化"],
-    ["simulation", "仿真与数字孪生", "机器人仿真|物理仿真|虚拟场景|合成数据|虚实迁移|数字孪生"],
     ["edge-ai", "边缘智能", "端侧推理|模型压缩|异构计算"],
     ["sensors", "先进传感与通信", "多模态传感|新型雷达|新型定位与通信"],
     ["open-exploration", "开放探索", "新语言|新框架|新架构|开源项目|前沿研究"],
