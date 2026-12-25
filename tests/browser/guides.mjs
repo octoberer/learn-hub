@@ -76,7 +76,9 @@ async function login(name) {
   assert.ok(state);
   await page.goto("/auth/feishu/callback?code=" + name + "&state=" + state);
   assert.equal(page.url(), origin + "/guides");
-  await page.getByRole("heading", { name: /两台割草机怎么分工/ }).waitFor();
+  await page.getByRole("heading", { name: "一台智能割草机是如何工作的？" }).waitFor();
+  assert.equal(await page.locator(".map-nodes a").count(), 11);
+  assert.equal(await page.locator(".mower-subtopic").count(), 0);
   assert.equal(await page.locator(".sol-tabs [aria-current]").innerText(), "外部知识专题");
   return page;
 }
@@ -101,7 +103,33 @@ async function upload(page, paths) {
 async function test() {
   const author = await login("author"),
     reader = await login("reader");
+  const fleet = author.locator(".map-nodes a[href$='?part=fleet']");
+  const child = author.locator(".mower-subtopic");
+  if (captures) await author.screenshot({path:join(captures,"整机母专题.png")});
+  await fleet.click();
+  await child.waitFor();
+  assert.equal(await fleet.getAttribute("aria-current"), "location");
+  assert.match(await child.innerText(), /两台割草机怎么分工/);
+  assert.equal(await child.getAttribute("href"), "/guides/knowledge/assignment");
+  if (captures) await author.screenshot({path:join(captures,"Fleet调度.png")});
+  await author.goBack();
+  await author.locator(".map-nodes a[href$='?part=field'][aria-current]").waitFor();
+  assert.equal(await child.count(), 0);
+  await author.goForward();
+  await child.waitFor();
+  for (const width of [1041,768,390,320]) {
+    await author.setViewportSize({width,height:844});
+    assert.equal(await author.evaluate(()=>document.documentElement.scrollWidth),width);
+  }
+  await author.setViewportSize({width:390,height:844});
+  await author.locator(".map-nodes a[href$='?part=field']").click();
+  await fleet.click();
+  await child.waitFor();
+  if(captures) await author.screenshot({path:join(captures,"手机端Fleet调度.png")});
+  await author.setViewportSize({width:1320,height:970});
+  await child.click();
   const lab = author.locator(".dispatch-lab");
+  await lab.waitFor();
   const eta = lab.locator(".eta strong");
   const choices = lab.locator(".dispatch-choices button");
   assert.deepEqual(await lab.locator(".dispatch-time b").allTextContents(), ["07:59", "08:14", "08:18"]);
@@ -131,6 +159,16 @@ async function test() {
   await author.getByRole("link", { name: /返回 专题 · 多车任务分配与时间窗/ }).click();
   await eta.getByText("07:54").waitFor();
   await click(author, "重置");
+  await author.getByRole("link",{name:"09 Fleet 调度"}).click();
+  await child.waitFor();
+  assert.equal(author.url(),origin+"/guides/mower?part=fleet#reading");
+  assert.equal(await fleet.getAttribute("aria-current"),"location");
+  await author.goto("/guides?case=BC-20-25-35-60");
+  await eta.getByText("08:18").waitFor();
+  assert.equal(author.url(),origin+"/guides/knowledge/assignment?case=BC-20-25-35-60");
+  await author.getByRole("link",{name:"整机专题",exact:true}).click();
+  await author.locator(".map-nodes a[href$='?part=field'][aria-current]").waitFor();
+  console.log("PASS mower overview, Fleet child, back/forward, deep links, mobile layout and legacy simulations");
   await author.getByRole("link", { name: "全部外部专题" }).click();
   await author.getByRole("heading", { name: "外部知识专题" }).waitFor();
   await author.getByRole("link", { name: "内部解决方案" }).click();
@@ -300,7 +338,8 @@ async function test() {
   await author.goto("/guides/knowledge");
   assert.equal(await author.locator(".sol-item").count(), 4);
   await shot(author, "外部知识专题");
-  await author.locator(".sol-entry").first().click();
+  assert.equal(await author.locator(".sol-entry").first().getAttribute("href"),"/guides/mower");
+  await author.locator(".sol-item[data-child] .sol-entry").click();
   await author.locator(".dispatch-lab").waitFor();
   const link = author.url();
   const bookmark = author.waitForResponse((r) => r.url().endsWith("/api/records") && r.request().method() === "PATCH");

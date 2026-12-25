@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { mowerTitle, mowerParts, mowerPath } from "../content/mower.js";
+import { mowerTitle, mowerParts, mowerPath, mowerNumber, mowerPart } from "../content/mower.js";
 import { Icon } from "./icons.jsx";
 import { Search } from "./solution-list.jsx";
 
@@ -11,20 +11,21 @@ export function KnowledgeList({ topics }) {
   const [group, setGroup] = useState("");
   const [count, setCount] = useState(6);
   const items = [
-    ...topics,
     {
       name: mowerTitle,
       group: "整机入门",
       href: mowerPath,
-      question: "从球场作业到机器构造，按问题浏览整机专题。",
+      question: "在球场图上选择问题，从割草作业、整机构造一路看到调度与诊断。",
       publishers: mowerParts.length + " 个问题",
       keywords: mowerParts.map((p) => p.name).join(" "),
     },
+    ...topics.filter(t => t.mowerPartId),
+    ...topics.filter(t => !t.mowerPartId),
   ];
   const filtered = items.filter(
     (t) =>
       (!group || t.group === group) &&
-      [t.name, t.question, t.publishers, t.group, t.keywords]
+      [t.name, t.question, t.publishers, t.group, t.keywords, mowerPart(t.mowerPartId)?.name]
         .join(" ")
         .toLowerCase()
         .includes(query.toLowerCase().trim()),
@@ -58,15 +59,16 @@ export function KnowledgeList({ topics }) {
       </div>
       <div className="sol-rows">
         {filtered.slice(0, count).map((t) => (
-          <div className="sol-item" key={t.name}>
+          <div className="sol-item" data-child={t.mowerPartId && filtered[0].href === mowerPath ? "true" : undefined} key={t.name}>
             <Link className="sol-entry" prefetch={false} href={t.href || "/guides/knowledge/" + t.id}>
               <span className="sol-symbol">
-                <Icon name="book" size={21} />
+                <Icon name={t.mowerPartId ? "branch" : t.href === mowerPath ? "layers" : "book"} size={21} />
               </span>
               <span>
                 <b>{t.name}</b>
                 <span>{t.question}</span>
                 <small>
+                  {t.mowerPartId && "整机专题 · " + mowerNumber(mowerPart(t.mowerPartId)) + " " + mowerPart(t.mowerPartId).name + " · "}
                   {t.publishers}
                   {t.count ? " · " + t.count + " 篇原文" : ""}
                 </small>

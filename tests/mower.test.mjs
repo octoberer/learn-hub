@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { sources, topics } from "../content/library.js";
 import { mowerSources } from "../content/mower-sources.js";
+import { knowledge } from "../content/knowledge.js";
 import { mowerHref, mowerPart, mowerParts, mowerPartsFor, mowerPath, mowerSourceIds } from "../content/mower.js";
 import { connections, filterSources, relationTypes } from "../lib/library.js";
 import { safeReturnPath } from "../lib/paths.js";
@@ -19,6 +20,16 @@ test("all mower branches are reachable by following meaningful questions", () =>
     }
   }
   assert.equal(reached.size, mowerParts.length);
+});
+
+test("each depth topic belongs to a specific mower question and uses its published sources", () => {
+  const children = knowledge.filter(t => t.mowerPartId);
+  assert.equal(children.find(t => t.id === "assignment")?.mowerPartId, "fleet");
+  for (const child of children) {
+    const parent = mowerPart(child.mowerPartId);
+    assert.ok(parent && child.preview && child.question && child.sources.length);
+    assert.ok(child.sources.every(id => parent.sources.includes(id)));
+  }
 });
 
 test("the guide reuses catalog records and supports links in both directions", () => {

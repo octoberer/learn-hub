@@ -18,6 +18,7 @@
 .sol-rows {border:1px solid var(--border);border-radius:8px;margin:18px 0;}
 .sol-item {padding:20px 22px;}
 .sol-item+.sol-item {border-top:1px solid var(--hairline);}
+.sol-item[data-child] {margin-left:clamp(16px, 4vw, 60px);}
 .sol-item:hover {background:#f9fbfd;}
 .sol-entry {gap:16px;flex:1;min-width:0;color:var(--ink);}
 .sol-entry:hover {text-decoration:none;}

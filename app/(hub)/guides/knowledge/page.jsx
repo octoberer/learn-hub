@@ -15,6 +15,7 @@ export default async function Knowledge() {
         name: t.name,
         question: t.question,
         group: t.group,
+        mowerPartId: t.mowerPartId,
         keywords: sources.map((s) => s.title + " " + s.question).join(" "),
         publishers: [...new Set(sources.map((s) => s.publisher))].join(" · "),
         count: sources.length,

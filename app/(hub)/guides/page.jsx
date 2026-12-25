@@ -2,11 +2,17 @@ import { currentSession } from "../../../lib/current-session.js";
 import { getSolutions } from "../../../lib/storage.js";
 import { solutionList } from "../../../lib/solutions.js";
 import { SolutionList } from "../../../components/solution-list.jsx";
-import { AssignmentGuide } from "../../../components/assignment-guide.jsx";
+import { redirect } from "next/navigation";
+import { assignmentPath, readCase } from "../../../lib/assignment.js";
+import { MowerTopic } from "../../../components/mower-topic.jsx";
 
 export default async function Guides({ searchParams }) {
-  const { tab } = await searchParams;
-  if (tab !== "team" && tab !== "drafts") return <AssignmentGuide />;
+  const { tab, case: scenario } = await searchParams;
+  if (tab !== "team" && tab !== "drafts") {
+    // Keep links copied from the previous default simulation working.
+    if (readCase(scenario)) redirect(assignmentPath + "?case=" + scenario);
+    return <MowerTopic />;
+  }
   const { account } = await currentSession();
   if (!account) return null;
   const rows = await getSolutions().catch(() => null);

@@ -3,6 +3,8 @@ import { mowerTitle, mowerPath } from "./mower.js";
 export const knowledge = [
   {
     id: "assignment",
+    mowerPartId: "fleet",
+    preview: "在球场图上切换三种分工，调整各区的割草时长和开放时间，看看哪台车决定交场时间。",
     name: "多车任务分配与时间窗",
     group: "任务调度",
     question: "两台割草机怎么分工，才能在球场开放前交场？",
