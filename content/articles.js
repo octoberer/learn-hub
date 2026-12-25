@@ -194,7 +194,7 @@ export const articles = [
     ],
   },
   {
-    id: "group-scheduling", label: "成组调度", topics: ["scheduling", "distributed", "devops", "operations"], direction: "资源约束", products: ["fleet"], language: "中文", kind: "指南",
+    id: "group-scheduling", label: "成组调度", topics: ["devops", "scheduling", "distributed", "operations"], direction: "容器与编排", products: ["fleet"], language: "中文", kind: "指南",
     question: "任务需要多台车才能开工，资源不足时怎样把等待原因说清楚？",
     publisher: "Kubernetes", title: "Kubernetes v1.38：工作负载感知调度核心现已进阶到 Beta",
     published: "2026-12-17", checked: "2026-12-24", url: "https://kubernetes.io/zh-cn/blog/2026/12/17/kubernetes-v1-38-workload-aware-scheduling/#clearer-reasons-when-a-group-cannot-be-scheduled",
@@ -323,7 +323,7 @@ export const articles = [
     ],
   },
   {
-    id: "scroll-sync", label: "滚动与选区", topics: ["interaction", "web"], direction: "交互设计", products: ["fleet"], language: "中文", kind: "案例",
+    id: "scroll-sync", label: "滚动与选区", topics: ["web", "interaction"], direction: "浏览器原理", products: ["fleet"], language: "中文", kind: "案例",
     question: "长任务列表滚动时，怎样让侧栏始终标出当前区段？",
     publisher: "Chrome for Developers", title: "CSS Wrapped 2026：我们的开发方式",
     published: "2026-12-21", checked: "2026-12-24", url: "https://developer.chrome.com/blog/css-wrapped-2026-case-study?hl=zh-cn#four-tier_scrollspy_fallback_strategy",
@@ -423,14 +423,14 @@ export const articles = [
     ],
   },
   {
-    id: "agent-evaluation", label: "智能体评测", topics: ["agents", "testing", "ai-dev", "statistics"], direction: "工具调用", products: [], language: "中文", kind: "案例",
+    id: "agent-evaluation", label: "智能体评测", topics: ["agents", "testing", "ai-dev", "statistics"], direction: "", products: [], language: "中文", kind: "案例",
     question: "智能体交了一份巡检报告，怎样判断它查对了对象和时间？",
     publisher: "美团技术团队", title: "《Agent评测白皮书》系列02：商家 AI 助手的评测与优化闭环实践",
     published: "2026-11-17", checked: "2026-12-24", url: "https://tech.meituan.com/2026/11/17/Agent-Evaluation-White-Paper-02.html#_2-2-定义成功标准与判定方法",
     section: "第 2.2 节「巡检昨日投放」的成功条件，再看第 2.3 节任务结构",
     context: "通过一次门店巡检，作者逐项比对查询参数、调用顺序、条件分支和报告结论。可用来思考设备巡检助手把日期或车辆范围选错时如何发现。",
     scope: "文章评估的是广告业务助手。设备领域的样本、预期结果和异常分支需要另外定义。",
-    tags: ["Agent", "评测", "工具调用", "巡检", "Benchmark"],
+    tags: ["Agent", "Agent 评测", "工具调用", "巡检", "Benchmark"],
     related: [
       ["tool-calls", "函数参数是核对目标、日期和筛选范围的直接证据。", "原理与应用"],
       ["agent-handoff", "评测时要观察的节点，与系统设计中需要保留执行结果的节点互相关联。", "环节衔接"],

@@ -44,6 +44,20 @@
 .part-heading { font-size: 13px; font-weight: 600; color: #0550ae; }
 .part-summary h2 { font-size: 21px; margin-top: 6px; text-wrap: pretty; }
 .part-summary p { font-size: 16px; line-height: 1.85; margin-top: 10px; text-wrap: pretty; }
+.field-case, .part-example {
+  margin: 16px 0 0;
+  padding: 16px 18px;
+  background: var(--subtle);
+  border-radius: 8px;
+}
+.field-case { border-left: 3px solid #389365; }
+.field-case p, .part-example dd { margin: 4px 0 0; color: var(--muted); font-size: 14px; line-height: 1.75; }
+.part-example { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+.part-example dt { color: #195680; font-weight: 600; }
+.part-matrix { width: 100%; margin-top: 16px; border-collapse: collapse; font-size: 14px; }
+.part-matrix :is(th, td) { border: 1px solid var(--border); padding: 9px; text-align: left; }
+.part-matrix th { background: var(--subtle); white-space: nowrap; }
+@media (max-width: 650px) { .part-example { grid-template-columns: 1fr; gap: 12px; } }
 .mower-example {
   display: grid;
   grid-template-columns: minmax(230px, 38%) 1fr;

@@ -17,7 +17,7 @@ test("every reference has a unique id, an HTTPS original and an editorial entry 
     assert.equal(new Date(source.checked).toISOString().slice(0, 10), source.checked);
     assert.match(source.id, /^[a-z][a-z0-9-]+$/);
     assert.equal(new Set(source.topics).size, source.topics.length);
-    assert.ok(topicById(source.topics[0]).directions.includes(source.direction), source.id);
+    assert.ok(source.direction === "" || topicById(source.topics[0]).directions.includes(source.direction), source.id);
     assert.ok(source.topics.length && source.topics.every(id => topics.some(t => t.id === id)));
     for (const key of ["label", "question", "title", "publisher", "language", "kind", "section", "context", "scope"]) {
       assert.ok(source[key].trim(), source.id + " / " + key);
@@ -78,7 +78,7 @@ test("four dimensions cover every topic and preserve previous subject URLs and C
 test("every subject has material and the new Chinese entry points connect to other readings", () => {
   const entries = new Set([
     "mechanical", "discrete", "calculus", "numerical", "organization", "os", "databases", "languages",
-    "agents", "ai-dev", "embodied", "swarm", "edge-ai", "sensors", "open-exploration",
+    "agents", "ai-dev", "embodied", "swarm", "edge-ai", "sensors", "robotics", "operations",
   ]);
   for (const { id } of topics) {
     const items = filterSources(sources, topics, { topic: id });
@@ -95,6 +95,29 @@ test("every subject has material and the new Chinese entry points connect to oth
     }
   }
   assert.equal(entries.size, 0);
+});
+
+test("primary topics reflect the original subject while application contexts stay searchable", () => {
+  assert.equal(topicById("solutions").name, "产品形态与能力");
+  assert.equal(topicById("computing").name, "计算机科学导论");
+  for (const [id, main, direction, also] of [
+    ["ordering", "iot", "设备孪生", "backend"],
+    ["wheel-speeds", "robotics", "运动学", "mechanical"],
+    ["odometry", "robotics", "定位", "perception"],
+    ["wasm", "web", "Web 基础", "open-exploration"],
+    ["scroll-sync", "web", "浏览器原理", "interaction"],
+    ["group-scheduling", "devops", "容器与编排", "scheduling"],
+    ["work-width", "perception", "路径规划", "fieldwork"],
+    ["swath-order", "perception", "路径规划", "fieldwork"],
+    ["charging-dock", "robot-software", "任务执行", "fieldwork"],
+    ["mower-blocks", "hardware", "", "mechanical"],
+    ["agent-evaluation", "agents", "", "testing"],
+  ]) {
+    const item = sources.find(s => s.id === id);
+    assert.equal(item.topics[0], main, id);
+    assert.equal(item.direction, direction, id);
+    assert.ok(filterSources(sources, topics, {topic: also}).includes(item), id);
+  }
 });
 
 test("cross-listed material counts once per dimension, with direction specific to the primary topic", () => {

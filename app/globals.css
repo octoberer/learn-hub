@@ -331,6 +331,10 @@ textarea:focus { background: #fff; }
 .dimension-nav [aria-current] .icon { color: var(--blue); }
 .direction-bar { display: flex; align-items: center; gap: 9px; margin: 12px 0 17px; font-size: 13px; flex-wrap: wrap; color: var(--muted); }
 .direction-bar .filter { padding: 3px 9px; }
+.membership-filter { display:flex; gap:3px; }
+.membership-filter button { padding:5px 8px; border-radius:6px; font-variant-numeric:tabular-nums; }
+.membership-filter button:hover { background:var(--subtle); }
+.membership-filter button[aria-pressed=true] { color:#0550ae; background:#e8f3ff; font-weight:600; }
 .topic-nav > div { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--hairline); scroll-margin: 16px; }
 .topic-nav .side-link { min-height: 33px; font-size: 13px; }
 .topic-nav h2 { font-size: 12px; margin-bottom: 6px; }

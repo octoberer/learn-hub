@@ -1,0 +1,63 @@
+.event-lead { margin: 10px 0 20px; font-size: 15px; line-height: 1.8; color: var(--muted); }
+.event-lead strong { color: var(--ink); margin-right: 8px; font-size: 17px; }
+.event-lab { border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+.event-controls, .event-caption, .receipt-line, .vehicle-pair {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+}
+.event-controls { padding: 10px 20px; background: var(--subtle); border-bottom: 1px solid var(--hairline); }
+.event-controls div { display: flex; gap: 5px; }
+.event-controls button { min-height: 34px; padding: 4px 15px; color: var(--muted); border: 1px solid transparent; border-radius: 6px; }
+.event-controls button[aria-pressed=true] {
+  color: #0550ae; background: white; border-color: var(--border); box-shadow: 0 1px 3px #1f232810; font-weight: 600;
+}
+.event-controls button:hover, .event-log button:hover { color: var(--blue); }
+.event-columns { display: grid; grid-template-columns: 1.1fr 1fr; align-items: center; }
+.event-view { padding: 14px 28px 20px; min-width: 0; }
+.station-view { display: block; width: 100%; max-height: 258px; }
+.vehicle-pair { justify-content: center; gap: 28px; font-size: 14px; color: var(--muted); }
+.vehicle-pair b { color: var(--ink); margin-left: 4px; }
+.vehicle-pair span::before { content: ""; background: #ffc351; display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; }
+.vehicle-pair span + span::before { background: #81bfff; }
+.event-log { padding: 20px 24px 20px 8px; min-width: 0; }
+.event-caption { color: var(--ink); font-weight: 600; margin: 0 0 10px; padding: 0 12px; }
+.event-caption span { font-size: 12px; color: var(--muted); font-weight: 400; }
+.event-log button {
+  display: flex; align-items: center; gap: 14px; border-radius: 7px;
+  width: 100%; padding: 10px 12px; min-height: 42px; text-align: left; position: relative;
+}
+.event-log time { font-variant-numeric: tabular-nums; color: var(--muted); }
+.event-log button::before { content: ""; flex: none; width: 8px; height: 8px; border-radius: 50%; background: #b8c9d9; }
+.event-log button[aria-pressed=true] { background: #e9f3ff; font-weight: 600; color: #0550ae; }
+.event-log button[aria-pressed=true] time { color: inherit; }
+.event-log button[aria-pressed=true]::before { background: var(--blue); box-shadow: 0 0 0 4px #cfe4ff; }
+.event-result { border-top: 1px solid var(--hairline); padding: 16px 24px; line-height: 1.75; font-size: 15px; }
+.event-result strong { font-size: 17px; color: #0550ae; }
+.event-result p { margin-top: 3px; }
+.receipt-view { max-width: 372px; margin: 12px auto 0; text-align: center; }
+.receipt-line { color: var(--muted); font-size: 13px; }
+.receipt-view > .receipt-line { justify-content: center; gap: 14px; margin-bottom: 6px; }
+.receipt-view > strong { font-size: 19px; }
+.receipt-flow { color: #1a7f37; display: flex; justify-content: center; gap: 5px; align-items: center; margin: 13px 0; font-size: 13px; }
+.event-result strong[data-warning=true], .receipt-flow[data-warning=true] { color: #9b4900; }
+.app-display { padding: 16px 20px; text-align: left; border-radius: 10px; border: 1px solid #cddded; background: #f5faff; }
+.receipt-status { display: flex; justify-content: space-between; font-size: 20px; font-weight: 600; margin: 9px 0; }
+.receipt-status b { color: #0550ae; }
+.receipt-progress { height: 7px; border-radius: 9px; background: #dfeaf3; margin-bottom: 7px; }
+.receipt-progress span { display: block; height: 100%; background: #208458; border-radius: inherit; }
+.app-display small { color: var(--muted); }
+@media (max-width: 760px) {
+  .event-lead strong { display: block; margin-bottom: 4px; }
+  .event-columns { grid-template-columns: 1fr; }
+  .event-controls { padding: 7px; flex-wrap: wrap; gap: 3px; }
+  .event-controls strong { font-size: 12px; padding-left: 5px; color: var(--muted); }
+  .event-controls div { width: 100%; gap: 2px; }
+  .event-controls button { flex: 1; padding: 6px 0; font-size: 13px; }
+  .event-view { padding: 6px 12px 12px; }
+  .station-view { max-height: 200px; }
+  .vehicle-pair { font-size: 12px; gap: 10px; }
+  .event-log { padding: 4px 10px 12px; }
+  .event-caption { padding: 0 6px; margin-bottom: 6px; font-size: 13px; }
+  .event-log button { padding: 7px 9px; min-height: 37px; gap: 10px; font-size: 13px; }
+  .event-result { padding: 12px 15px; font-size: 14px; }
+  .event-result strong { font-size: 16px; }
+}

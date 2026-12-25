@@ -105,7 +105,7 @@ export function MowerGuide({ sources, warning }) {
     </KnowledgePath>
     <header className="mower-intro">
       <h1>{mowerTitle}</h1>
-      <p>选一个问题，了解割草机如何定位、避障、作业和回充。球场图综合了不同机型的方案。</p>
+      <p>从工作人员划定区域，到车队分工、割草、回站和验收。选一个问题，看看人和机器怎样配合。图中综合了不同机型的方案。</p>
     </header>
     {subtopics.filter(t=>!t.mowerPartId).map(t=><TopicCard key={t.id} topic={t}/>)}
     {warning && <p className="warning" role="alert">{warning}</p>}
@@ -119,6 +119,19 @@ export function MowerGuide({ sources, warning }) {
         <span className="part-heading">{number(part)}　{part.name}</span>
         <h2 id="part-title">{part.question}</h2>
         <p>{part.cue}</p>
+        {part.example && <dl className="part-example" aria-label="作业示例">
+          {part.example.map(([title, text]) => <div key={title}><dt>{title}</dt><dd>{text}</dd></div>)}
+        </dl>}
+        {part.matrix && <table className="part-matrix" aria-label="主控与驱动版本兼容示例">
+          <thead><tr>{part.matrix[0].map(label => <th key={label} scope="col">{label}</th>)}</tr></thead>
+          <tbody>{part.matrix.slice(1).map(([name, ...values]) => <tr key={name}>
+            <th scope="row">{name}</th>{values.map(text => <td key={text}>{text}</td>)}
+          </tr>)}</tbody>
+        </table>}
+        {part.id === "field" && byId.has("course-crew") && <div className="field-case">
+          <strong>球场现场记录</strong>
+          <p>{byId.get("course-crew").context} 这组数据包含度假区，不能直接推算单个球场高草区能节省多少人力。</p>
+        </div>}
       </div>
       {children.map(t => t.id === "assignment" ? <AssignmentExample key={t.id} topic={t} /> :
         <TopicCard key={t.id} topic={t} />)}

@@ -6,6 +6,8 @@ import { ancestors, knowledge, topicTree } from "../content/knowledge.js";
 import { mowerHref, mowerPart, mowerParts, mowerPartsFor, mowerPath, mowerSourceIds } from "../content/mower.js";
 import { connections, filterSources, relationTypes } from "../lib/library.js";
 import { safeReturnPath } from "../lib/paths.js";
+import { resolveCatalog } from "../lib/documents.js";
+import { chargingSteps, feedbackSteps } from "../lib/guide-events.js";
 
 test("map questions have unique links and complete answers", () => {
   assert.equal(new Set(mowerParts.map(mowerHref)).size, mowerParts.length);
@@ -71,7 +73,6 @@ test("the guide reuses catalog records and supports links in both directions", (
     }
   }
   for (const source of mowerSources) {
-    assert.ok(mowerSourceIds.has(source.id));
     assert.equal(catalog.get(source.id), source);
     assert.ok(filterSources(sources, topics, { query: source.label }).includes(source));
     for (const [id, , type] of source.related) {
@@ -81,15 +82,46 @@ test("the guide reuses catalog records and supports links in both directions", (
   }
 });
 
+test("current reference lists exclude retired material and follow each question's scope", () => {
+  const live = new Set(resolveCatalog([]).curated.map(s => s.id));
+  for (const id of mowerSourceIds) assert.ok(live.has(id), id);
+  assert.ok(mowerPart("field").sources.includes("course-crew"));
+  assert.ok(mowerPart("location").sources.includes("robot-footprint"));
+  assert.deepEqual(mowerPart("fleet").sources, ["assignment", "routes", "windows"]);
+  assert.deepEqual(mowerPartsFor(sources.find(s => s.id === "charging-dock")), [mowerPart("coverage")]);
+  assert.deepEqual(mowerPartsFor(sources.find(s => s.id === "can-bus")), []);
+});
+
 test("shared references and direct member links appear once per relevant branch", () => {
-  const dock = sources.find((source) => source.id === "charging-dock");
-  const expected = [mowerPart("coverage"), mowerPart("fleet")];
-  assert.deepEqual(mowerPartsFor(dock), expected);
-  const member = { id: "u-demo", uploaded: "2026-12-24", topics: dock.topics, related: [] };
+  const shared = sources.find((source) => source.id === "ordering");
+  const expected = [mowerPart("app"), mowerPart("cloud")];
+  assert.deepEqual(mowerPartsFor(shared), expected);
+  const member = { id: "u-demo", uploaded: "2026-12-24", topics: shared.topics, related: [] };
   assert.deepEqual(mowerPartsFor(member), []);
-  member.related = [["charging-dock"], ["rmf"]];
+  member.related = [["ordering"], ["ros-action"]];
   assert.deepEqual(mowerPartsFor(member), expected);
   assert.ok(!mowerSourceIds.has(member.id));
+});
+
+test("arrival and docking are distinct from charging, timeout does not free the bay", () => {
+  const success = chargingSteps(false);
+  const blocked = chargingSteps(true);
+  assert.deepEqual(success.slice(0, 4), blocked.slice(0, 4));
+  assert.deepEqual(success.map(s => s.owner), [1, 1, 1, 1, 1, 2]);
+  assert.deepEqual(success.filter(s => s.charging).map(s => s.first), ["充电中"]);
+  assert.ok(blocked.every(s => s.owner === 1 && !s.charging));
+  assert.equal(blocked.at(-1).second, "排队中");
+});
+
+test("only a newer message for the current task can update the displayed progress", () => {
+  const steps = feedbackSteps("current");
+  assert.deepEqual(steps.slice(0, 3).map(s => s.state), ["已发送", "已接单", "作业中"]);
+  assert.equal(steps.at(-1).percent, 75);
+  for (const mode of ["stale", "other"]) {
+    const frame = feedbackSteps(mode).at(-1);
+    assert.ok(frame.warning);
+    assert.deepEqual([frame.task, frame.state, frame.percent, frame.version], ["T42", "作业中", 60, 3]);
+  }
 });
 
 test("sign-in accepts only the guide and its canonical branch URLs", () => {

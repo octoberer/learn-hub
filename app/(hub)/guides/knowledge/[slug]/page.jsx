@@ -5,6 +5,7 @@ import { knowledge } from "../../../../../content/knowledge.js";
 import { Icon } from "../../../../../components/icons.jsx";
 import { Bookmark } from "../../../../../components/guide-tabs.jsx";
 import { AssignmentGuide } from "../../../../../components/assignment-guide.jsx";
+import { GuideEvents } from "../../../../../components/guide-events.jsx";
 import { KnowledgePath, TopicChildren } from "../../../../../components/knowledge-path.jsx";
 
 export async function generateMetadata({ params }) {
@@ -22,19 +23,19 @@ export default async function Topic({ params, searchParams }) {
   if (!data) return null;
   const items = topic.sources.map((id) => data.sources.find((s) => s.id === id)).filter(Boolean);
   const { ref } = await searchParams;
-  const selected = items.find((s) => s.id === ref) ?? items[0];
+  const selected = items.find((s) => s.id === ref);
   return (
     <>
       <KnowledgePath topic={topic}>{!!items.length && <Bookmark slug={slug} />}</KnowledgePath>
       <h1>{topic.name}</h1>
+      <p className="event-lead"><strong>{topic.question}</strong>{topic.lead}</p>
+      {(slug === "charging" || slug === "feedback") && <GuideEvents key={slug} id={slug} />}
       <TopicChildren topic={topic} sources={data.sources} />
       {data.warning && <p className="warning">{data.warning}</p>}
       {items.length ? (
         <div className="sol-course">
           <section>
-            <h2>{topic.question}</h2>
-            <p>{topic.lead}</p>
-            <h3>查阅文章</h3>
+            <h2>查阅文章 <span className="counter">{items.length}</span></h2>
             {items.map((s) => (
               <details key={s.id} id={"ref-" + s.id} open={s === selected}>
                 <summary>
@@ -53,7 +54,7 @@ export default async function Topic({ params, searchParams }) {
             ))}
           </section>
           <aside>
-            <h2>放在一起看</h2>
+            <h2>示例的适用范围</h2>
             <p>{topic.takeaway}</p>
           </aside>
         </div>

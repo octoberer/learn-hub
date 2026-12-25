@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { communityPicks, filterSources, latestArticles, topicPath } from "../lib/library.js";
-import { community, dimensions, dimensionById, products, recent, topicById, topicsOf } from "../content/topics.js";
+import { community, dimensions, dimensionById, products, recent, topicById, topicScope, topicsOf } from "../content/topics.js";
 import { editions } from "../content/editions.js";
 import { editionSources, isWeek, weekLabel } from "../lib/weeks.js";
 import { matchesQuality, qualityFilters } from "../lib/quality.js";
@@ -92,12 +92,6 @@ export function Directory({ sources, topics, active, warning, current }) {
   const picks = communityPicks(editionSources(catalog, editions, week, community.id), sort);
   const scope = latest ? dated : popular ? picks : filterSources(catalog, topics, { topic, dimension: dimension?.id });
   const visible = topicsOf(dimension?.id || "engineering");
-  const directionCounts = new Map();
-  for (const item of scope) {
-    if (topic === item.topics[0] && item.direction) {
-      directionCounts.set(item.direction, (directionCounts.get(item.direction) ?? 0) + 1);
-    }
-  }
   const counts = new Map();
   // A resource can belong to several topics in one dimension. Count it once there.
   for (const item of catalog) {
@@ -111,9 +105,18 @@ export function Directory({ sources, topics, active, warning, current }) {
     kind: selected("kind"), publisher: selected("publisher"),
   };
   const quality = qualityFilters.includes(params.get("quality")) ? params.get("quality") : "";
-  const filtered = !!direction || !!quality || Object.values(filters).some(Boolean);
-  const results = filterSources(scope, topics, { ...filters, topic, direction })
+  const membership = topic && !direction && ["primary", "related"].includes(params.get("in")) ? params.get("in") : "";
+  const filtered = !!membership || !!direction || !!quality || Object.values(filters).some(Boolean);
+  const matches = filterSources(scope, topics, filters)
     .filter(item => matchesQuality(item.quality, quality));
+  const primary = topic ? matches.filter(s => s.topics[0] === topic) : [];
+  const directionCounts = new Map();
+  for (const { direction: name } of primary) {
+    if (name) directionCounts.set(name, (directionCounts.get(name) || 0) + 1);
+  }
+  const choices = subject?.directions.filter(name => directionCounts.has(name) || name === direction);
+  const results = direction ? primary.filter(s => s.direction === direction) :
+    membership === "primary" ? primary : membership === "related" ? matches.filter(s => s.topics[0] !== topic) : matches;
   const from = new URLSearchParams(params);
   if (id) from.set("from", id);
   else from.delete("from");
@@ -121,15 +124,17 @@ export function Directory({ sources, topics, active, warning, current }) {
 
   function change(key, value) {
     const next = new URLSearchParams(window.location.search);
-    if ((next.get(key) ?? "") === value) return;
+    if (key === "in") next.delete("direction");
+    if (key === "direction") next.delete("in");
     if (value) next.set(key, value);
     else next.delete(key);
     window.history.replaceState(null, "", topicPath(id) + (next.size ? "?" + next : ""));
   }
-  function target(key, line = product, sub = "") {
+  function target(key, line = product, sub = "", relation = "") {
     const query = new URLSearchParams();
     if (line && key) query.set("product", line);
     if (sub) query.set("direction", sub);
+    if (relation) query.set("in", relation);
     if (selectedWeek && (key === recent.id || key === community.id)) query.set("week", selectedWeek);
     if (key === community.id && sort) query.set("sort", sort);
     return topicPath(key || line) + (query.size ? "?" + query : "");
@@ -181,12 +186,19 @@ export function Directory({ sources, topics, active, warning, current }) {
         <div className="title-line"><h1>{active?.name || "全部资料"}</h1><span className="counter">{scope.length}</span></div>
         <Link prefetch={false} href={uploadUrl} className="button green"><Icon name="upload" />上传资料</Link>
       </div>
+      {subject && topicScope[topic] && <p className="description">{topicScope[topic]}</p>}
       {subject ? <div className="direction-bar">
         <Link prefetch={false} href={target(dimension.id)}>{dimension.name}</Link>
         <span>/</span>
-        {(directionCounts.size > 0 || direction) && <Filter label="细分方向" value={direction}
-          choices={subject.directions} counts={directionCounts} onChange={value => change("direction", value)} />}
-        <span>{direction ? "仅显示归入该方向的资料" : "包含主主题和关联主题下的资料"}</span>
+        <div className="membership-filter" role="group" aria-label="资料归属">
+          {[["", "全部", matches.length], ["primary", "主主题", primary.length], ["related", "仅关联", matches.length - primary.length]]
+            .map(([value, label, count]) => <button type="button" key={value}
+              aria-pressed={(direction ? "primary" : membership) === value}
+              onClick={() => change("in", value)}>{label} {count}</button>)}
+        </div>
+        {!!choices.length && membership !== "related" && <Filter label="细分方向" value={direction}
+          choices={choices} counts={directionCounts} onChange={value => change("direction", value)} />}
+        {direction && <span>仅显示归入该方向的资料</span>}
         {relatedTopic && counts.has(relatedTopic.id) && <Link prefetch={false} href={target(relatedTopic.id)}>
           <Icon name="chain" size={14} /> {dimensionById(relatedTopic.dimension).name} · {relatedTopic.name}
         </Link>}
@@ -199,7 +211,7 @@ export function Directory({ sources, topics, active, warning, current }) {
       <div className={weekly ? "edition-bar" : undefined}>
         <nav className="products" aria-label="产品线">
           {[{ id: "", name: "全部产品线" }, ...products].map(p =>
-            <Link prefetch={false} key={p.id} href={target(section, p.id, direction)} aria-current={product === p.id ? "page" : undefined}>
+            <Link prefetch={false} key={p.id} href={target(section, p.id, direction, membership)} aria-current={product === p.id ? "page" : undefined}>
               {p.icon && <Icon name={p.icon} />}{p.name}
             </Link>)}
         </nav>

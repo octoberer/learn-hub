@@ -1,14 +1,42 @@
 // Evergreen references shared by the catalog, relation graph and mower guide.
 export const mowerSources = [
   {
-    id: "mower-blocks", label: "整机框图", topics: ["hardware", "mechanical", "embedded", "systems"], direction: "电机驱动", products: ["rtk", "laser"], language: "中文", kind: "图解",
+    id: "course-crew", label: "球场工时与人员分工", topics: ["customers", "fieldwork", "lifecycle"], direction: "现场工作人员", products: ["fleet"], language: "英文", kind: "案例",
+    question: "把割草交给机器人后，球场腾出的人工时间用在哪里？",
+    publisher: "Golf Course Management", title: "Autonomous tech has its moment at CTS facility tour",
+    published: "2026-02-03", checked: "2026-12-25", url: "https://gcmonline.com/voices/news/autonomous-tech-has-its-moment-at-cts-facility-tour",
+    section: "在 Andrew Hartsock 的报道中搜索 Brad Bailey，阅读他对机器数量、养护面积和每周工时的说明，再看文末低温停机的现场记录。",
+    context: "奥兰多四季度假区和球场使用了 12 台机器，合计养护 18.5 英亩。设备经理估计每周腾出约 20 个工时，可用于其他场地工作和维修间的设备保养。",
+    scope: "这是厂商参与的现场参访报道，数字来自设备经理的估计，覆盖整个度假区和球场。当地的高草区、人员编制和实际节省金额仍需单独核算。",
+    tags: ["球场作业", "养护", "工时", "设备维护"],
+    related: [
+      ["work-area", "先看人员怎样划定作业区、设置养护时段，理解无人驾驶时仍需哪些准备。", "环节衔接"],
+      ["equipment-cost", "工时变化只是成本的一部分，还要把购置、维修和使用时长放在一起算。", "补充阅读"],
+    ],
+  },
+  {
+    id: "robot-footprint", label: "机器人占地轮廓", topics: ["geometry", "perception", "robotics"], direction: "区域运算", products: ["rtk", "laser"], language: "英文", kind: "指南",
+    question: "定位点还在作业区内，为什么机身可能已经越界？",
+    publisher: "Nav2", title: "Setting Up the Robot's Footprint",
+    checked: "2026-12-25", url: "https://docs.nav2.org/jazzy/configuration_and_development/first_time_robot_setup_guide/footprint/setup_footprint/",
+    section: "在 Footprint Introduction 中比较 robot_radius 与 footprint，再看示例机器人在 RViz 中的轮廓。",
+    context: "以车体坐标系为基准描述机器人在地面的投影。转弯时，车身角点也会随朝向改变位置，可以用变换后的轮廓检查边界。",
+    scope: "原文演示导航代价地图的轮廓配置。割草机还需考虑刀盘的作业范围和定位误差，不能从示例参数推算特定机型的安全距离。",
+    tags: ["footprint", "车身轮廓", "边界", "禁入区"],
+    related: [
+      ["transforms", "把车体坐标中的顶点变换到地图上。", "原理与应用"],
+      ["overlap", "轮廓和禁入区都在地图坐标系后，再检查它们是否相交。", "环节衔接"],
+    ],
+  },
+  {
+    id: "mower-blocks", label: "整机框图", topics: ["hardware", "mechanical", "embedded", "systems"], direction: "", products: ["rtk", "laser"], language: "中文", kind: "图解",
     question: "一台割草机里，哪些模块负责驱动、感知和供电？",
     publisher: "德州仪器 TI", title: "割草机器人",
     checked: "2026-12-24", url: "https://www.ti.com.cn/solution/zh-cn/robotic-lawn-mower",
     section: "先看「概述」中的设计要求，再展开「方框图」，按电机、传感器和电池找对应模块。",
     context: "从整机框图可以同时找到车轮驱动、割草机构和电源的接口。再对照刀盘实物图，看看电机的输出最终带动了什么。",
     scope: "芯片厂商的参考设计。具体机型的器件选型、板卡数量和接线以该机型资料为准。",
-    tags: ["整机", "架构", "电机", "电源", "硬件"],
+    tags: ["整机框图", "整机", "架构", "电机", "电源", "硬件"],
     related: [
       ["motor", "放大框图中的电机驱动部分，看看转速怎样调节。", "原理与应用"],
       ["blade-disc", "到刀盘照片里找电机带动的切割部件。", "环节衔接"],
@@ -59,7 +87,7 @@ export const mowerSources = [
     ],
   },
   {
-    id: "odometry", label: "轮式里程计", topics: ["perception", "control", "mechanical"], direction: "传感器融合", products: ["rtk", "laser"], language: "中文", kind: "示例",
+    id: "odometry", label: "轮式里程计", topics: ["robotics", "perception", "control", "mechanical"], direction: "定位", products: ["rtk", "laser"], language: "中文", kind: "示例",
     question: "知道左右轮走了多远，能估出割草机现在的位置吗？",
     publisher: "WPILib", title: "差速驱动测距法",
     checked: "2026-12-24", url: "https://docs.wpilib.org/zh-cn/stable/docs/software/kinematics-and-odometry/differential-drive-odometry.html",
@@ -116,7 +144,7 @@ export const mowerSources = [
     ],
   },
   {
-    id: "work-width", label: "车宽与割幅", topics: ["fieldwork", "perception", "mechanical"], direction: "覆盖割草", products: ["rtk", "laser"], language: "英文", kind: "指南",
+    id: "work-width", label: "车宽与割幅", topics: ["perception", "fieldwork", "mechanical"], direction: "路径规划", products: ["rtk", "laser"], language: "英文", kind: "指南",
     question: "车身能通过一条窄路，就能按这个宽度安排割草行距吗？",
     publisher: "Nav2", title: "Coverage Server",
     checked: "2026-12-24", url: "https://docs.nav2.org/rolling/configuration_and_development/configuration_guide/others/configuring_coverage_server/#robot_width",
@@ -130,7 +158,7 @@ export const mowerSources = [
     ],
   },
   {
-    id: "swath-order", label: "覆盖路线", topics: ["fieldwork", "perception", "operations"], direction: "覆盖割草", products: ["rtk", "laser"], language: "英文", kind: "图解",
+    id: "swath-order", label: "覆盖路线", topics: ["perception", "fieldwork", "operations"], direction: "路径规划", products: ["rtk", "laser"], language: "英文", kind: "图解",
     question: "同一块草地，往复割、隔行割和绕圈割的路线怎么比？",
     publisher: "Fields2Cover", title: "Part 5: Route planning",
     checked: "2026-12-24", url: "https://fields2cover.github.io/source/tutorials/route_planning.html",
@@ -144,7 +172,7 @@ export const mowerSources = [
     ],
   },
   {
-    id: "charging-dock", label: "回充对接", topics: ["fieldwork", "robot-software", "scheduling"], direction: "回充", products: ["laser", "fleet"], language: "英文", kind: "指南",
+    id: "charging-dock", label: "回充对接", topics: ["robot-software", "fieldwork", "scheduling"], direction: "任务执行", products: ["laser", "fleet"], language: "英文", kind: "指南",
     question: "车已到充电站，为什么还不能显示「充电中」？",
     publisher: "Nav2", title: "Using Docking Server",
     checked: "2026-12-24", url: "https://docs.nav2.org/rolling/tutorials/general_tutorials/using_docking/#overview",

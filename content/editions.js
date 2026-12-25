@@ -12,6 +12,7 @@ export const editions = [
   {
     week: "2026-12-21",
     recent: [
+      "course-crew",
       "rough-cost", "night-fleet", "turf-window", "ifa-mowers", "mower-rtk",
       "rmf-reservation", "shared-slam", "nav-preemption", "robot-benchmark", "remote-fleet",
       "offline-alert", "delivery-receipt", "overseas-mqtt", "group-scheduling", "slow-log",

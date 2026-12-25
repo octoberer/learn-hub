@@ -162,6 +162,85 @@ async function checkDraftPublishing(author, reader) {
   assert.equal(await reader.locator(".sol-paper h1").innerText(), "编辑页直接发布");
   console.log("PASS draft list publish, untitled 5 chapters, cancel, stale draft rejection, editor publish");
 }
+async function checkDirectory(page) {
+  await page.goto("/scheduling");
+  const group = page.getByRole("group", { name: "资料归属" });
+  const rows = page.locator(".directory-main .source-row");
+  const settled = label => group.locator('button[aria-pressed="true"]').filter({ hasText: label }).waitFor();
+  const directions = page.getByRole("combobox", { name: "细分方向" });
+  const total = await rows.count();
+  assert.ok(total > 4);
+  const options = await directions.locator("option").allInnerTexts();
+  assert.ok(options.every(o => !o.includes("(0)")));
+  assert.ok(!options.some(o => o.includes("能源管理")));
+  await group.getByRole("button", { name: /主主题/ }).click();
+  await page.waitForURL(/in=primary/);
+  await settled("主主题");
+  const count = await rows.count();
+  assert.ok(count > 0 && count < total);
+  assert.equal(await group.locator('[aria-pressed="true"]').innerText(), "主主题 " + count);
+  await directions.selectOption("时间窗");
+  await page.waitForURL(/direction=/);
+  await page.getByText("仅显示归入该方向的资料").waitFor();
+  assert.equal(await rows.count(), 1);
+  await group.getByRole("button", { name: /仅关联/ }).click();
+  await page.waitForURL(/in=related/);
+  await settled("仅关联");
+  assert.equal(await rows.count(), total - count);
+  assert.equal(await directions.count(), 0);
+  assert.match(await page.locator('.products a[href*="product=fleet"]').getAttribute("href"), /in=related/);
+  await rows.locator("a[href^='/sources/group-scheduling?']").first().click();
+  await page.locator(".return").first().click();
+  await page.waitForURL(/scheduling\?in=related/);
+  await group.getByRole("button", { name: /全部/ }).click();
+  await page.waitForURL(origin + "/scheduling");
+  await settled("全部");
+  await shot(page, "主主题与关联");
+  await page.goto("/upload?topic=scheduling");
+  await page.getByRole("combobox", { name: "细分方向" }).selectOption({ label: "能源管理" });
+  await page.goto("/guides/mower?part=location");
+  await page.getByText(/刀盘就可能越界 3 厘米/).waitFor();
+  await page.setViewportSize({ width: 320, height: 800 });
+  await page.locator(".map-nodes a[href$='?part=updates']").click();
+  await page.getByRole("cell", { name: /协议不兼容/ }).waitFor();
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
+  await page.setViewportSize({ width: 1320, height: 970 });
+  await page.goto("/guides");
+  console.log("PASS primary and related counts, nonempty direction filter, back link, full upload choices and boundary example");
+}
+
+async function checkEvents(page, id) {
+  const log = page.locator(".event-log button");
+  const result = page.locator(".event-result");
+  const chooseEvent = async i => log.nth(i).click();
+  if (id === "charging") {
+    await click(page, "对接后无反馈");
+    assert.match(await result.innerText(), /不能放行/);
+    await chooseEvent(5);
+    assert.match(await result.innerText(), /超时不会自动释放/);
+    assert.match(await page.locator(".vehicle-pair").innerText(), /排队中/);
+    await click(page, "正常充电");
+    await chooseEvent(5);
+    assert.match(await result.innerText(), /当前分给 2 号车/);
+  } else {
+    await chooseEvent(1);
+    assert.match(await result.innerText(), /显示「已接单」/);
+    await click(page, "旧进度晚到");
+    assert.match(await result.innerText(), /保留 60%/);
+    await click(page, "上一轮任务");
+    assert.match(await result.innerText(), /属于 T41/);
+    assert.match(await page.locator(".receipt-status").innerText(), /60%/);
+    await click(page, "正常上报");
+    assert.match(await page.locator(".receipt-status").innerText(), /75%/);
+  }
+  for (const width of [320, 390, 768, 1320]) {
+    await page.setViewportSize({ width, height: 900 });
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
+    if (width === 390 || width === 1320) await shot(page, id + width);
+  }
+  console.log("PASS interactive events and narrow screens", id);
+}
+
 async function checkKnowledgeTree(page) {
   const root = page.locator(".knowledge-root");
   const entries = page.locator(".knowledge-tree .knowledge-entry");
@@ -212,6 +291,7 @@ async function checkKnowledgeTree(page) {
     );
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), page.viewportSize().width);
     await shot(page, name);
+    await checkEvents(page, id);
     const second = page.locator(".sol-course details").nth(1);
     await second.locator("summary").click();
     await second.getByRole("link").click();
@@ -283,6 +363,8 @@ async function test() {
   const fleet = author.locator(".map-nodes a[href$='?part=fleet']");
   const child = author.locator(".topic-card");
   await shot(author, "整机母专题");
+  await author.locator(".field-case").getByText(/20 个工时/).waitFor();
+  await checkDirectory(reader);
   assert.doesNotMatch(await author.locator("#reading").innerText(), /全部问题|相关原文|深度专题|关联问题/);
   const references = author.locator("#reading details");
   assert.equal(await references.evaluate((el) => el.open), false);
@@ -356,6 +438,7 @@ async function test() {
   assert.equal(await fleet.getAttribute("aria-current"), "location");
   await references.getByText(/查阅文章/).waitFor();
   await references.locator("summary").click();
+  assert.equal(await references.locator(".source-row").count(), 3);
   await references.locator(".row-title a").first().click();
   await author.getByRole("link", { name: "返回 专题 · Fleet 调度" }).click();
   await references.locator(".row-title a").first().waitFor();

@@ -8,8 +8,9 @@ export default async function Knowledge() {
   const data = await catalog();
   if (!data) return null;
   const items = knowledge.map((t) => {
-    const sources = data.sources.filter((s) => t.sources.includes(s.id));
     const parts = t.id === "mower" ? mowerParts : mowerParts.filter((p) => p.id === t.mowerPartId);
+    const references = t.id === "mower" ? parts.flatMap(p => p.sources) : t.sources;
+    const sources = data.sources.filter((s) => references.includes(s.id));
     return {
       id: t.id,
       name: t.name,
@@ -17,7 +18,7 @@ export default async function Knowledge() {
       question: t.question,
       href: topicHref(t),
       available: !t.sources.length || sources.length > 0,
-      keywords: [...parts.map((p) => p.name), ...sources.map((s) => [s.publisher, s.title, s.question].join(" "))].join(
+      keywords: [t.preview, t.lead, ...parts.map((p) => p.name + " " + p.question), ...sources.map((s) => [s.publisher, s.title, s.question].join(" "))].join(
         " ",
       ),
     };

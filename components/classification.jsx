@@ -1,6 +1,6 @@
 "use client";
 
-import { dimensions, dimensionById, products, topicById, topicsOf } from "../content/topics.js";
+import { dimensions, dimensionById, products, topicById, topicScope, topicsOf } from "../content/topics.js";
 import { normalizeClassification } from "../lib/upload.js";
 import { Icon } from "./icons.jsx";
 
@@ -52,6 +52,7 @@ export function ClassificationFields({ value, onChange }) {
           </optgroup>) : options.map(option)}
         </select>
       </label>
+      <small>{topicScope[primary] || "按原文主要讲解的内容选择主主题。其他应用场景可添加为关联主题。"}</small>
       <label className="input-block">细分方向
         <select aria-label="细分方向" disabled={!primary} value={direction} onChange={e => update({ direction: e.target.value })}>
           <option value="">选填</option>
