@@ -68,7 +68,12 @@ async function start() {
   if (captures) await mkdir(captures, { recursive: true });
 }
 async function login(name) {
-  const page = await browser.newPage({ baseURL: origin, locale: "zh-CN", viewport: { width: 1320, height: 970 } });
+  const context = await browser.newContext({
+    baseURL: origin,
+    locale: "zh-CN",
+    viewport: { width: 1320, height: 970 },
+  });
+  const page = await context.newPage();
   page.on("pageerror", (e) => errors.push(e.message));
   page.setDefaultTimeout(8000);
   const response = await page.request.get("/auth/feishu?route=/guides", { maxRedirects: 0 });
@@ -100,37 +105,108 @@ async function upload(page, paths) {
   await page.reload();
   await page.getByLabel("章节正文").waitFor();
 }
+async function checkDraftPublishing(author, reader) {
+  await author.goto("/guides/new");
+  await author.getByLabel("章节正文").fill("第一章内容");
+  for (let n = 2; n <= 5; n++) {
+    await click(author, "添加章节");
+    await author.getByLabel("章节正文").fill("第 " + n + " 章内容");
+  }
+  await click(author, "保存草稿");
+  await author.waitForURL(/\/edit$/);
+  const url = author.url().slice(0, -5);
+  await author.goto("/guides?tab=drafts");
+  const row = author.locator(".sol-item").filter({ hasText: "未命名方案" });
+  const dialog = author.getByRole("dialog", { name: "发布到团队" });
+  await row.waitFor();
+  if (captures) await author.screenshot({ path: join(captures, "我的草稿.png") });
+  await click(row, "发布到团队");
+  assert.match(await dialog.innerText(), /共 5 章/);
+  if (captures) await author.screenshot({ path: join(captures, "补标题发布.png") });
+  await click(dialog, "确认发布");
+  assert.equal(await dialog.isVisible(), true);
+  await click(dialog, "取消");
+  await reader.goto("/guides?tab=team");
+  assert.equal(await reader.locator(".sol-item").count(), 0);
+  await author.setViewportSize({ width: 375, height: 812 });
+  await click(row, "发布到团队");
+  await dialog.getByLabel("发布标题").fill("五章测试方案");
+  assert.equal(await author.evaluate(() => document.documentElement.scrollWidth), 375);
+  await click(dialog, "确认发布");
+  await author.waitForURL(url);
+  await reader.reload();
+  await reader.getByRole("link", { name: /五章测试方案/ }).click();
+  await reader.getByText("第 5 章内容").waitFor();
+  assert.equal(await reader.locator(".sol-paper section").count(), 5);
+  await author.setViewportSize({ width: 1320, height: 970 });
+  await author.goto(url + "/edit");
+  await author.getByLabel("方案标题").fill("修订草稿");
+  await click(author, "保存草稿");
+  await author.getByText("草稿已保存 · 仅自己可见").waitFor();
+  const stale = await author.context().newPage();
+  await stale.goto(origin + "/guides?tab=drafts");
+  await click(stale.locator(".sol-item").filter({ hasText: "修订草稿" }), "发布到团队");
+  await author.getByLabel("方案标题").fill("较新的修订");
+  await click(author, "保存草稿");
+  await author.getByText("草稿已保存 · 仅自己可见").waitFor();
+  await click(stale, "确认发布");
+  await stale.getByText(/已在别处更新/).waitFor();
+  await stale.close();
+  await reader.reload();
+  assert.equal(await reader.locator(".sol-paper h1").innerText(), "五章测试方案");
+  await author.getByLabel("方案标题").fill("编辑页直接发布");
+  await click(author, "发布到团队");
+  await click(dialog, "确认发布");
+  await author.waitForURL(url);
+  await reader.reload();
+  assert.equal(await reader.locator(".sol-paper h1").innerText(), "编辑页直接发布");
+  console.log("PASS draft list publish, untitled 5 chapters, cancel, stale draft rejection, editor publish");
+}
 async function test() {
   const author = await login("author"),
     reader = await login("reader");
   const fleet = author.locator(".map-nodes a[href$='?part=fleet']");
   const child = author.locator(".mower-subtopic");
-  if (captures) await author.screenshot({path:join(captures,"整机母专题.png")});
+  await shot(author, "整机母专题");
+  assert.doesNotMatch(await author.locator("#reading").innerText(), /全部问题|相关原文|深度专题|关联问题/);
+  const references = author.locator("#reading details");
+  assert.equal(await references.evaluate((el) => el.open), false);
   await fleet.click();
   await child.waitFor();
   assert.equal(await fleet.getAttribute("aria-current"), "location");
-  assert.match(await child.innerText(), /两台割草机怎么分工/);
+  assert.match(await child.innerText(), /调整时间并查看计算过程/);
   assert.equal(await child.getAttribute("href"), "/guides/knowledge/assignment");
-  if (captures) await author.screenshot({path:join(captures,"Fleet调度.png")});
+  await shot(author, "Fleet调度");
+  const arrival = author.locator(".mower-result");
+  assert.match(await arrival.innerText(), /07:59.*提前 1 分钟/);
+  await click(author, "B + C");
+  assert.match(await arrival.innerText(), /08:18.*超时 18 分钟/);
   await author.goBack();
   await author.locator(".map-nodes a[href$='?part=field'][aria-current]").waitFor();
   assert.equal(await child.count(), 0);
   await author.goForward();
   await child.waitFor();
-  for (const width of [1041,768,390,320]) {
-    await author.setViewportSize({width,height:844});
-    assert.equal(await author.evaluate(()=>document.documentElement.scrollWidth),width);
+  for (const width of [1041, 768, 390, 320]) {
+    await author.setViewportSize({ width, height: 844 });
+    assert.equal(await author.evaluate(() => document.documentElement.scrollWidth), width);
   }
-  await author.setViewportSize({width:390,height:844});
+  await author.setViewportSize({ width: 390, height: 844 });
   await author.locator(".map-nodes a[href$='?part=field']").click();
+  await author.locator(".map-nodes a[href$='?part=field'][aria-current]").waitFor();
   await fleet.click();
   await child.waitFor();
-  if(captures) await author.screenshot({path:join(captures,"手机端Fleet调度.png")});
-  await author.setViewportSize({width:1320,height:970});
+  assert.ok(await child.evaluate((link) => link.getBoundingClientRect().bottom <= window.innerHeight));
+  if (captures) await author.screenshot({ path: join(captures, "手机端Fleet调度.png") });
+  await click(author, "A + C");
+  assert.match(await arrival.innerText(), /08:14.*超时 14 分钟/);
+  assert.equal(await child.getAttribute("href"), "/guides/knowledge/assignment?case=AC-20-25-35-60");
+  await author.setViewportSize({ width: 1320, height: 970 });
   await child.click();
   const lab = author.locator(".dispatch-lab");
   await lab.waitFor();
   const eta = lab.locator(".eta strong");
+  await eta.getByText("08:14").waitFor();
+  await click(author, "重置");
   const choices = lab.locator(".dispatch-choices button");
   assert.deepEqual(await lab.locator(".dispatch-time b").allTextContents(), ["07:59", "08:14", "08:18"]);
   assert.equal(await author.locator("#references .source-row").count(), 3);
@@ -159,14 +235,23 @@ async function test() {
   await author.getByRole("link", { name: /返回 专题 · 多车任务分配与时间窗/ }).click();
   await eta.getByText("07:54").waitFor();
   await click(author, "重置");
-  await author.getByRole("link",{name:"09 Fleet 调度"}).click();
+  await author.getByRole("link", { name: "09 Fleet 调度" }).click();
   await child.waitFor();
-  assert.equal(author.url(),origin+"/guides/mower?part=fleet#reading");
-  assert.equal(await fleet.getAttribute("aria-current"),"location");
+  assert.equal(author.url(), origin + "/guides/mower?part=fleet#reading");
+  assert.equal(await fleet.getAttribute("aria-current"), "location");
+  await references.locator("summary").click();
+  await references.locator(".row-title a").first().click();
+  await author.getByRole("link", { name: "返回 专题 · Fleet 调度" }).click();
+  await references.locator(".row-title a").first().waitFor();
+  assert.equal(author.url(), origin + "/guides/mower?part=fleet#references");
+  await author.locator(".part-links a").first().click();
+  await author.locator(".map-nodes a[href$='?part=coverage'][aria-current]").waitFor();
+  assert.equal(await references.evaluate((el) => el.open), false);
+  console.log("PASS inline assignment choices, selected case, reference fold, return and question switch");
   await author.goto("/guides?case=BC-20-25-35-60");
   await eta.getByText("08:18").waitFor();
-  assert.equal(author.url(),origin+"/guides/knowledge/assignment?case=BC-20-25-35-60");
-  await author.getByRole("link",{name:"整机专题",exact:true}).click();
+  assert.equal(author.url(), origin + "/guides/knowledge/assignment?case=BC-20-25-35-60");
+  await author.getByRole("link", { name: "整机专题", exact: true }).click();
   await author.locator(".map-nodes a[href$='?part=field'][aria-current]").waitFor();
   console.log("PASS mower overview, Fleet child, back/forward, deep links, mobile layout and legacy simulations");
   await author.getByRole("link", { name: "全部外部专题" }).click();
@@ -174,6 +259,8 @@ async function test() {
   await author.getByRole("link", { name: "内部解决方案" }).click();
   await author.getByRole("heading", { name: "方案库" }).waitFor();
   console.log("PASS default external topic, schedule, controls, responsive layout, source return, internal tab");
+  await checkDraftPublishing(author, reader);
+  await author.goto("/guides?tab=team");
   await author.getByRole("link", { name: "导入文件" }).click();
   await author.getByLabel("选择文档和图片").waitFor();
   await shot(author, "导入文件");
@@ -300,6 +387,7 @@ async function test() {
   }
   for (const src of pics) assert.equal((await reader.request.get(src)).status(), 404);
   await click(author, "发布到团队");
+  await click(author, "确认发布");
   await author.waitForURL(url);
   await reader.goto(url);
   await reader.getByRole("heading", { name: title }).waitFor();
@@ -338,7 +426,7 @@ async function test() {
   await author.goto("/guides/knowledge");
   assert.equal(await author.locator(".sol-item").count(), 4);
   await shot(author, "外部知识专题");
-  assert.equal(await author.locator(".sol-entry").first().getAttribute("href"),"/guides/mower");
+  assert.equal(await author.locator(".sol-entry").first().getAttribute("href"), "/guides/mower");
   await author.locator(".sol-item[data-child] .sol-entry").click();
   await author.locator(".dispatch-lab").waitFor();
   const link = author.url();
@@ -349,6 +437,22 @@ async function test() {
   await author.locator('a[href="' + new URL(link).pathname + '"]').waitFor();
   await author.getByRole("link", { name: "内部方案草稿" }).click();
   await author.getByText("未发布的修改", { exact: true }).waitFor();
+  const revision = author.locator(".sol-item").filter({ hasText: "未发布的修改" });
+  await click(revision, "发布到团队");
+  const confirm = author.getByRole("dialog", { name: "发布到团队" });
+  assert.match(await confirm.innerText(), /替换团队正在阅读的版本/);
+  await confirm.getByLabel("发布标题").fill("方案修订版");
+  await click(confirm, "确认发布");
+  await author.waitForURL(url);
+  await reader.goto(url);
+  await reader.getByRole("heading", { name: "方案修订版" }).waitFor();
+  assert.equal(await reader.locator(".sol-paper section").count(), 5);
+  for (const panel of await reader.locator(".sol-strip button").all()) {
+    await panel.click();
+    await reader.locator(".sol-slide img").evaluate((img) => img.decode());
+  }
+  assert.equal(await reader.locator(".sol-strip button").count(), 4);
+  console.log("PASS publish a saved revision with imported images from the draft list");
   await reader.goto(link);
   await reader.getByRole("button", { name: "收藏专题" }).waitFor();
   console.log("PASS saved knowledge bookmarks and draft shortcut");

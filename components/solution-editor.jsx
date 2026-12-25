@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { useLibrary } from "./frame.jsx";
 import { Icon } from "./icons.jsx";
 import { SolutionReader } from "./solution-reader.jsx";
+import { PublishButton } from "./solution-publish.jsx";
 import { ImportPanel, Tools } from "./solution-tools.jsx";
 import { blankPart, blankSolution, extension, imageTypes, isImage, packageLimit } from "../lib/solutions.js";
 import { basename, importSolution, referencedImages } from "../lib/solution-markdown.js";
@@ -115,15 +116,14 @@ export function SolutionEditor({ entry, importing }) {
     window.location.replace(url);
   }
 
-  async function save(action) {
+  async function saveDraft() {
     if (busy) return;
     fail("");
-    setBusy(action === "draft" ? "正在保存…" : "正在发布…");
+    setBusy("正在保存…");
     try {
-      const saved = await persist(doc, accountId, record, action);
-      if (action === "publish") return open("/guides/" + saved.id);
+      const saved = await persist(doc, accountId, record, "draft");
       if (!record) return open("/guides/" + saved.id + "/edit");
-      setRecord({ ...saved, hasDraft: true });
+      setRecord({ ...saved, hasDraft: true, hasLive: record.hasLive });
       setDoc(saved.doc);
       setRemoved(null);
       setDirty(false);
@@ -173,7 +173,7 @@ export function SolutionEditor({ entry, importing }) {
       onKeyDown={(e) => {
         if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "s") {
           e.preventDefault();
-          save("draft");
+          saveDraft();
         }
       }}
       onDragOver={(e) => {
@@ -207,26 +207,17 @@ export function SolutionEditor({ entry, importing }) {
               导入文件
             </button>
           )}
-          <button className="button" onClick={() => save("draft")} disabled={!dirty}>
+          <button className="button" onClick={saveDraft} disabled={!dirty}>
             保存草稿
           </button>
           {preview ? (
-            <>
-              <button className="button" onClick={() => setPreview(false)}>
-                <Icon name="edit" />
-                返回编辑
-              </button>
-              <button
-                className="button green"
-                onClick={() => save("publish")}
-                disabled={!!record && !record.hasDraft && !dirty}
-              >
-                发布到团队
-              </button>
-            </>
+            <button className="button" onClick={() => setPreview(false)}>
+              <Icon name="edit" />
+              返回编辑
+            </button>
           ) : (
             <button
-              className="button green"
+              className="button"
               onClick={() => {
                 setPreview(true);
                 fail("");
@@ -236,6 +227,16 @@ export function SolutionEditor({ entry, importing }) {
               预览
             </button>
           )}
+          <PublishButton
+            title={doc.title}
+            count={doc.parts.length}
+            hasLive={record?.hasLive}
+            disabled={!!record && !record.hasDraft && !dirty}
+            onPublish={async (title) => {
+              const saved = await persist({ ...doc, title }, accountId, record, "publish");
+              open("/guides/" + saved.id);
+            }}
+          />
         </div>
       </div>
       {error && (

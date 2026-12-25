@@ -254,7 +254,7 @@ export function AssignmentLab({ sources }) {
         <section className="dispatch-references" id="references">
           <h2>
             <Icon name="book" />
-            相关原文 <span className="counter">{sources.length}</span>
+            参考资料 <span className="counter">{sources.length}</span>
           </h2>
           <p>
             先看分配成本，再看车队总路程与最长路线的区别。读到时间窗时，留意原文约束的是到达时间，这里要求两台车都已回站。

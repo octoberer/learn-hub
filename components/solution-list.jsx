@@ -3,6 +3,9 @@
 import Link from "next/link";
 import { useState } from "react";
 import { Icon } from "./icons.jsx";
+import { PublishButton } from "./solution-publish.jsx";
+import { useLibrary } from "./frame.jsx";
+import { publishDraft } from "../lib/solution-client.js";
 
 export function Search({ value, onChange, label }) {
   return (
@@ -20,6 +23,7 @@ export function Search({ value, onChange, label }) {
 }
 
 export function SolutionList({ rows, draft }) {
+  const { accountId } = useLibrary();
   const [term, setTerm] = useState("");
   const [count, setCount] = useState(12);
   const slot = draft ? "draft" : "live";
@@ -73,10 +77,23 @@ export function SolutionList({ rows, draft }) {
                 </span>
               </Link>
               {r.mine && (
-                <Link className="button" href={url + "/edit"} prefetch={false}>
-                  <Icon name="edit" />
-                  {draft ? "继续编辑" : "编辑"}
-                </Link>
+                <div className="sol-actions">
+                  <Link className="button" href={url + "/edit"} prefetch={false}>
+                    <Icon name="edit" />
+                    {draft ? "继续编辑" : "编辑"}
+                  </Link>
+                  {draft && (
+                    <PublishButton
+                      title={r.title}
+                      count={r.count}
+                      hasLive={r.hasLive}
+                      onPublish={async (title) => {
+                        await publishDraft(r, accountId, title);
+                        window.location.assign(url);
+                      }}
+                    />
+                  )}
+                </div>
               )}
             </div>
           );
@@ -89,7 +106,7 @@ export function SolutionList({ rows, draft }) {
               {term
                 ? "换个关键词试试。"
                 : draft
-                  ? "保存草稿后，你可以在这里继续编辑。"
+                  ? "保存草稿后，你可以在这里继续编辑或发布到团队。"
                   : "新建空白方案，或导入已有文档。草稿仅自己可见，发布后团队可阅读。"}
             </p>
           </div>

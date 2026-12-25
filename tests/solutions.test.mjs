@@ -101,6 +101,8 @@ test("version checks preserve the live edition and hide all draft fields from ot
     [["live", "2", "2"]],
   );
   assert.equal(solutionList(rows, author).length, 2);
+  assert.equal(solutionList(rows, author).find((r) => r.slot === "draft").version, "3");
+  assert.ok(!("version" in solutionList(rows, reader)[0]));
   assert.throws(() => updateSolutions(rows, author, "doc", "2", meta("4"), true), { status: 409 });
   rows = updateSolutions(rows, author, "doc", "3", meta("4"), true);
   assert.deepEqual(

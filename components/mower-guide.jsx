@@ -2,10 +2,10 @@
 
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
-import { useRef } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { mowerHref, mowerNumber as number, mowerPart, mowerParts, mowerPartsFor, mowerSourceIds, mowerTitle } from "../content/mower.js";
 import { knowledge } from "../content/knowledge.js";
-import { initial, plans } from "../lib/assignment.js";
+import { assignmentPath, caseKey, clock, initial, plans } from "../lib/assignment.js";
 import { topics } from "../content/topics.js";
 import { Icon } from "./icons.jsx";
 import { Bookmark } from "./guide-tabs.jsx";
@@ -14,42 +14,77 @@ import { MowerField } from "./mower-field.jsx";
 import { SourceRow } from "./rows.jsx";
 import "./mower.css";
 
-function Subtopic({ topic }) {
-  return <Link className="mower-subtopic" prefetch={false} href={"/guides/knowledge/" + topic.id}>
-    {topic.id === "assignment" && <span className="subtopic-map" aria-hidden="true">
-      <AssignmentField plan={plans(initial).find(p => p.pair === initial.pair)} minutes={initial} />
-    </span>}
-    <span className="subtopic-copy">
-      <small>深度专题</small>
-      <strong>{topic.question}</strong>
-      <span>{topic.preview}</span>
-    </span>
-    <Icon name="arrow" size={19} />
-  </Link>;
+const choices = plans(initial);
+
+function AssignmentExample({ topic }) {
+  const [pair, setPair] = useState(initial.pair);
+  const plan = choices.find(p => p.pair === pair);
+  const href = pair === initial.pair ? assignmentPath : assignmentPath + "?case=" + caseKey({ ...initial, pair });
+  return <div className="mower-example">
+    <AssignmentField plan={plan} minutes={initial} />
+    <div>
+      <strong>两台车 {clock(0)} 出发，最晚 {clock(initial.open)} 回站</strong>
+      <p>选出 1 号车要割的两个区，剩下一区交给 2 号车。</p>
+      <div className="mower-pairs" role="group" aria-label="1 号车的作业区">
+        {choices.map(p => <button key={p.pair} type="button" aria-pressed={p.pair === pair}
+          onClick={() => setPair(p.pair)}>{p.pair[0]} + {p.pair[1]}</button>)}
+      </div>
+      <p className="mower-result" role="status">
+        2 号车割 {plan.solo} 区。<b>{clock(plan.finish)}</b> 全部回站，
+        <b data-late={plan.slack < 0}>{plan.slack < 0 ? "超时" : "提前"} {Math.abs(plan.slack)} 分钟</b>。
+      </p>
+      <Link className="mower-subtopic" href={href} prefetch={false} title={topic.preview}>
+        调整时间并查看计算过程 <Icon name="arrow" size={15} />
+      </Link>
+    </div>
+  </div>;
 }
 
 export function MowerGuide({ sources, warning }) {
   const params = useSearchParams();
   const part = mowerPart(params.get("part")) || mowerParts[0];
   const byId = new Map(sources.map(source => [source.id, source]));
-  const children = knowledge.filter(t => t.mowerPartId && t.sources.some(id => byId.has(id)));
+  const children = knowledge.filter(t => t.mowerPartId === part.id && t.sources.some(id => byId.has(id)));
   const readings = part.sources.map(id => byId.get(id)).filter(Boolean);
   const team = sources.filter(source => source.uploaded && mowerPartsFor(source).includes(part));
   const reading = useRef(null);
   const map = useRef(null);
+  const references = useRef(null);
+  const jumpToAnswer = useRef(false);
+
+  function showAnswer() {
+    reading.current.focus({ preventScroll: true });
+    reading.current.scrollIntoView();
+  }
+
+  // On narrow screens the newly selected answer may be taller than the previous one.
+  useLayoutEffect(() => {
+    if (!jumpToAnswer.current) return;
+    jumpToAnswer.current = false;
+    showAnswer();
+  }, [part]);
+
+  useEffect(() => {
+    function restoreReferences() {
+      if (window.location.hash !== "#references" || !references.current) return;
+      references.current.open = true;
+      references.current.scrollIntoView();
+    }
+    restoreReferences();
+    window.addEventListener("hashchange", restoreReferences);
+    return () => window.removeEventListener("hashchange", restoreReferences);
+  }, [part]);
 
   // Reuse the catalog snapshot when following a branch, including back/forward.
   function choose(event, next, jump) {
     if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
-    if (part !== next) window.history.pushState(null, "", mowerHref(next));
     const narrow = window.matchMedia("(max-width: 760px), (max-height: 640px)").matches;
-    if (jump || narrow) {
-      reading.current.focus({ preventScroll: true });
-      reading.current.scrollIntoView();
-    } else {
-      map.current.scrollIntoView({ block: "nearest" });
-    }
+    if (part !== next) {
+      jumpToAnswer.current = jump || narrow;
+      window.history.pushState(null, "", mowerHref(next));
+    } else if (jump || narrow) showAnswer();
+    if (!jump && !narrow) map.current.scrollIntoView({ block: "nearest" });
   }
 
   function node(item) {
@@ -57,8 +92,6 @@ export function MowerGuide({ sources, warning }) {
       aria-current={part === item ? "location" : undefined} aria-controls="reading">
       <span className="map-number">{number(item)}</span>
       <strong>{item.name}</strong>
-      {children.some(t => t.mowerPartId === item.id) &&
-        <span className="map-depth" aria-label="含深度专题" title="含深度专题"><Icon name="branch" size={14} /></span>}
       <span className="map-prompt">{item.prompt}</span>
     </a>;
   }
@@ -67,7 +100,7 @@ export function MowerGuide({ sources, warning }) {
   return <article className="mower-guide">
     <header className="mower-intro">
       <div><h1>{mowerTitle}</h1>
-        <p>从球场人员划定高草区，到机器定位、避障、割草和回充，选一个问题查看原文。图示综合了不同机型的方案。</p>
+        <p>选一个问题，了解割草机如何定位、避障、作业和回充。球场图综合了不同机型的方案。</p>
       </div>
       <div className="mower-actions">
         <span>{mowerParts.length} 个问题 · {sources.filter(s => mowerSourceIds.has(s.id)).length} 份精选资料</span>
@@ -83,32 +116,34 @@ export function MowerGuide({ sources, warning }) {
     </nav>
     <section id="reading" ref={reading} tabIndex={-1} aria-labelledby="part-title">
       <div className="part-summary" aria-live="polite" aria-atomic="true">
-        <div className="part-heading">
-          <span>{number(part)}　{part.name}</span>
-          <a href="#questions"><Icon name="layers" size={14} />全部问题</a>
-        </div>
+        <span className="part-heading">{number(part)}　{part.name}</span>
         <h2 id="part-title">{part.question}</h2>
         <p>{part.cue}</p>
-        {children.filter(t => t.mowerPartId === part.id).map(t => <Subtopic key={t.id} topic={t} />)}
       </div>
-      <aside className="part-links">
-        <h3><Icon name="branch" />关联问题</h3>
-        {part.links.map(([id, reason]) => {
-          const next = mowerPart(id);
-          return <a key={id} href={mowerHref(next)} onClick={event => choose(event, next, true)}>
-            <span>{number(next)}　{next.name} <Icon name="arrow" size={14} /></span>
-            {reason}
-          </a>;
-        })}
-      </aside>
-      <div className="part-sources">
-        <h3><Icon name="book" />相关原文 <span className="counter">{readings.length}</span></h3>
-        <ul className="source-list">{readings.map(row)}</ul>
+      {children.map(t => t.id === "assignment" ? <AssignmentExample key={t.id} topic={t} /> :
+        <Link key={t.id} className="mower-subtopic" prefetch={false} href={"/guides/knowledge/" + t.id}>
+          {t.question} <Icon name="arrow" size={15} />
+        </Link>)}
+      {readings.length + team.length > 0 && <details key={part.id} ref={references} id="references" className="part-sources">
+        <summary><Icon name="book" /> 参考资料 <span className="counter">{readings.length + team.length}</span>
+          <Icon name="down" size={16} />
+        </summary>
+        {readings.length > 0 && <ul className="source-list">{readings.map(row)}</ul>}
         {team.length > 0 && <>
-          <h3><Icon name="chain" />成员关联的资料 <span className="counter">{team.length}</span></h3>
+          <h3>成员补充的资料</h3>
           <ul className="source-list">{team.map(row)}</ul>
         </>}
-      </div>
+      </details>}
+      <nav className="part-links" aria-label="继续阅读">
+        <span>接着读</span>
+        {part.links.map(([id, reason]) => {
+          const next = mowerPart(id);
+          return <a key={id} href={mowerHref(next)} title={reason} onClick={event => choose(event, next, true)}>
+            {next.name} <Icon name="arrow" size={14} />
+          </a>;
+        })}
+        <a href="#questions"><Icon name="up" size={14} />回到球场图</a>
+      </nav>
     </section>
   </article>;
 }

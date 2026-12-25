@@ -15,11 +15,11 @@ npm run dev
 
 ## 在 Hub 里交付学习内容
 
-[专题首页](https://learn.pandag.com/guides)默认打开整机母专题「一台智能割草机是如何工作的？」。从球场图的 [09 Fleet 调度](https://learn.pandag.com/guides/mower?part=fleet)可进入深度专题[多车任务分配与时间窗](https://learn.pandag.com/guides/knowledge/assignment)。读者可以比较三种分工，调整各区割草时长与开放时间，核算两车的回站时间，再查阅对应原文。从子专题顶部可返回原问题。其他选题在[全部外部专题](https://learn.pandag.com/guides/knowledge)，团队方案在[内部解决方案](https://learn.pandag.com/guides?tab=team)。
+[专题首页](https://learn.pandag.com/guides)默认打开整机母专题「一台智能割草机是如何工作的？」。从球场图选一个问题，先读解答，需要查原文时展开「参考资料」。在 [09 Fleet 调度](https://learn.pandag.com/guides/mower?part=fleet#reading)可以直接切换三种分工，点「调整时间并查看计算过程」会带着当前分工进入[多车任务分配与时间窗](https://learn.pandag.com/guides/knowledge/assignment)。完成计算后可从顶部返回原问题。其他选题在[全部外部专题](https://learn.pandag.com/guides/knowledge)，团队方案在[内部解决方案](https://learn.pandag.com/guides?tab=team)。
 
 深度专题在 `content/knowledge.js` 中通过 `mowerPartId` 指定所属问题，`preview` 说明读者能做什么。双机分工的教学数据和计算规则在 `lib/assignment.js`。调整后的链接保留当前分工及时间，旧版 `/guides?case=…` 链接也会打开对应的模拟。
 
-从主导航进入[专题](https://learn.pandag.com/guides)。内部解决方案以一项实际业务需求为单位，作者在空白编辑器中手写，或[导入已有文档](https://learn.pandag.com/guides/new?import=1)。导入会创建一份新的私有草稿。作者可以调整章节、插入配图、表格和可切换的图文页签。在预览页选择「发布到团队」后，已登录的同事才能阅读。对已发布方案再次保存草稿，不会改变团队正在看的版本。
+从主导航进入[专题](https://learn.pandag.com/guides)。内部解决方案以一项实际业务需求为单位，作者在空白编辑器中手写，或[导入已有文档](https://learn.pandag.com/guides/new?import=1)。导入会创建一份新的私有草稿。作者可以调整章节、插入配图、表格和可切换的图文页签。在[我的草稿](https://learn.pandag.com/guides?tab=drafts)、编辑页或预览页选择「发布到团队」，核对或补填标题并确认后，已登录的同事才能阅读。列表发布使用已保存的草稿，编辑和预览页发布包含当前改动。对已发布方案再次保存草稿，不会改变团队正在看的版本。
 
 支持 UTF-8 的 `.md`、`.markdown` 和 `.txt`。可以同时选择一份正文和配图，也可以把 Markdown 和图片目录放进同一份 ZIP。正文限 1 MB，合计限 20 MB，最多 100 张 PNG、JPEG、GIF、WebP 或 SVG。建议使用相对路径，例如 `![现场](images/site.png)`。外部图片不会自动下载。导入后在编辑器用「图片」补入同名文件，或修改缺失的引用。
 

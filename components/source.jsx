@@ -52,7 +52,7 @@ export function Source({ source, topics, related, options }) {
   const assignment = params.get("from") === "assignment";
   const example = readCase(params.get("case")) ? "?case=" + params.get("case") : "";
   const parts = mowerPartsFor(source);
-  const back = assignment ? assignmentPath + example + "#references" : guide ? mowerHref(guide) + "#reading" :
+  const back = assignment ? assignmentPath + example + "#references" : guide ? mowerHref(guide) + "#references" :
     overview ? "/overview" + suffix : (personal ? "/saved" : topicPath(origin?.id)) + suffix;
   const parent = assignment ? "专题 · 多车任务分配与时间窗" : guide ? "专题 · " + guide.name : overview ? "使用概览" : personal ? "我的资料" : origin?.name || "全部资料";
   const note = records[source.id]?.note || "";

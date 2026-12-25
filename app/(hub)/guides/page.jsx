@@ -5,6 +5,12 @@ import { SolutionList } from "../../../components/solution-list.jsx";
 import { redirect } from "next/navigation";
 import { assignmentPath, readCase } from "../../../lib/assignment.js";
 import { MowerTopic } from "../../../components/mower-topic.jsx";
+import { mowerTitle } from "../../../content/mower.js";
+
+export async function generateMetadata({ searchParams }) {
+  const { tab } = await searchParams;
+  return { title: tab === "drafts" ? "我的草稿 · 内部解决方案" : tab === "team" ? "团队方案 · 内部解决方案" : mowerTitle };
+}
 
 export default async function Guides({ searchParams }) {
   const { tab, case: scenario } = await searchParams;

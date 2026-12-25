@@ -20,6 +20,13 @@
 .sol-item+.sol-item {border-top:1px solid var(--hairline);}
 .sol-item[data-child] {margin-left:clamp(16px, 4vw, 60px);}
 .sol-item:hover {background:#f9fbfd;}
+.sol-publish {width:min(420px,92vw);padding:24px;border:1px solid var(--border);border-radius:12px;box-shadow:0 14px 48px #17283e30;color:var(--ink);}
+.sol-publish::backdrop {background:#121c2f55;}
+.sol-publish h2 {font-size:19px;}
+.sol-publish p {margin:8px 0 18px;color:var(--muted);}
+.sol-publish label {display:block;font-weight:600;}
+.sol-publish input, .sol-editor .sol-publish input:not([type=file]) {display:block;width:100%;border:1px solid var(--border);padding:8px 10px;border-radius:6px;margin:6px 0 18px;font-weight:400;}
+.sol-publish .sol-actions {justify-content:flex-end;}
 .sol-entry {gap:16px;flex:1;min-width:0;color:var(--ink);}
 .sol-entry:hover {text-decoration:none;}
 .sol-entry:hover b {color:var(--blue);text-decoration:underline;}
@@ -125,6 +132,9 @@
   .sol-actions .button {padding-inline:8px;}
   .sol-actions .sol-muted {width:100%;}
   .sol-item {padding:15px 12px;}
+  .sol-item:has(.sol-publish) {flex-direction:column;align-items:stretch;}
+  .sol-item>.sol-actions {justify-content:flex-end;}
+  .sol-publish {padding:18px;}
   .sol-symbol {display:none;}
   .sol-entry {gap:7px;}
   .sol-work {grid-template-columns:minmax(0,1fr);}
