@@ -9,12 +9,18 @@
   "scripts": {
     "dev": "next dev --hostname 127.0.0.1 --port 46827",
     "build": "next build",
+    "test:guides": "node tests/browser/guides.mjs",
     "start": "next start --hostname 127.0.0.1 --port 46827"
   },
   "dependencies": {
     "aws4fetch": "^1.0.20",
+    "fflate": "0.8.3",
+    "marked": "18.0.5",
     "next": "16.5.1",
     "react": "19.3.1",
     "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "playwright": "1.62.0"
   }
 }

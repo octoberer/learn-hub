@@ -10,7 +10,6 @@ import { editionSources, isWeek, weekLabel } from "../lib/weeks.js";
 import { matchesQuality, qualityFilters } from "../lib/quality.js";
 import { Icon } from "./icons.jsx";
 import { SourceRow, Empty } from "./rows.jsx";
-import { mowerPath, mowerTitle, mowerParts } from "../content/mower.js";
 
 const communitySorts = [["", "精选顺序"], ["saves", "收藏最多"], ["likes", "点赞最多"]];
 
@@ -192,9 +191,9 @@ export function Directory({ sources, topics, active, warning, current }) {
           <Icon name="chain" size={14} /> {dimensionById(relatedTopic.dimension).name} · {relatedTopic.name}
         </Link>}
       </div> : <p className="description">{active?.description || "按业务领域、专业技术、基础学科和技术探索查找资料。同一份资料可以出现在多个主题下。"}</p>}
-      {!active && <Link prefetch={false} className="guide-entry" href={mowerPath}>
-        <Icon name="layers" /><span>专题</span><strong>{mowerTitle}</strong>
-        <small>{mowerParts.length} 个问题</small><Icon name="arrow" />
+      {!active && <Link prefetch={false} className="guide-entry" href="/guides">
+        <Icon name="layers" /><span>专题</span><strong>内部解决方案 · 外部知识专题</strong>
+        <small>进入专题</small><Icon name="arrow" />
       </Link>}
       {warning && <p className="warning" role="alert">{warning}</p>}
       <div className={weekly ? "edition-bar" : undefined}>

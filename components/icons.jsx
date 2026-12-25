@@ -1,4 +1,11 @@
 const paths = {
+  photo: "M3 4h18v16H3zM3 17l5-5 4 4 3-3 6 6M16 8a1.5 1.5 0 1 1-3 0 1.5 1.5 0 1 1 3 0",
+  table: "M3 4h18v16H3zM3 9h18M3 14h18M10 9v11",
+  panels: "M3 5h8l2 3h8v12H3zM16 4h5M3 11h18",
+  list: "M9 6h12M9 12h12M9 18h12M3 6h1M3 12h1M3 18h1",
+  up: "M12 20V4m-6 6 6-6 6 6",
+  lower: "M12 4v16m-6-6 6 6 6-6",
+  globe: "M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0ZM2 12h20M12 2c-6 5-6 15 0 20 6-5 6-15 0-20Z",
   trash: "M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7",
   restore: "M3 4v6h6M3 10a9 9 0 1 1 1 7",
   trend: "m3 17 6-6 4 4 8-9m-6 0h6v6",

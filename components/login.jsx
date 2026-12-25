@@ -34,6 +34,9 @@ export function Login({ session }) {
   const week = query.get("week");
   const archive = (pathname === "/recent" || pathname === "/community") && isWeek(week);
   const route = pathname === "/saved" && query.get("tab") === "trash" ? "/saved?tab=trash" :
+    pathname === "/guides" && query.get("tab") === "drafts" ? "/guides?tab=drafts" :
+    pathname === "/saved" && query.get("tab") === "knowledge" ? "/saved?tab=knowledge" :
+    pathname === "/guides/new" && query.get("import") === "1" ? "/guides/new?import=1" :
     pathname === mowerPath ? mowerHref(mowerPart(query.get("part"))) :
     archive ? pathname + "?week=" + week : pathname;
   target.searchParams.set("route", safeReturnPath(oldPath ?? route));

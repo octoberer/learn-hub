@@ -15,6 +15,40 @@ npm run dev
 
 ## 在 Hub 里交付学习内容
 
+从主导航进入[专题](https://learn.pandag.com/guides)。内部解决方案以一项实际业务需求为单位，作者在空白编辑器中手写，或[导入已有文档](https://learn.pandag.com/guides/new?import=1)。导入会创建一份新的私有草稿。作者可以调整章节、插入配图、表格和可切换的图文页签。在预览页选择「发布到团队」后，已登录的同事才能阅读。对已发布方案再次保存草稿，不会改变团队正在看的版本。
+
+支持 UTF-8 的 `.md`、`.markdown` 和 `.txt`。可以同时选择一份正文和配图，也可以把 Markdown 和图片目录放进同一份 ZIP。正文限 1 MB，合计限 20 MB，最多 100 张 PNG、JPEG、GIF、WebP 或 SVG。建议使用相对路径，例如 `![现场](images/site.png)`。外部图片不会自动下载。导入后在编辑器用「图片」补入同名文件，或修改缺失的引用。
+
+Markdown 首行的一级标题作为方案标题，二级标题划分章节。「页签」工具会插入以下标记，标记内的二级标题是页签名。把图片单独写成一段，阅读时会与说明并排显示。
+
+```md
+# 方案标题
+
+## 业务流程
+
+<!-- tabs:start -->
+
+## 步骤一
+
+![步骤示意](images/step.png)
+
+### 起始条件
+
+在这里填写说明。
+
+## 步骤二
+
+在这里填写操作和结果。
+
+<!-- tabs:end -->
+```
+
+[外部知识专题](https://learn.pandag.com/guides/knowledge)独立维护方向、阅读问题和原文，在 `content/knowledge.js` 引用资料库已有的资料 ID。两类专题分别搜索，互不推荐。「我的资料」里可以进入[内部方案草稿](https://learn.pandag.com/guides?tab=drafts)或[专题收藏](https://learn.pandag.com/saved?tab=knowledge)。
+
+方案索引、版本正文和图片分段分别使用私有存储中的 `solutions.json`、`solution-*.json`、`media-*`。备份时一并保留并限制访问。线上沿用现有飞书登录和 R2 配置。
+
+先运行 `node --test tests/*.test.mjs` 和 `npm run build`。安装一次浏览器 `npx playwright install chromium`，然后运行 `npm run test:guides`。浏览器测试使用临时目录、模拟飞书身份与本地存储，设置 `GUIDE_MOCK_R2=1` 可切换到模拟 R2。测试结束后清理临时站点，不会写入实际方案库。
+
 「最新精选」和「社区热门」各以每周 8–12 篇为目标。两栏默认显示北京时间本周一至周日收录的文章，尚未更新时显示空状态。可通过「收录周」回看某一期，或选择「全部收录周」。[最新精选往期](http://127.0.0.1:46827/recent?week=all) 和 [社区热门往期](http://127.0.0.1:46827/community?week=all) 均使用原资料 ID，收藏、笔记和评价保持关联。
 
 每期在 `content/editions.js` 顶部新增一条记录，`week` 用收录当周周一的日期（YYYY-MM-DD）。`recent` 和 `community` 分别列出本期两个栏目的资料 ID，社区列表的顺序即默认精选顺序。跨栏推荐只维护一份原文，在两栏各引用同一 ID。更新链接、指标或修订说明时保留原收录周。保留往期记录和原资料。周报用 `/recent?week=YYYY-MM-DD` 和 `/community?week=YYYY-MM-DD` 链接到当期，日期替换为具体周一。

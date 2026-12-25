@@ -1,4 +1,5 @@
 import { isAvailable } from "../../../lib/documents.js";
+import { knowledgeBookmarks } from "../../../content/knowledge.js";
 import { authenticated, json, readMetadata } from "../../../lib/api.js";
 import { applyChanges, validateChanges } from "../../../lib/record-changes.js";
 import { changePersonalRecords, getPersonalRecords, getCatalogRows } from "../../../lib/storage.js";
@@ -16,7 +17,11 @@ async function records(request) {
 
     const changes = validateChanges(await readMetadata(request, 65536));
     const index = await getCatalogRows({ forDisplay: true });
-    const missing = changes.filter(c => !isAvailable(index, c.id)).map(c => c.id);
+    const missing = changes.filter(c => {
+      const topic = knowledgeBookmarks.find(t => t.id === c.id);
+      if (!topic) return !isAvailable(index, c.id);
+      return "note" in c || (c.saved && topic.sources && !topic.sources.some(id => isAvailable(index, id)));
+    }).map(c => c.id);
     const available = changes.filter(c => !missing.includes(c.id));
     let conflicts;
     const updated = await changePersonalRecords(account, rows => {

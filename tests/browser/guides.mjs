@@ -1,0 +1,300 @@
+import assert from "node:assert/strict";
+import { mkdtemp, cp, symlink, writeFile, rm, mkdir } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join, resolve } from "node:path";
+import { createServer } from "node:net";
+import { randomUUID } from "node:crypto";
+import { once } from "node:events";
+import { spawn } from "node:child_process";
+import { setTimeout as sleep } from "node:timers/promises";
+import { zipSync, strToU8 } from "fflate";
+import { chromium } from "playwright";
+
+// Exercise the real build, routes and local storage, without the site .env or user data.
+const dir = await mkdtemp(join(tmpdir(), "hub-guides-"));
+const probe = createServer().listen(0, "127.0.0.1");
+await once(probe, "listening");
+const port = String(probe.address().port);
+probe.close();
+const origin = "http://127.0.0.1:" + port;
+const captures = process.env.GUIDE_SHOTS;
+const errors = [];
+let server, browser;
+
+async function start() {
+  for (const src of ["package.json", "next.config.mjs", "content", "lib", ".next"]) {
+    await cp(src, join(dir, src), { recursive: true, filter: (f) => !/^\.next\/(cache|dev)(\/|$)/.test(f) });
+  }
+  await symlink(resolve("node_modules"), join(dir, "node_modules"), "dir");
+  server = spawn(
+    process.execPath,
+    [
+      "--import",
+      resolve("tests/browser/provider.mjs"),
+      resolve("node_modules/next/dist/bin/next"),
+      "start",
+      "--hostname",
+      "127.0.0.1",
+      "--port",
+      port,
+    ],
+    {
+      cwd: dir,
+      stdio: "inherit",
+      env: {
+        PATH: process.env.PATH,
+        NODE_ENV: "production",
+        NEXT_TELEMETRY_DISABLED: "1",
+        FEISHU_APP_ID: "fixture",
+        FEISHU_APP_SECRET: randomUUID(),
+        ARCHIPELAGO_PORT: port,
+        ...(process.env.GUIDE_MOCK_R2
+          ? { R2_ACCOUNT_ID: "0".repeat(32), R2_BUCKET: "test", R2_ACCESS_KEY_ID: "test", R2_SECRET_ACCESS_KEY: "test" }
+          : {}),
+      },
+    },
+  );
+  for (let i = 0; i < 100; i++) {
+    if (server.exitCode !== null) throw Error("Local test server exited");
+    if (
+      await fetch(origin + "/api/session")
+        .then((r) => r.ok)
+        .catch(() => false)
+    )
+      break;
+    await sleep(100);
+  }
+  browser = await chromium.launch({ headless: true });
+  if (captures) await mkdir(captures, { recursive: true });
+}
+async function login(name) {
+  const page = await browser.newPage({ baseURL: origin, locale: "zh-CN", viewport: { width: 1320, height: 970 } });
+  page.on("pageerror", (e) => errors.push(e.message));
+  page.setDefaultTimeout(8000);
+  const response = await page.request.get("/auth/feishu?route=/guides", { maxRedirects: 0 });
+  const state = new URL(response.headers().location).searchParams.get("state");
+  assert.ok(state);
+  await page.goto("/auth/feishu/callback?code=" + name + "&state=" + state);
+  assert.equal(page.url(), origin + "/guides");
+  await page.getByRole("heading", { name: "方案库" }).waitFor();
+  return page;
+}
+
+const shot = async (page, name) => {
+  if (captures) await page.screenshot({ path: join(captures, name + ".png"), fullPage: true });
+};
+const click = (page, name) => page.getByRole("button", { name, exact: true }).click();
+async function choose(page, paths) {
+  const pending = page.waitForEvent("filechooser");
+  await page.getByLabel("选择文档和图片").click();
+  await (await pending).setFiles(paths);
+}
+async function upload(page, paths) {
+  await page.goto("/guides/new?import=1");
+  await choose(page, paths);
+  await page.waitForURL(/\/guides\/[a-f0-9]{32}\/edit$/);
+  await page.getByText("草稿已保存 · 仅自己可见").waitFor();
+  await page.reload();
+  await page.getByLabel("章节正文").waitFor();
+}
+async function test() {
+  const author = await login("author"),
+    reader = await login("reader");
+  await author.getByRole("link", { name: "导入文件" }).click();
+  await author.getByLabel("选择文档和图片").waitFor();
+  await shot(author, "导入文件");
+  await choose(author, { name: "损坏.zip", mimeType: "application/zip", buffer: Buffer.from("invalid") });
+  await author.getByText(/ZIP 无法读取/).waitFor();
+  await author.getByText("粘贴 Markdown 导入").click();
+  await author.getByLabel("粘贴 Markdown", { exact: true }).fill("# 粘贴方案\n\n粘贴的正文");
+  await click(author, "创建新草稿");
+  await author.waitForURL(/\/edit$/);
+  assert.equal(await author.getByLabel("方案标题").inputValue(), "粘贴方案");
+  await author.goto("/guides/new?import=1");
+  await author.setViewportSize({ width: 375, height: 812 });
+  assert.equal(await author.evaluate(() => document.documentElement.scrollWidth), 375);
+  const drag = await author.evaluateHandle(() => {
+    const dt = new DataTransfer();
+    dt.items.add(new File(["# 拖放方案\n\n测试拖放"], "drop.markdown", { type: "text/markdown" }));
+    return dt;
+  });
+  await author.locator(".sol-drop").dispatchEvent("drop", { dataTransfer: drag });
+  await author.waitForURL(/\/edit$/);
+  assert.equal(await author.getByLabel("方案标题").inputValue(), "拖放方案");
+  await author.setViewportSize({ width: 1320, height: 970 });
+  console.log("PASS paste, drop, mobile editor");
+
+  const txt = join(dir, "交接记录.txt");
+  const md = join(dir, "作业说明.md");
+  const pic = join(dir, "示意图.svg");
+  const zip = join(dir, "示例.zip");
+  const markdown =
+    "# 协同作业\n\n开篇\n\n<!-- tabs:start -->\n\n" +
+    [1, 2, 3, 4]
+      .map(
+        (i) =>
+          "## 步骤" +
+          i +
+          "\n\n![示意图](images/" +
+          i +
+          ".svg)\n\n**阶段 " +
+          i +
+          "**\n\n### 步骤说明 " +
+          i +
+          "\n\n[进入章节](#章节一)",
+      )
+      .join("\n\n") +
+    "\n\n<!-- tabs:end -->\n\n## 章节一\n\n正文一\n\n## 章节二\n\n正文二\n\n## 章节三\n\n正文三\n\n## 章节四\n\n正文四";
+  const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="70" height="80"><circle cx="30" cy="30" r="20"/></svg>';
+  await writeFile(txt, "保留中文和换行\n下一行\n");
+  await writeFile(md, "# 作业说明\n\n## 首章\n\n![示意图](./images/示意图.svg)\n\n第二段");
+  await writeFile(pic, svg);
+  await writeFile(
+    zip,
+    zipSync({
+      "示例/文档.md": strToU8(markdown),
+      ...Object.fromEntries([1, 2, 3, 4].map((i) => ["示例/images/" + i + ".svg", strToU8(svg)])),
+    }),
+  );
+  await upload(author, txt);
+  assert.equal(await author.getByLabel("方案标题").inputValue(), "交接记录");
+  assert.equal(await author.getByLabel("章节正文").inputValue(), "保留中文和换行\n下一行\n");
+  console.log("PASS TXT, UTF-8, reload, broken ZIP rejection");
+
+  await upload(author, md);
+  await author.getByText(/有 1 张配图未导入/).waitFor();
+  await click(author, "图片");
+  await author.getByLabel("选择配图").setInputFiles(pic);
+  await click(author, "保存草稿");
+  await author.getByText("草稿已保存 · 仅自己可见").waitFor();
+  await author.reload();
+  await click(author, "预览");
+  await author.locator(".sol-paper img").evaluate((img) => img.decode());
+  await upload(author, [md, pic]);
+  await click(author, "预览");
+  await author.locator(".sol-paper img").evaluate((img) => img.decode());
+  assert.equal(await author.locator(".sol-paper h2").innerText(), "首章");
+  const large = svg.replace("</svg>", "<!--" + "x".repeat(5 * 1024 * 1024) + "--></svg>");
+  await writeFile(pic, large);
+  await upload(author, [md, pic]);
+  await click(author, "预览");
+  const big = author.locator(".sol-paper img");
+  await big.evaluate((img) => img.decode());
+  const result = await author.request.get(await big.getAttribute("src"));
+  assert.equal((await result.body()).byteLength, Buffer.byteLength(large));
+  console.log("PASS multipart upload and streamed delivery of 5 MiB image");
+  console.log("PASS Markdown, missing image repair, multi-file Markdown + SVG");
+  const real = process.env.GUIDE_ZIP;
+  const title = real ? "多机割草调度方案" : "协同作业";
+  await upload(author, real ? resolve(real) : zip);
+  const url = author.url().slice(0, -5);
+  assert.equal(await author.getByLabel("方案标题").inputValue(), title);
+  assert.equal(await author.locator(".sol-parts button").count(), 5);
+  await shot(author, "方案编辑");
+  await click(author, "预览");
+  const tabs = author.locator(".sol-strip button");
+  assert.deepEqual(
+    await tabs.allTextContents(),
+    real ? ["分区派工", "穿区让行", "低电回充", "换车续作"] : ["步骤1", "步骤2", "步骤3", "步骤4"],
+  );
+  const pics = new Set(),
+    headings = new Set();
+  for (const button of await tabs.all()) {
+    await button.click();
+    const image = author.locator(".sol-slide img");
+    await image.evaluate((img) => img.decode());
+    pics.add(await image.getAttribute("src"));
+    headings.add(await author.locator(".sol-slide h3").innerText());
+  }
+  assert.equal(pics.size, 4);
+  assert.equal(headings.size, 4);
+  await tabs.first().click();
+  await author.locator(".sol-slide a").click();
+  assert.ok(await author.evaluate(() => !!document.querySelector(":target")));
+  await author.evaluate(() => scrollTo(0, 0));
+  await shot(author, "方案预览");
+  await author.setViewportSize({ width: 375, height: 812 });
+  assert.equal(await author.evaluate(() => document.documentElement.scrollWidth), 375);
+  await shot(author, "手机预览");
+  await author.setViewportSize({ width: 1320, height: 970 });
+  console.log("PASS ZIP", title, "5 sections / 4 interactive panels / 4 decoded images, anchor, mobile width");
+  await reader.goto("/guides?tab=drafts");
+  assert.equal(await reader.locator(".sol-item").count(), 0);
+  for (const page of [url, url + "/edit"]) {
+    await reader.goto(page);
+    assert.ok(!(await reader.content()).includes(title));
+  }
+  for (const src of pics) assert.equal((await reader.request.get(src)).status(), 404);
+  await click(author, "发布到团队");
+  await author.waitForURL(url);
+  await reader.goto(url);
+  await reader.getByRole("heading", { name: title }).waitFor();
+  await reader.locator(".sol-slide img").evaluate((img) => img.decode());
+  assert.equal(await reader.getByRole("link", { name: "编辑方案" }).count(), 0);
+  await author.goto(url + "/edit");
+  await author.getByLabel("方案标题").fill("未发布的修改");
+  await click(author, "保存草稿");
+  await author.getByText("草稿已保存 · 仅自己可见").waitFor();
+  await reader.reload();
+  assert.equal(await reader.locator(".sol-paper h1").innerText(), title);
+  await author.reload();
+  assert.equal(await author.getByLabel("方案标题").inputValue(), "未发布的修改");
+  console.log("PASS private draft and media, team publish and subsequent private edit");
+
+  await author.goto("/guides/new");
+  const body = author.getByLabel("章节正文");
+  assert.equal(await body.inputValue(), "");
+  await body.fill("已选内容");
+  await body.selectText();
+  await click(author, "页签");
+  await author.getByLabel("页签名称").fill("第一步，第二步");
+  await click(author, "插入");
+  await click(author, "预览");
+  assert.equal(await author.locator(".sol-slide").innerText(), "已选内容");
+  assert.equal(await tabs.count(), 2);
+  await click(author, "返回编辑");
+  await click(author, "添加章节");
+  await author.getByLabel("章节标题").fill("新章");
+  await click(author, "上移章节");
+  await click(author, "删除章节");
+  await click(author, "撤销删除");
+  assert.equal(await author.getByLabel("章节标题").inputValue(), "新章");
+  await click(author, "保存草稿");
+  await author.waitForURL(/\/edit$/);
+  await author.goto("/guides/knowledge");
+  assert.equal(await author.locator(".sol-item").count(), 4);
+  await shot(author, "外部知识专题");
+  await author.locator(".sol-entry").first().click();
+  await author.locator(".sol-course details").first().waitFor();
+  const link = author.url();
+  const bookmark = author.waitForResponse((r) => r.url().endsWith("/api/records") && r.request().method() === "PATCH");
+  await click(author, "收藏专题");
+  assert.equal((await bookmark).status(), 200);
+  await author.goto("/saved?tab=knowledge");
+  await author.locator('a[href="' + new URL(link).pathname + '"]').waitFor();
+  await author.getByRole("link", { name: "内部方案草稿" }).click();
+  await author.getByText("未发布的修改", { exact: true }).waitFor();
+  await reader.goto(link);
+  await reader.getByRole("button", { name: "收藏专题" }).waitFor();
+  console.log("PASS saved knowledge bookmarks and draft shortcut");
+  await author.goto("/guides/mower");
+  assert.equal(await author.locator(".sol-tabs [aria-current]").innerText(), "外部知识专题");
+  assert.deepEqual(errors, []);
+  console.log("PASS blank editor, tab toolbar, chapter controls, independent knowledge and legacy pages");
+}
+
+try {
+  await start();
+  await test();
+} catch (e) {
+  for (const c of browser?.contexts() ?? [])
+    for (const p of c.pages()) console.error(p.url(), (await p.locator("body").innerText()).slice(0, 400));
+  throw e;
+} finally {
+  await browser?.close();
+  if (server?.exitCode === null) {
+    server.kill();
+    await once(server, "exit");
+  }
+  await rm(dir, { recursive: true, force: true });
+}

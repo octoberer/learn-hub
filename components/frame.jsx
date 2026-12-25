@@ -4,7 +4,6 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { createContext, useContext, useEffect, useRef, useState } from "react";
 import { legacyPath } from "../lib/paths.js";
-import { mowerPath } from "../content/mower.js";
 import { personalSync } from "../lib/personal-sync.js";
 import { Icon, Mark } from "./icons.jsx";
 import { SiteVisit, useActivity } from "./activity.jsx";
@@ -16,7 +15,7 @@ function Header({ account, count, admin }) {
   const path = usePathname();
   const personal = path === "/saved";
   const overview = path === "/overview";
-  const guide = path === mowerPath;
+  const guide = path === "/guides" || path.startsWith("/guides/");
   const menu = useRef(null);
   useEffect(() => {
     function dismiss(event) {
@@ -50,7 +49,7 @@ function Header({ account, count, admin }) {
       </div>
       <nav className="tabs" aria-label="主导航">
         <Link prefetch={false} href="/" aria-current={!personal && !overview && !guide ? "page" : undefined}><Icon name="book" size={17} />资料库</Link>
-        <Link prefetch={false} href={mowerPath} aria-current={guide ? "page" : undefined}><Icon name="layers" size={17} />专题</Link>
+        <Link prefetch={false} href="/guides" aria-current={guide ? "page" : undefined}><Icon name="layers" size={17} />专题</Link>
         <Link prefetch={false} href="/saved" aria-current={personal ? "page" : undefined}><Icon name="star" size={17} />我的资料{count > 0 && <span className="counter">{count}</span>}</Link>
         {admin && <Link href="/overview" prefetch={false} aria-current={overview ? "page" : undefined}><Icon name="chart" size={17} />使用概览</Link>}
       </nav>
