@@ -3,9 +3,8 @@
 import Link from "next/link";
 import { useState } from "react";
 import { Icon } from "./icons.jsx";
-import { PublishButton } from "./solution-publish.jsx";
-import { useLibrary } from "./frame.jsx";
-import { publishDraft } from "../lib/solution-client.js";
+import { PublishLink } from "./solution-link.jsx";
+import { productNames } from "../lib/solutions.js";
 
 export function Search({ value, onChange, label }) {
   return (
@@ -23,14 +22,13 @@ export function Search({ value, onChange, label }) {
 }
 
 export function SolutionList({ rows, draft }) {
-  const { accountId } = useLibrary();
   const [term, setTerm] = useState("");
   const [count, setCount] = useState(12);
   const slot = draft ? "draft" : "live";
   const matches = rows.filter(
     (r) =>
       r.slot === slot &&
-      [r.title, r.author, r.summary, r.headings].join(" ").toLowerCase().includes(term.toLowerCase().trim()),
+      [r.title, r.author, r.summary, r.headings, r.url, productNames(r.products)].join(" ").toLowerCase().includes(term.toLowerCase().trim()),
   );
   const drafts = rows.filter((r) => r.slot === "draft").length;
   return (
@@ -38,13 +36,9 @@ export function SolutionList({ rows, draft }) {
       <div className="sol-row">
         <h1>方案库</h1>
         <div className="sol-actions">
-          <Link prefetch={false} href="/guides/new?import=1" className="button">
-            <Icon name="upload" />
-            导入文件
-          </Link>
           <Link prefetch={false} href="/guides/new" className="button green">
             <Icon name="plus" />
-            新建方案
+            登记方案链接
           </Link>
         </div>
       </div>
@@ -58,43 +52,36 @@ export function SolutionList({ rows, draft }) {
               我的草稿 <span className="counter">{drafts}</span>
             </Link>
           </div>
-          <Search label="搜索方案、章节、简介或作者" value={term} onChange={setTerm} />
+          <Search label="搜索方案、业务问题、产品或登记人" value={term} onChange={setTerm} />
         </div>
         {matches.slice(0, count).map((r) => {
           const url = "/guides/" + r.id;
+          const external = !draft && r.url;
+          const Entry = external ? "a" : Link;
+          const attrs = external ? { href: r.url, target: "_blank", rel: "noopener noreferrer" }
+            : { href: draft ? url + "/edit" : url, prefetch: false };
           return (
             <div className="sol-item" key={r.id}>
-              <Link className="sol-entry" href={draft ? url + "/edit" : url} prefetch={false}>
+              <Entry className="sol-entry" {...attrs}>
                 <span className="sol-symbol">
-                  <Icon name="file" size={18} />
+                  <Icon name={r.url ? "chain" : "file"} size={18} />
                 </span>
                 <span>
-                  <b>{r.title || "未命名方案"}</b>
+                  <b>{r.title || "未命名方案"} {external && <Icon name="open" size={14} />}</b>
                   {r.summary && <span>{r.summary}</span>}
                   <small>
-                    {r.author} · {r.count} 章 · {r.updated.slice(0, 10)} 更新{draft ? " · 仅自己可见" : ""}
+                    {r.url ? new URL(r.url).hostname : "旧版只读 · " + r.count + " 章"}
+                    {r.products?.length > 0 && " · " + productNames(r.products)} · {r.author} · {r.updated.slice(0, 10)} 更新{draft ? " · 仅自己可见" : ""}
                   </small>
                 </span>
-              </Link>
-              {r.mine && (
-                <div className="sol-actions">
-                  <Link className="button" href={url + "/edit"} prefetch={false}>
-                    <Icon name="edit" />
-                    {draft ? "继续编辑" : "编辑"}
-                  </Link>
-                  {draft && (
-                    <PublishButton
-                      title={r.title}
-                      count={r.count}
-                      hasLive={r.hasLive}
-                      onPublish={async (title) => {
-                        await publishDraft(r, accountId, title);
-                        window.location.assign(url);
-                      }}
-                    />
-                  )}
-                </div>
-              )}
+              </Entry>
+              {r.url && <div className="sol-actions">
+                {!draft && <Link className="button" href={url} prefetch={false}>方案信息</Link>}
+                {r.mine && <Link className="button" href={url + "/edit"} prefetch={false}>
+                  <Icon name="edit" />{draft ? (r.title && r.summary ? "继续编辑" : "补全后发布") : "编辑信息"}
+                </Link>}
+                {draft && r.title && r.summary && <PublishLink entry={r} />}
+              </div>}
             </div>
           );
         })}
@@ -107,7 +94,7 @@ export function SolutionList({ rows, draft }) {
                 ? "换个关键词试试。"
                 : draft
                   ? "保存草稿后，你可以在这里继续编辑或发布到团队。"
-                  : "新建空白方案，或导入已有文档。草稿仅自己可见，发布后团队可阅读。"}
+                  : "登记飞书或其他平台的文档链接，发布后团队成员就能在这里找到方案。"}
             </p>
           </div>
         )}

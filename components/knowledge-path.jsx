@@ -34,11 +34,11 @@ export function KnowledgePath({ topic, children }) {
 
 export function TopicCard({ topic, href = topicHref(topic) }) {
   return (
-    <Link className="topic-card" title={topic.preview} href={href} prefetch={false}>
+    <Link className={topic.placeholder ? "topic-card topic-placeholder" : "topic-card"} title={topic.preview} href={href} prefetch={false}>
       <Icon name="file" size={17} />
       <span>
         <strong>{topic.name}</strong>
-        <small>{topic.question ?? topic.summary}</small>
+        <small>{topic.placeholder ? "暂无正文" : topic.question ?? topic.summary}</small>
       </span>
       <Icon name="arrow" />
     </Link>

@@ -37,6 +37,10 @@
 .topic-card .icon { color: var(--muted); }
 .topic-card .icon:first-child { align-self: flex-start; margin-top: 3px; }
 .topic-card .icon:last-child { margin-left: auto; }
+.topic-placeholder strong { color: var(--muted); font-weight: 500; }
+.topic-placeholder small { font-size: 12px; }
+.published-questions { border: 1px solid var(--border); border-radius: var(--radius); margin-top: 12px; }
+.published-questions .topic-card + .topic-card { border-top: 1px solid var(--hairline); }
 @media (min-width: 880px) {
   .topic-card { padding-block: 12px; }
   .topic-card > span { display: grid; grid-template-columns: 286px 1fr; gap: 12px; }
@@ -129,6 +133,24 @@
 .sol-course summary {font-weight:600;font-size:16px;}
 .sol-course small {padding-left:19px;}
 
+.link-solution { max-width: 740px; margin: 0 auto; }
+.link-solution h1 { margin: 18px 0 6px; }
+.link-solution p { margin: 8px 0 16px; white-space: pre-wrap; }
+.link-solution h2 { margin-top: 20px; }
+.link-solution fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+.link-solution form { border-top: 1px solid var(--hairline); margin-top: 22px; }
+.link-solution form > fieldset > label, .link-solution legend { display: block; font-weight: 600; margin: 20px 0 6px; padding: 0; }
+.link-solution input:not([type=checkbox]), .link-solution textarea {
+  display: block; width: 100%; padding: 8px 12px; border: 1px solid var(--border); border-radius: var(--radius);
+  margin-top: 7px; font-weight: 400; box-shadow: inset 0 1px 0 #1f23280b; resize: vertical;
+}
+.link-solution .link-products { margin: 20px 0; }
+.link-products legend span { font-weight: 400; font-size: 13px; }
+.link-products label { display: inline-flex; align-items: center; gap: 6px; padding: 5px 20px 5px 0; cursor: pointer; }
+.link-products input { margin: 0; width: 16px; height: 16px; }
+.link-preview { font-size: 13px; }
+.link-solution .sol-row { border-top: 1px solid var(--hairline); padding-top: 16px; }
+.sol-publish { overflow-wrap: anywhere; }
 .sol-editor {min-width:0;margin:0;padding:0;border:none;}
 .sol-editor.dragging {outline:2px dashed var(--blue);outline-offset:8px;}
 .sol-editor input:not([type=file]), .sol-editor textarea {width:100%;min-width:0;border:none;background:transparent;border-radius:5px;padding:7px 8px;}
@@ -219,7 +241,9 @@
   .sol-actions .button {padding-inline:8px;}
   .sol-actions .sol-muted {width:100%;}
   .sol-item {padding:15px 12px;}
-  .sol-item:has(.sol-publish) {flex-direction:column;align-items:stretch;}
+  .sol-item:has(.sol-actions) {flex-direction:column;align-items:stretch;}
+  .link-solution input:not([type=checkbox]), .link-solution textarea {font-size:16px;}
+  .link-solution .sol-row .sol-actions {width:100%;justify-content:flex-end;}
   .sol-item>.sol-actions {justify-content:flex-end;}
   .sol-publish {padding:18px;}
   .sol-symbol {display:none;}

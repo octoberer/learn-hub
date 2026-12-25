@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { zipSync, strToU8 } from "fflate";
 import { blocks, importSolution, parseText, referencedImages, tabStart, tabEnd } from "../lib/solution-markdown.js";
-import { solutionList, updateSolutions, validateSolution, blankSolution, packageLimit } from "../lib/solutions.js";
+import { solutionList, updateSolutions, validateLink, validateSolution, blankSolution, packageLimit } from "../lib/solutions.js";
 import { safeReturnPath } from "../lib/paths.js";
 import { knowledge, knowledgeBookmarks } from "../content/knowledge.js";
 import { sources } from "../content/library.js";
@@ -143,4 +143,20 @@ test("knowledge collections use distinct bookmarks and existing sources, and sig
     assert.equal(safeReturnPath(path), path);
   for (const path of ["/guides/new?import=1&next=/", "/guides/../admin", "/guides/knowledge//example.org"])
     assert.equal(safeReturnPath(path), "/");
+});
+
+test("external documents require a valid link and publication metadata", () => {
+  const doc = { title: "分工", summary: "地块怎么分", url: "https://team.feishu.cn/docx/123?a=1#p", products: ["fleet"] };
+  assert.deepEqual(validateLink(doc, true), doc);
+  assert.equal(validateLink({ ...doc, title: "" }, false).title, "");
+  for (const url of ["", "javascript:alert(1)", "/test", "https://user:pass@example.org/a", "http://example.org", "https://a b/"]) {
+    assert.throws(() => validateLink({ ...doc, url }, false));
+  }
+  for (const patch of [{ parts: [] }, { images: [] }, { title: " " }, { summary: "" }, { products: ["unknown"] }]) {
+    assert.throws(() => validateLink({ ...doc, ...patch }, true));
+  }
+  const user = { id: "author", name: "编辑" };
+  const rows = updateSolutions([], user, "a", null, { kind: "link", ...doc }, false);
+  assert.deepEqual(solutionList(rows, { id: "reader" }), []);
+  assert.equal(solutionList(rows, user)[0].url, doc.url);
 });

@@ -17,43 +17,15 @@ npm run dev
 
 [专题首页](https://learn.pandag.com/guides)默认展示球场图和已发布的具体问题。目前可以[比较两台车的分工和交场时间](https://learn.pandag.com/guides/knowledge/assignment)，或[判断 App 何时可以显示作业中](https://learn.pandag.com/guides/knowledge/feedback)。[外部专题目录](https://learn.pandag.com/guides/knowledge)按层级展开，搜索时保留完整路径。[内部解决方案](https://learn.pandag.com/guides?tab=team)独立维护。
 
-每个专题聚焦一个可以回答的具体问题。先写明条件、判断方法和结论，核对引用后再加入 `content/knowledge.js` 的 `studies`。目录按 `parentId` 组织，只显示有已发布问题的分支。没有成稿的方向可以留空，地图位置和资料数量都不决定是否发布。`content/mower-studies.js` 保留已撤下的稿件，旧链接只显示未开放提示。
+每个专题聚焦一个可以回答的具体问题。球场图的 11 个入口在 `content/mower.js` 中维护。还没有正文的节点只在 `content/mower-studies.js` 的 `outline` 中保留 ID、标题和上级，仍可从目录进入和收藏。成稿后保留原 ID 和层级，将条目移到 `content/knowledge.js` 的 `studies`。只有成稿计入已发布数量。
 
 上级在 `content/mower.js` 保留自己的文章。末级专题只在原句中链接资料，例如 `比较[两台车的路线用时](/sources/routes)`。双机分工的示例数据和计算规则在 `lib/assignment.js`。调整后的链接保留当前分工及时间，旧版 `/guides?case=…` 链接仍可打开对应的模拟。
 
-从主导航进入[专题](https://learn.pandag.com/guides)。内部解决方案以一项实际业务需求为单位，作者在空白编辑器中手写，或[导入已有文档](https://learn.pandag.com/guides/new?import=1)。导入会创建一份新的私有草稿。作者可以调整章节、插入配图、表格和可切换的图文页签。在[我的草稿](https://learn.pandag.com/guides?tab=drafts)、编辑页或预览页选择「发布到团队」，核对或补填标题并确认后，已登录的同事才能阅读。列表发布使用已保存的草稿，编辑和预览页发布包含当前改动。对已发布方案再次保存草稿，不会改变团队正在看的版本。
-
-支持 UTF-8 的 `.md`、`.markdown` 和 `.txt`。可以同时选择一份正文和配图，也可以把 Markdown 和图片目录放进同一份 ZIP。正文限 1 MB，合计限 20 MB，最多 100 张 PNG、JPEG、GIF、WebP 或 SVG。建议使用相对路径，例如 `![现场](images/site.png)`。外部图片不会自动下载。导入后在编辑器用「图片」补入同名文件，或修改缺失的引用。
-
-[新建方案](https://learn.pandag.com/guides/new)默认使用图文编辑，可以粘贴配图、编辑表格和切换页签。按 Ctrl+S 或 ⌘+S 保存私有草稿，预览后可回到原章节。切换到 Markdown 可以直接修改原文。含 HTML、任务清单等暂未支持的内容会保留在 Markdown 编辑模式。
-
-导入 Markdown 时首行的一级标题作为方案标题，二级标题划分章节。图文编辑器会把页签写成以下标记，标记内的二级标题是页签名。把图片单独写成一段，阅读时会与说明并排显示。
-
-```md
-# 方案标题
-
-## 业务流程
-
-<!-- tabs:start -->
-
-## 步骤一
-
-![步骤示意](images/step.png)
-
-### 起始条件
-
-在这里填写说明。
-
-## 步骤二
-
-在这里填写操作和结果。
-
-<!-- tabs:end -->
-```
+[内部解决方案](https://learn.pandag.com/guides?tab=team)只登记文档链接。作者在飞书或其他平台维护正文，在[登记方案链接](https://learn.pandag.com/guides/new)填写 HTTPS 地址、方案名称和解决的业务问题，适用产品选填。有效链接即可保存私有草稿，发布前须补全名称和业务问题。作者可以从登记页或草稿列表发布。发布后再次保存草稿，团队仍看到上一次发布的链接。链接指向的正文和权限由原平台维护。旧版方案和原有草稿保留只读访问，草稿仅作者可见。
 
 [外部知识专题](https://learn.pandag.com/guides/knowledge)独立维护专题、阅读问题和原文，在 `content/knowledge.js` 引用资料库已有的资料 ID。两类专题分别搜索，互不推荐。「我的资料」里可以进入[内部方案草稿](https://learn.pandag.com/guides?tab=drafts)或[专题收藏](https://learn.pandag.com/saved?tab=knowledge)。
 
-方案索引、版本正文和图片分段分别使用私有存储中的 `solutions.json`、`solution-*.json`、`media-*`。备份时一并保留并限制访问。线上沿用现有飞书登录和 R2 配置。
+方案信息及外部链接存储在私有的方案索引内。旧版索引、版本正文和图片分段分别使用私有存储中的 `solutions.json`、`solution-*.json`、`media-*`。备份时一并保留并限制访问。线上沿用现有飞书登录和 R2 配置。
 
 先运行 `node --test tests/*.test.mjs` 和 `npm run build`。安装一次浏览器 `npx playwright install chromium`，然后运行 `npm run test:guides`。浏览器测试使用临时目录、模拟飞书身份与本地存储，设置 `GUIDE_MOCK_R2=1` 可切换到模拟 R2。测试结束后清理临时站点，不会写入实际方案库。
 
@@ -124,7 +96,7 @@ npm run dev
 
 ## 资料质量
 
-登录成员可以在[资料详情](http://127.0.0.1:46827/sources/transaction#quality)选择「推荐」「可参考」或「有问题」，再选填理由。每个飞书账号对一份资料只有一票，可修改或撤回。目录中的质量筛选可查找有人推荐、有人反馈问题、本人已评价或暂无评价的资料。同一份资料可以同时有人推荐和反馈问题。
+登录成员可以在[资料详情](http://127.0.0.1:46827/sources/transaction#quality)直接填写文字评价（最多 1000 字），也可以选择「推荐」「可参考」或「有问题」并选填理由。文字评价与飞书姓名一同显示在资料详情页。每个飞书账号对一份资料只有一票，可修改或撤回。目录中的质量筛选可查找有人推荐、有人反馈问题、本人已评价或暂无评价的资料。同一份资料可以同时有人推荐和反馈问题。
 
 资料库、各主题和「我的资料」的列表直接显示每份资料的浏览人数和最近三位浏览者，可展开查看完整名单。同一账号只计一人，单纯浏览列表不计入文章浏览。登录成员也可在详情查看浏览名单、新评价的飞书姓名、档位和所选理由。早期评价按原提示只计票，重新提交后才带姓名。修改后显示最新选择，撤回即移除。服务端使用登录身份和服务端时间，不向其他成员返回账号标识。
 

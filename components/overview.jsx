@@ -48,7 +48,7 @@ function Member({ person, period }) {
             {opens > 0 && <span>原文点击 {opens} 次</span>}
             {uploaded && <span>上传了这份资料</span>}
             {rating && <><span className="verdict" data-choice={rating.verdict}>
-              {verdicts.find(v => v.id === rating.verdict).label}
+              {verdicts.find(v => v.id === rating.verdict)?.label ?? "文字评价"}
             </span>{rating.reasons.join(" · ")}</>}
           </div>
         </div>

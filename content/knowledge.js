@@ -1,4 +1,5 @@
 import { mowerTitle, mowerPath, mowerHref, mowerParts } from "./mower.js";
+import { outline } from "./mower-studies.js";
 
 // Only include a study here once its question can be answered and checked.
 // A map location, a draft or a list of sources never publishes a study.
@@ -24,12 +25,11 @@ export const studies = [
   },
 ];
 
-export const publishedParts = [...new Set(studies.map(t => t.parentId))]
-  .map(id => mowerParts.find(part => part.id === id)).filter(Boolean);
 export const knowledge = [
   { id: "mower", name: mowerTitle, href: mowerPath, sources: [] },
-  ...publishedParts.map(part => ({ ...part, parentId: "mower", href: mowerHref(part) + "#reading" })),
+  ...mowerParts.map(part => ({ ...part, parentId: "mower", href: mowerHref(part) + "#reading" })),
   ...studies,
+  ...outline.map(node => ({ ...node, placeholder: true, sources: [] })),
 ];
 
 export const topicHref = (topic) => topic.href ?? "/guides/knowledge/" + topic.id;
@@ -39,8 +39,7 @@ export function visibleTopicIds(sources, topics = knowledge) {
   const live = new Set(sources.map((source) => source.id));
   const visible = new Set();
   for (const topic of topics) {
-    if (topic.href) continue;
-    if (topic.sources.length && !topic.sources.some(id => live.has(id))) continue;
+    if (!topic.href && topic.sources.length && !topic.sources.some(id => live.has(id))) continue;
     visible.add(topic.id);
     for (const parent of ancestors(topic, topics)) visible.add(parent.id);
   }

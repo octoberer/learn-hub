@@ -1,7 +1,7 @@
-import { SolutionEditor } from "../../../../components/solution-editor.jsx";
+import { SolutionLinkForm } from "../../../../components/solution-link.jsx";
 
-export const metadata = { title: "新建内部方案" };
+export const metadata = { title: "登记方案链接" };
 
-export default async function NewGuide({ searchParams }) {
-  return <SolutionEditor key="new" importing={(await searchParams).import === "1"} />;
+export default function NewGuide() {
+  return <SolutionLinkForm />;
 }

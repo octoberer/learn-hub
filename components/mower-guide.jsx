@@ -3,13 +3,13 @@
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { mowerHref, mowerPart, mowerPartsFor, mowerTitle } from "../content/mower.js";
-import { publishedParts, studies, topicHref } from "../content/knowledge.js";
+import { mowerHref, mowerNumber as number, mowerPart, mowerParts, mowerPartsFor, mowerTitle } from "../content/mower.js";
+import { hasSubtopics, studies } from "../content/knowledge.js";
 import { assignmentPath, caseKey, clock, initial, plans } from "../lib/assignment.js";
 import { topics } from "../content/topics.js";
 import { Icon } from "./icons.jsx";
 import { Bookmark } from "./guide-tabs.jsx";
-import { UnavailableTopic } from "./knowledge-path.jsx";
+import { TopicCard, TopicChildren } from "./knowledge-path.jsx";
 import { AssignmentField } from "./assignment-field.jsx";
 import { MowerField } from "./mower-field.jsx";
 import { SourceRow } from "./rows.jsx";
@@ -17,11 +17,12 @@ import "./mower.css";
 
 const choices = plans(initial);
 
-function AssignmentExample() {
+function AssignmentExample({ topic }) {
   const [pair, setPair] = useState(initial.pair);
   const plan = choices.find(p => p.pair === pair);
   const href = pair === initial.pair ? assignmentPath : assignmentPath + "?case=" + caseKey({ ...initial, pair });
-  return (
+  return <>
+    <TopicCard topic={topic} href={href} />
     <details className="dispatch-preview">
       <summary>试排两台车的作业区 <Icon name="down" size={14} /></summary>
       <div className="mower-example">
@@ -41,16 +42,13 @@ function AssignmentExample() {
         </div>
       </div>
     </details>
-  );
+  </>;
 }
 
 export function MowerGuide({ sources, visible, warning }) {
   const params = useSearchParams();
-  const current = studies.filter(t => visible.has(t.id));
-  const sections = publishedParts.filter(p => visible.has(p.id));
-  const requested = mowerPart(params.get("part"));
-  const part = sections.find(p => p.id === requested?.id);
-  const [highlight, setHighlight] = useState(null);
+  const part = mowerPart(params.get("part"));
+  const published = studies.filter(t => visible.has(t.id));
   const byId = new Map(sources.map(source => [source.id, source]));
   const readings = part ? part.sources.map(id => byId.get(id)).filter(Boolean) : [];
   const team = part ? sources.filter(source => source.uploaded && mowerPartsFor(source).includes(part)) : [];
@@ -91,64 +89,59 @@ export function MowerGuide({ sources, visible, warning }) {
       jumpToPart.current = narrow;
       window.history.pushState(null, "", mowerHref(next));
     } else if (narrow) showPart();
-    if (!narrow) map.current.scrollIntoView({ block: "start" });
+    if (!narrow) map.current.scrollIntoView({ block: "nearest" });
   }
 
-  if (requested && !part) return <UnavailableTopic />;
-
-  function node(topic, index) {
-    const section = sections.find(p => p.id === topic.parentId);
-    const selected = part === section;
-    return <li key={topic.id} onMouseEnter={() => setHighlight(topic)} onMouseLeave={() => setHighlight(null)}
-      onFocus={() => setHighlight(topic)} onBlur={() => setHighlight(null)}>
-      <Link className="map-question" href={topicHref(topic)} prefetch={false}>
-        <span className="map-number">{String(index + 1).padStart(2, "0")}</span>
-        <span><strong>{topic.question}</strong><small>{topic.preview}</small></span>
-        <Icon name="arrow" />
-      </Link>
-      {section && <a className="map-part" href={mowerHref(section)} onClick={event => choose(event, section)}
-        aria-current={selected ? "location" : undefined}>
-        <Icon name="book" size={14} />{section.name} · 查阅文章
-      </a>}
-    </li>;
+  function node(item) {
+    return <a key={item.id} href={mowerHref(item)} onClick={event => choose(event, item)}
+      aria-current={part === item ? "location" : undefined} aria-controls="reading">
+      <span className="map-number">{number(item)}</span>
+      <strong>{item.name}</strong>
+      <span className="map-prompt">{item.scope}</span>
+    </a>;
   }
 
-  const marker = current.find(t => t.id === highlight?.id) ?? current.find(t => t.parentId === part?.id) ?? current[0];
   const row = source => <SourceRow key={source.id} topics={topics} source={source} from={"?from=mower&part=" + part.id} />;
   return <article className="mower-guide">
     <header className="mower-intro">
       <div className="mower-title">
         <h1>{mowerTitle}</h1>
         <div className="mower-actions">
-          <span>{current.length} 个专题</span>
-          {!!current.length && <Bookmark slug="mower" />}
+          <span>{published.length} 篇已发布</span>
+          <Bookmark slug="mower" />
         </div>
       </div>
     </header>
     {warning && <p className="warning" role="alert">{warning}</p>}
-    {current.length ? <nav id="questions" className="mower-map" ref={map} aria-label="球场图专题" tabIndex={-1}>
-      <MowerField part={mowerPart(marker.parentId) ?? mowerPart("field")} number={String(current.indexOf(marker) + 1).padStart(2, "0")} />
-      <ol className="map-nodes">{current.map(node)}</ol>
-    </nav> : <p className="sol-empty">暂无已发布的专题。</p>}
-    {part && <section id="reading" ref={reading} tabIndex={-1} aria-labelledby="part-title">
-      <div className="part-summary">
-        <div className="part-title-row">
-          <h2 id="part-title" aria-live="polite" aria-atomic="true">{part.name}</h2>
-          <Bookmark slug={part.id} section={part.name} />
+    <nav id="questions" className="mower-map" ref={map} aria-label="球场图专题" tabIndex={-1}>
+      <div className="map-nodes">{mowerParts.slice(0, 6).map(node)}</div>
+      <MowerField part={part} number={part && number(part)} />
+      <div className="map-nodes">{mowerParts.slice(6).map(node)}</div>
+    </nav>
+    <section id="reading" ref={reading} tabIndex={-1} aria-labelledby="part-title">
+      {part ? <>
+        <div className="part-summary">
+          <div className="part-title-row">
+            <h2 id="part-title" aria-live="polite" aria-atomic="true"><span className="part-heading">{number(part)}</span>{part.name}</h2>
+            <Bookmark slug={part.id} section={part.name} />
+          </div>
         </div>
-        <p>{part.summary}</p>
-      </div>
-      {part.id === "fleet" && current.some(t => t.id === "assignment") && <AssignmentExample />}
-      {readings.length + team.length > 0 && <details open key={part.id} ref={references} id="references" className="part-sources">
-        <summary><Icon name="book" /> 查阅文章 <span className="counter">{readings.length + team.length}</span>
-          <Icon name="down" size={16} />
-        </summary>
-        {readings.length > 0 && <ul className="source-list">{readings.map(row)}</ul>}
-        {team.length > 0 && <>
-          <h3>成员补充的资料</h3>
-          <ul className="source-list">{team.map(row)}</ul>
-        </>}
-      </details>}
-    </section>}
+        <TopicChildren topic={part} visible={visible} heading="h3"
+          renderItem={t => t.id === "assignment" ? <AssignmentExample topic={t} /> : null} />
+        {hasSubtopics(part) && readings.length + team.length > 0 && <details key={part.id} ref={references} id="references" className="part-sources">
+          <summary><Icon name="book" /> 查阅文章 <span className="counter">{readings.length + team.length}</span>
+            <Icon name="down" size={16} />
+          </summary>
+          {readings.length > 0 && <ul className="source-list">{readings.map(row)}</ul>}
+          {team.length > 0 && <>
+            <h3>成员补充的资料</h3>
+            <ul className="source-list">{team.map(row)}</ul>
+          </>}
+        </details>}
+      </> : <>
+        <h2 id="part-title">已发布</h2>
+        <div className="published-questions">{published.map(t => <TopicCard key={t.id} topic={t} />)}</div>
+      </>}
+    </section>
   </article>;
 }

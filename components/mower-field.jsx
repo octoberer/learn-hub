@@ -32,7 +32,7 @@ export function Tree({ x, y, scale = 1 }) {
 }
 
 export function MowerField({ part, number }) {
-  const [x, y] = targets[part.id];
+  const [x, y] = targets[part?.id] ?? [];
   return <svg className="mower-field" viewBox="0 0 560 280" aria-hidden="true">
     <defs>
       <pattern id="mown" width="64" height="66" patternUnits="userSpaceOnUse" patternTransform="rotate(-12)">
@@ -83,11 +83,11 @@ export function MowerField({ part, number }) {
     <path d="M308 142 353 107Q368 135 359 160Z" fill="#67beef" opacity=".4" />
     <path d="M330 125q10 12 5 27m4-34q12 17 7 37" stroke="#458ac5" strokeWidth="1.8" fill="none" />
     <Robot x={281} y={145} angle={-10} /><Robot x={423} y={197} angle={175} scale={0.61} paint="#94bcff" />
-    <g transform={`translate(${x} ${y})`}>
+    {part && <g transform={`translate(${x} ${y})`}>
       <circle r="24" stroke="#0969da" strokeWidth="2" fill="#0969da" fillOpacity=".09" />
       <path d="M0-24v-12" stroke="#0969da" strokeWidth="2" />
       <circle cy="-41" r="14" fill="#0969da" stroke="#fff" strokeWidth="2" />
       <text y="-37" textAnchor="middle" fill="white" fontWeight="600" fontSize="12">{number}</text>
-    </g>
+    </g>}
   </svg>;
 }

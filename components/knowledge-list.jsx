@@ -8,7 +8,7 @@ import { Search } from "./solution-list.jsx";
 import "./knowledge.css";
 
 function Entry({ item, searching, current, path }) {
-  const [expanded, setExpanded] = useState(() => path?.includes(item.id) ?? true);
+  const [expanded, setExpanded] = useState(() => path?.includes(item.id) ?? item.children.some(child => child.question));
   const folder = item.children.length > 0;
   const open = searching || expanded;
   return (
@@ -27,9 +27,9 @@ function Entry({ item, searching, current, path }) {
           <span className={folder ? "tree-folder" : "tree-file"}>
             <Icon name={folder ? "folder" : "file"} filled={folder} />
           </span>
-          <strong>{item.name}</strong>
+          <strong className={item.placeholder ? "sol-muted" : undefined}>{item.name}</strong>
           {!current && <>
-            <span className="tree-description">{item.question ?? item.scope}</span>
+            <span className="tree-description">{item.placeholder ? "暂无正文" : item.question ?? item.scope}</span>
             {folder && <span className="counter">{item.children.length}</span>}
           </>}
         </Link>
