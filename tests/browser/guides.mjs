@@ -246,15 +246,32 @@ async function checkMapSections(page) {
       await page.getByRole("heading", { name: study.name, exact: true }).waitFor();
       assert.equal(page.url(), origin + topicHref(study));
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), page.viewportSize().width);
+      assert.equal(await page.locator(".sol-course, #references, .dispatch-references").count(), 0);
+      assert.doesNotMatch(await page.locator(".guides").innerText(), /查阅文章|关联文章|相关文章/);
+      const refs = page.locator(".study-evidence");
+      if (study.id === "charging" || study.id === "feedback") {
+        assert.equal(await page.locator(".event-result .study-evidence").count(), 1);
+      } else {
+        const ids = await refs.evaluateAll(nodes => nodes.map(n => n.id.slice(4)));
+        assert.deepEqual(ids.sort(), [...study.sources].sort());
+      }
       if (study.example) assert.equal(await page.locator(".part-example dt").count(), study.example.length);
       if (study.id === "crew-time") await page.locator(".field-case").getByText(/20 个工时/).waitFor();
       if (study.id === "cutting") {
         await page.getByText(/从电池到刀片/).waitFor();
+        assert.deepEqual(await page.locator(".part-example dd details").evaluateAll(nodes => nodes.map(n => n.id)),
+          ["ref-mower-blocks", "ref-motor", "ref-blade-disc"]);
         await shot(page, "动力传递手机");
+        await page.locator("#ref-motor summary").click();
+        await page.locator("#ref-motor").getByText(/速度控制器与扭矩控制环/).waitFor();
+        assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 390);
+        await shot(page, "电机调速依据");
+        await page.locator("#ref-motor summary").click();
         await page.setViewportSize({ width: 1320, height: 970 });
         await shot(page, "动力传递");
         const article = page.locator("#ref-blade-disc");
         await article.locator("summary").click();
+        await shot(page, "刀盘依据");
         await article.getByRole("link").click();
         await page.getByRole("link", { name: "返回 专题 · " + study.name }).click();
         await article.getByRole("link").waitFor();
@@ -358,12 +375,18 @@ async function checkKnowledgeTree(page) {
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), page.viewportSize().width);
     await shot(page, name);
     await checkEvents(page, id);
-    const second = page.locator(".sol-course details").nth(1);
+    await click(page, id === "charging" ? "对接后无反馈" : "旧进度晚到");
+    const second = page.locator(".event-result .study-evidence");
+    assert.equal(await second.getAttribute("id"), id === "charging" ? "ref-charging-dock" : "ref-ordering");
+    const previous = await page.locator(".event-result [role=status]").innerText();
     await second.locator("summary").click();
     await second.getByRole("link").click();
     await page.getByRole("link", { name: "返回 专题 · " + name }).click();
     await second.getByRole("link").waitFor();
     assert.equal(await second.evaluate((el) => el.open), true);
+    assert.equal(await page.locator(".event-result [role=status]").innerText(), previous);
+    await page.locator(".event-log button").first().click();
+    assert.equal(await second.getAttribute("id"), id === "charging" ? "ref-rmf-reservation" : "ref-delivery-receipt");
     await nav.getByRole("link", { name: section }).click();
     await page.locator(".map-nodes a[href$='?part=" + part + "'][aria-current]").waitFor();
     const entry = page.locator("#reading .topic-card").filter({ hasText: name });
@@ -475,7 +498,10 @@ async function test() {
   await click(author, "重置");
   const choices = lab.locator(".dispatch-choices button");
   assert.deepEqual(await lab.locator(".dispatch-time b").allTextContents(), ["07:59", "08:14", "08:18"]);
-  assert.equal(await author.locator("#references .source-row").count(), 3);
+  assert.equal(await author.locator(".dispatch-reading .study-evidence").count(), 3);
+  assert.equal(await author.locator(".dispatch-method #ref-assignment").count(), 1);
+  assert.equal(await author.locator(".dispatch-analysis #ref-routes").count(), 1);
+  assert.equal(await author.locator(".dispatch-calc #ref-windows").count(), 1);
   await shot(author, "分工专题");
   for (const width of [1024, 820, 735, 640, 390, 360, 320]) {
     await author.setViewportSize({ width, height: 844 });
@@ -497,9 +523,11 @@ async function test() {
   await eta.getByText("07:54").waitFor();
   await author.reload();
   await eta.getByText("07:54").waitFor();
-  await author.locator("#references .row-title a").first().click();
+  await author.locator("#ref-windows summary").click();
+  await author.locator("#ref-windows").getByRole("link").click();
   await author.getByRole("link", { name: /返回 专题 · 多车任务分配与时间窗/ }).click();
   await eta.getByText("07:54").waitFor();
+  await author.locator("#ref-windows[open]").waitFor();
   await click(author, "重置");
   await author.getByRole("link", { name: "Fleet 调度", exact: true }).click();
   await child.waitFor();

@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { sources, topics } from "../content/library.js";
 import { mowerSources } from "../content/mower-sources.js";
-import { ancestors, knowledge, topicHref, topicTree, visibleTopicIds } from "../content/knowledge.js";
+import { ancestors, hasSubtopics, knowledge, topicHref, topicTree, visibleTopicIds } from "../content/knowledge.js";
 import { mowerHref, mowerPart, mowerParts, mowerPartsFor, mowerPath, mowerSourceIds } from "../content/mower.js";
 import { connections, filterSources, relationTypes } from "../lib/library.js";
 import { safeReturnPath } from "../lib/paths.js";
@@ -44,6 +44,36 @@ test("a nested topic remains reachable even when the broader topic has lost its 
     { id: "hidden", parentId: "middle", sources: ["retired"] },
   ];
   assert.deepEqual(visibleTopicIds([{ id: "live" }], branch), new Set(["root", "middle", "visible"]));
+});
+
+test("article lists follow containment alone, including when a study is subdivided later", () => {
+  for (const part of mowerParts) assert.equal(hasSubtopics(part), true);
+  const current = knowledge.find(t => t.id === "cutting");
+  const future = { id: "cutting-height", parentId: "cutting", sources: [] };
+  assert.ok(current.sources.length > 0);
+  assert.equal(hasSubtopics(current), false);
+  assert.equal(hasSubtopics(current, [...knowledge, future]), true);
+  assert.equal(hasSubtopics(future, [...knowledge, future]), false);
+});
+
+test("study evidence covers each cited source and follows the event being demonstrated", () => {
+  for (const study of knowledge.filter(t => !hasSubtopics(t))) {
+    assert.equal(new Set(study.sources).size, study.sources.length);
+    for (const id of study.sources) {
+      const source = sources.find(s => s.id === id);
+      assert.ok(source?.section && source?.label && source?.publisher, id);
+    }
+  }
+  for (const [id, scenarios] of [
+    ["charging", [chargingSteps(true), chargingSteps(false)]],
+    ["feedback", ["current", "stale", "other"].map(feedbackSteps)],
+  ]) {
+    const topic = knowledge.find(t => t.id === id);
+    for (const steps of scenarios) {
+      const refs = [topic.leadSource, ...steps.map(step => step.source)].filter(Boolean);
+      assert.deepEqual(new Set(refs), new Set(topic.sources));
+    }
+  }
 });
 
 test("topics have one path, and search preserves all levels without unrelated peers", () => {

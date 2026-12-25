@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { mowerHref, mowerNumber as number, mowerPart, mowerParts, mowerPartsFor, mowerSourceIds, mowerTitle } from "../content/mower.js";
-import { knowledge } from "../content/knowledge.js";
+import { hasSubtopics, knowledge } from "../content/knowledge.js";
 import { assignmentPath, caseKey, clock, initial, plans } from "../lib/assignment.js";
 import { topics } from "../content/topics.js";
 import { Icon } from "./icons.jsx";
@@ -130,7 +130,7 @@ export function MowerGuide({ sources, visible, warning }) {
       </div>
       <TopicChildren topic={part} visible={visible} heading="h3"
         renderItem={t => t.id === "assignment" ? <AssignmentExample topic={t} /> : null} />
-      {readings.length + team.length > 0 && <details key={part.id} ref={references} id="references" className="part-sources">
+      {hasSubtopics(part) && readings.length + team.length > 0 && <details key={part.id} ref={references} id="references" className="part-sources">
         <summary><Icon name="book" /> 查阅文章 <span className="counter">{readings.length + team.length}</span>
           <Icon name="down" size={16} />
         </summary>

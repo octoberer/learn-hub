@@ -2,10 +2,9 @@
 
 import { usePathname, useSearchParams } from "next/navigation";
 import { AssignmentField } from "./assignment-field.jsx";
-import { topics } from "../content/topics.js";
+import { StudyEvidence } from "./study-evidence.jsx";
 import { caseKey, clock, initial, limits, plans, readCase, step, transfer, zones } from "../lib/assignment.js";
 import { Icon } from "./icons.jsx";
-import { SourceRow } from "./rows.jsx";
 
 const status = (n) => (n === 0 ? "准时" : n > 0 ? "提前 " + n + " 分钟" : "超时 " + -n + " 分钟");
 const num = (i) => "0" + (i + 1);
@@ -85,7 +84,7 @@ function Timeline({ plan, data }) {
   );
 }
 
-function Comparison({ choices, selected, change }) {
+function Comparison({ choices, selected, change, cite }) {
   const fastest = [...choices].sort((a, b) => a.finish - b.finish || a.drive - b.drive)[0];
   const shortest = [...choices].sort((a, b) => a.drive - b.drive)[0];
   const possible = choices.filter((c) => c.slack >= 0);
@@ -122,6 +121,7 @@ function Comparison({ choices, selected, change }) {
           </>
         )}
       </p>
+      {cite("routes")}
       <div className="dispatch-calc">
         <div className="dispatch-calc-head">
           <h3>{label(selected)} · 回站时间怎么算？</h3>
@@ -147,13 +147,15 @@ function Comparison({ choices, selected, change }) {
             ? "两台车同时回站。"
             : (a.elapsed > b.elapsed ? "1" : "2") + " 号车晚回站 " + delay + " 分钟，决定了交场时间。"}
           从 07:00 起算，{selected.finish} 分钟后是 {clock(selected.finish)}。
+          这里把球场开放时间作为两台车回站的共同截止时间。原文的时间窗则限定车辆到达各地点的时段。
         </p>
+        {cite("windows")}
       </div>
     </section>
   );
 }
 
-function Assumptions({ selected }) {
+function Assumptions({ selected, cite }) {
   const routes = selected.runs.map((r) => ["R", ...r.stops, "R"].join(""));
   return (
     <aside className="dispatch-method">
@@ -188,6 +190,8 @@ function Assumptions({ selected }) {
       <p>
         两车效率相同，往返用时相等，每台车至少割一区，地块不可拆分。交换车号或反向行驶不改变用时，因此只需比较三种分工。
       </p>
+      <p>原文按执行者和任务配对计算成本。本例允许一台车连续割两区，还要加上两区之间的转场用时。</p>
+      {cite("assignment")}
       <p>教学数据，未计入充电和避让等待。</p>
     </aside>
   );
@@ -197,6 +201,9 @@ export function AssignmentLab({ sources }) {
   const params = useSearchParams();
   const path = usePathname();
   const data = readCase(params.get("case")) ?? initial;
+  const cite = id => (
+    <StudyEvidence guide="assignment" source={sources[id]} selected={params.get("ref")} state={"&case=" + caseKey(data)} />
+  );
   const choices = plans(data);
   const selected = choices.find((c) => c.pair === data.pair);
   function change(fields) {
@@ -249,27 +256,8 @@ export function AssignmentLab({ sources }) {
         <Controls data={data} change={change} />
       </section>
       <div className="dispatch-reading">
-        <Comparison choices={choices} selected={selected} change={change} />
-        <Assumptions selected={selected} />
-        <section className="dispatch-references" id="references">
-          <h2>
-            <Icon name="book" />
-            查阅文章 <span className="counter">{sources.length}</span>
-          </h2>
-          <p>
-            先看分配成本，再看车队总路程与最长路线的区别。读到时间窗时，留意原文约束的是到达时间，这里要求两台车都已回站。
-          </p>
-          <ul className="source-list">
-            {sources.map((source) => (
-              <SourceRow
-                key={source.id}
-                source={source}
-                topics={topics}
-                from={"?from=assignment&case=" + caseKey(data)}
-              />
-            ))}
-          </ul>
-        </section>
+        <Comparison choices={choices} selected={selected} change={change} cite={cite} />
+        <Assumptions selected={selected} cite={cite} />
       </div>
     </>
   );

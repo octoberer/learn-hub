@@ -2,7 +2,7 @@
 .dispatch {font-variant-numeric:tabular-nums;}
 .dispatch-choices h2, .dispatch-choices button, .dispatch-time, .dispatch-pair,
 .eta, .run-caption, .run-key, .run-key span, .dispatch-controls, .time-control, .time-control div,
-.dispatch-reset, .dispatch-calc-head, .dispatch-equation, .dispatch-equation div, .dispatch-references h2 {
+.dispatch-reset, .dispatch-calc-head, .dispatch-equation, .dispatch-equation div {
   display:flex;align-items:center;gap:8px;
 }
 .dispatch header p,.dispatch-reading p {line-height:1.8;color:var(--muted);margin-top:7px;}
@@ -63,14 +63,14 @@
 .dispatch-analysis h2 {font-size:20px;}
 .dispatch-calc {margin-top:19px;}
 .dispatch-calc-head {justify-content:space-between;margin-bottom:7px;}
-.dispatch-calc-head h3,.dispatch-method h3,.dispatch-references h2 {font-size:15px;}
+.dispatch-calc-head h3,.dispatch-method h3 {font-size:15px;}
 .dispatch-equation {border-top:1px solid var(--hairline);font-size:13px;padding:12px 0;gap:18px;}
 .dispatch-equation strong,.dispatch-equation b {flex:none;}
 .dispatch-equation b {margin-left:auto;font-weight:600;}
 .dispatch-equation div {gap:10px;flex-wrap:wrap;}
 .dispatch-equation div span+span::before {content:"→";margin-right:10px;color:#748493;}
-.dispatch-calc p {font-size:13px;border-top:1px solid var(--hairline);margin-top:0;padding-top:10px;}
-.dispatch-method {grid-area:1 / 2 / 3 / 3;border-left:1px solid var(--hairline);padding-left:22px;}
+.dispatch-calc > p {font-size:13px;border-top:1px solid var(--hairline);margin-top:0;padding-top:10px;}
+.dispatch-method {grid-column:2;border-left:1px solid var(--hairline);padding-left:22px;}
 .dispatch-method small {margin-left:5px;}
 .dispatch-method table {width:100%;border-collapse:collapse;text-align:center;margin:12px 0;font-size:13px;}
 .dispatch-method :is(th,td) {width:20%;border:1px solid var(--hairline);padding:5px;}
@@ -78,8 +78,6 @@
 .dispatch-method td[data-run="0"] {background:#fff4da;color:#8d4b08;font-weight:600;}
 .dispatch-method td[data-run="1"] {background:#e8f3ff;color:#0550ae;font-weight:600;}
 .dispatch-method p {font-size:13px;}
-.dispatch-references p {margin-bottom:12px;}
-.dispatch-references .icon {color:var(--muted);}
 @media(max-width:1080px){
   .dispatch-scenario {padding:12px;gap:4px;grid-template-columns:192px minmax(0,1fr) 215px;}
   .dispatch-result {padding:12px;}

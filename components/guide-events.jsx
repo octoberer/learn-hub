@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { chargingSteps, feedbackSteps } from "../lib/guide-events.js";
 import { Robot, Tree } from "./mower-field.jsx";
+import { StudyEvidence } from "./study-evidence.jsx";
 import { Icon } from "./icons.jsx";
 import "./guide-events.css";
 
@@ -68,12 +69,17 @@ function Receipt({ frame }) {
   </div>;
 }
 
-export function GuideEvents({ id }) {
+export function GuideEvents({ id, sources, selected, mode: requestedMode, step: requestedStep }) {
   const charging = id === "charging";
   const choices = scenarios[id];
-  const [mode, setMode] = useState(choices[0][0]);
-  const [step, setStep] = useState(charging ? 3 : 2);
+  const [mode, setMode] = useState(choices.find(([value]) => value === requestedMode)?.[0] ?? choices[0][0]);
   const steps = charging ? chargingSteps(mode === "missing") : feedbackSteps(mode);
+  const [step, setStep] = useState(() => {
+    const target = steps.findIndex((s, i) => s.source === selected && String(i) === requestedStep);
+    if (target >= 0) return target;
+    const first = steps.findIndex(s => s.source === selected);
+    return first >= 0 ? first : charging ? 3 : 2;
+  });
   const frame = steps[step];
   return (
     <section className="event-lab" aria-label={charging ? "共享充电位演示" : "任务反馈演示"}>
@@ -95,10 +101,14 @@ export function GuideEvents({ id }) {
           </button>)}
         </div>
       </div>
-      <div className="event-result" role="status" aria-live="polite">
-        <strong data-warning={!!frame.warning}>{charging ? "R 站当前分给 " + frame.owner + " 号车" :
-          "App 显示「" + frame.state + "」" + (frame.percent ? " " + frame.percent + "%" : "")}</strong>
-        <p>{frame.why}</p>
+      <div className="event-result">
+        <div role="status" aria-live="polite">
+          <strong data-warning={!!frame.warning}>{charging ? "R 站当前分给 " + frame.owner + " 号车" :
+            "App 显示「" + frame.state + "」" + (frame.percent ? " " + frame.percent + "%" : "")}</strong>
+          <p>{frame.why}</p>
+        </div>
+        <StudyEvidence key={frame.source} source={sources[frame.source]} guide={id} selected={selected}
+          state={"&scenario=" + mode + "&step=" + step} />
       </div>
     </section>
   );

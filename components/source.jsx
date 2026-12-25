@@ -52,11 +52,16 @@ export function Source({ source, topics, related, options }) {
   const guide = params.get("from") === "mower" && mowerPart(params.get("part"));
   const assignment = params.get("from") === "assignment";
   const subtopic = params.get("from") === "knowledge" && knowledge.find(t => t.id === params.get("guide"));
-  const reference = subtopic && subtopic.sources.includes(source.id) ? "?ref=" + source.id + "#ref-" + source.id : "";
+  const originParams = new URLSearchParams({ ref: source.id });
+  if (subtopic?.id === "charging" || subtopic?.id === "feedback") {
+    for (const field of ["scenario", "step"]) if (params.has(field)) originParams.set(field, params.get(field));
+  }
+  const reference = subtopic && subtopic.sources.includes(source.id) ? "?" + originParams + "#ref-" + source.id : "";
   const example = readCase(params.get("case")) ? "?case=" + params.get("case") : "";
   const parts = mowerPartsFor(source);
   const back = subtopic ? "/guides/knowledge/" + subtopic.id + reference :
-    assignment ? assignmentPath + example + "#references" : guide ? mowerHref(guide) + "#references" :
+    assignment ? assignmentPath + (example ? example + "&" : "?") + "ref=" + source.id + "#ref-" + source.id :
+    guide ? mowerHref(guide) + "#references" :
     overview ? "/overview" + suffix : (personal ? "/saved" : topicPath(origin?.id)) + suffix;
   const parent = subtopic ? "专题 · " + subtopic.name : assignment ? "专题 · 多车任务分配与时间窗" :
     guide ? "专题 · " + guide.name : overview ? "使用概览" : personal ? "我的资料" : origin?.name || "全部资料";
