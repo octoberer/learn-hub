@@ -7,14 +7,17 @@ import { Bookmark } from "../../../../../components/guide-tabs.jsx";
 import { AssignmentLab } from "../../../../../components/assignment-lab.jsx";
 import { GuideEvents } from "../../../../../components/guide-events.jsx";
 import { KnowledgePath, TopicChildren } from "../../../../../components/knowledge-path.jsx";
-import { StudyEvidence } from "../../../../../components/study-evidence.jsx";
+import { StudyLink, StudyText } from "../../../../../components/study-text.jsx";
 import "../../../../../components/assignment.css";
 
-function StudyExample({ topic, sources, cite }) {
+function StudyExample({ topic, report, sources }) {
   if (topic.example) return (
     <dl className="part-example" aria-label="示例">
-      {topic.example.map(([title, text, source]) => (
-        <div key={title}><dt>{title}</dt><dd>{text}{cite(source)}</dd></div>
+      {topic.example.map(([title, text]) => (
+        <div key={title}>
+          <dt>{title}</dt>
+          <dd><StudyText text={text} sources={sources} guide={topic.id} /></dd>
+        </div>
       ))}
     </dl>
   );
@@ -26,17 +29,14 @@ function StudyExample({ topic, sources, cite }) {
           <th scope="row">{name}</th>{values.map((text, i) => <td key={topic.matrix[0][i + 1]}>{text}</td>)}
         </tr>)}</tbody>
       </table>
-      <p className="matrix-path">{topic.matrixNote}</p>
-      {cite(topic.matrixSource)}
+      <p><StudyText text={topic.matrixNote} sources={sources} guide={topic.id} /></p>
     </>
   );
-  const report = sources[topic.reportSource];
   return report ? (
-    <div className="field-case">
-      <strong>球场现场记录</strong>
-      <p>{report.context} 这组数据包含度假区，不能直接推算单个球场高草区能节省多少人力。</p>
-      {cite(topic.reportSource)}
-    </div>
+    <p className="field-case">
+      据<StudyLink source={sources[report.id]} guide={topic.id}>球场现场走访记录</StudyLink>，
+      {report.context} 这组数据包含度假区，不能直接推算单个球场高草区能节省多少人力。
+    </p>
   ) : null;
 }
 
@@ -78,28 +78,29 @@ export default async function Topic({ params, searchParams }) {
   const items = topic.sources.map((id) => data.sources.find((s) => s.id === id)).filter(Boolean);
   const { ref, scenario, step } = await searchParams;
   const parent = hasSubtopics(topic);
-  const sources = Object.fromEntries(items.map((s) => [s.id, s]));
-  const evidence = parent ? {} : sources;
-  const cite = id => id && <StudyEvidence guide={slug} source={evidence[id]} selected={ref} />;
+  const links = parent ? {} : Object.fromEntries(items.map(({ id, title, publisher }) => [
+    id, { id, title, publisher, returned: ref === id },
+  ]));
   const interactive = slug === "charging" || slug === "feedback";
   const dispatch = slug === "assignment";
   return (
-    <article className={dispatch ? "dispatch" : "study-page"}>
+    <article className={dispatch ? "dispatch" : interactive ? "study-page" : "study-page study-article"}>
       <header>
         <KnowledgePath topic={topic}>{!!items.length && <Bookmark slug={slug} />}</KnowledgePath>
         <h1>{topic.name}</h1>
-        <p className="event-lead"><strong>{topic.question}</strong>{topic.lead}</p>
-        {cite(topic.leadSource)}
+        <p className="event-lead">
+          <strong>{topic.question}</strong>
+          <StudyText text={topic.lead} sources={links} guide={slug} />
+        </p>
       </header>
       {data.warning && <p className="warning">{data.warning}</p>}
-      <StudyExample topic={topic} sources={sources} cite={cite} />
-      {interactive && <GuideEvents key={slug} id={slug} sources={evidence} selected={ref} mode={scenario} step={step} />}
-      {dispatch && <AssignmentLab sources={evidence} />}
-      {topic.takeaway && <aside className="study-note">
-        <h2>{interactive ? "示例的适用范围" : "阅读提示"}</h2>
-        <p>{topic.takeaway}</p>
-        {cite(topic.takeawaySource)}
-      </aside>}
+      {topic.paragraphs?.map((text, i) => (
+        <p key={i}><StudyText text={text} sources={links} guide={slug} /></p>
+      ))}
+      <StudyExample topic={topic} report={items.find(s => s.id === topic.reportSource)} sources={links} />
+      {interactive && <GuideEvents key={slug} id={slug} sources={links} selected={ref} mode={scenario} step={step} />}
+      {dispatch && <AssignmentLab sources={links} />}
+      {topic.takeaway && <p><StudyText text={topic.takeaway} sources={links} guide={slug} /></p>}
       <TopicChildren topic={topic} visible={visibleTopicIds(data.sources)} />
       {parent && <TopicArticles topic={topic} items={items} selected={ref} />}
     </article>

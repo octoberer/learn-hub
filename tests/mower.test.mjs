@@ -7,6 +7,7 @@ import { mowerHref, mowerPart, mowerParts, mowerPartsFor, mowerPath, mowerSource
 import { connections, filterSources, relationTypes } from "../lib/library.js";
 import { safeReturnPath } from "../lib/paths.js";
 import { resolveCatalog } from "../lib/documents.js";
+import { studyPlainText, studyRuns, studySourceIds } from "../lib/study-text.js";
 import { chargingSteps, feedbackSteps } from "../lib/guide-events.js";
 
 test("map sections describe a scope independent of their children and direct articles", () => {
@@ -56,7 +57,18 @@ test("article lists follow containment alone, including when a study is subdivid
   assert.equal(hasSubtopics(future, [...knowledge, future]), false);
 });
 
-test("study evidence covers each cited source and follows the event being demonstrated", () => {
+test("catalog links wrap the intended words without interrupting the sentence", () => {
+  const sentence = "从[电池](/sources/battery-pack)到[刀盘](/sources/blade-disc)，电能如何传递？";
+  assert.deepEqual(studyRuns(sentence), [
+    { text: "从" }, { sourceId: "battery-pack", text: "电池" }, { text: "到" },
+    { sourceId: "blade-disc", text: "刀盘" }, { text: "，电能如何传递？" },
+  ]);
+  assert.equal(studyPlainText(sentence), "从电池到刀盘，电能如何传递？");
+  assert.deepEqual(studySourceIds(sentence, sentence), ["battery-pack", "blade-disc"]);
+  assert.deepEqual(studySourceIds("其他文字", "[其他站点](https://example.com/)", "[跳转](/sources/../)"), []);
+});
+
+test("inline links cover each source and follow the event being demonstrated", () => {
   for (const study of knowledge.filter(t => !hasSubtopics(t))) {
     assert.equal(new Set(study.sources).size, study.sources.length);
     for (const id of study.sources) {
@@ -70,7 +82,8 @@ test("study evidence covers each cited source and follows the event being demons
   ]) {
     const topic = knowledge.find(t => t.id === id);
     for (const steps of scenarios) {
-      const refs = [topic.leadSource, ...steps.map(step => step.source)].filter(Boolean);
+      for (const step of steps) assert.equal(studySourceIds(step.why).length, 1, step.event);
+      const refs = studySourceIds(topic.lead, ...steps.map(step => step.why));
       assert.deepEqual(new Set(refs), new Set(topic.sources));
     }
   }

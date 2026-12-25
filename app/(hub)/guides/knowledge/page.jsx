@@ -1,4 +1,5 @@
 import { catalog } from "../../../../lib/catalog.js";
+import { studyPlainText } from "../../../../lib/study-text.js";
 import { KnowledgeList } from "../../../../components/knowledge-list.jsx";
 import { knowledge, topicHref, visibleTopicIds } from "../../../../content/knowledge.js";
 
@@ -17,7 +18,7 @@ export default async function Knowledge() {
       href: topicHref(t),
       available: visible.has(t.id),
       keywords: [
-        t.scope, t.summary, t.preview, t.lead,
+        t.scope, t.summary, t.preview, t.lead && studyPlainText(t.lead),
         ...sources.map((s) => [s.publisher, s.title, s.question].join(" ")),
       ].join(" "),
     };

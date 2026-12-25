@@ -2,7 +2,7 @@
 
 import { usePathname, useSearchParams } from "next/navigation";
 import { AssignmentField } from "./assignment-field.jsx";
-import { StudyEvidence } from "./study-evidence.jsx";
+import { StudyLink } from "./study-text.jsx";
 import { caseKey, clock, initial, limits, plans, readCase, step, transfer, zones } from "../lib/assignment.js";
 import { Icon } from "./icons.jsx";
 
@@ -105,6 +105,7 @@ function Comparison({ choices, selected, change, cite }) {
               : possible.map(label).join("、") + " 能按时交场"}
       </h2>
       <p>
+        比较{cite("routes", "两台车的路线用时")}，取较晚的回站时刻作为交场时间。
         让 1 号车依次割 {fastest.pair[0]}、{fastest.pair[1]} 两区，2 号车单独割 {fastest.solo} 区，最早{" "}
         {clock(fastest.finish)} 交场。
         {conflict ? (
@@ -121,7 +122,6 @@ function Comparison({ choices, selected, change, cite }) {
           </>
         )}
       </p>
-      {cite("routes")}
       <div className="dispatch-calc">
         <div className="dispatch-calc-head">
           <h3>{label(selected)} · 回站时间怎么算？</h3>
@@ -147,9 +147,8 @@ function Comparison({ choices, selected, change, cite }) {
             ? "两台车同时回站。"
             : (a.elapsed > b.elapsed ? "1" : "2") + " 号车晚回站 " + delay + " 分钟，决定了交场时间。"}
           从 07:00 起算，{selected.finish} 分钟后是 {clock(selected.finish)}。
-          这里把球场开放时间作为两台车回站的共同截止时间。原文的时间窗则限定车辆到达各地点的时段。
+          规划车辆路线时，可以用{cite("windows", "时间窗")}限定车辆到达各地点的时段。这里把球场开放时间作为两台车回站的共同截止时间。
         </p>
-        {cite("windows")}
       </div>
     </section>
   );
@@ -190,8 +189,7 @@ function Assumptions({ selected, cite }) {
       <p>
         两车效率相同，往返用时相等，每台车至少割一区，地块不可拆分。交换车号或反向行驶不改变用时，因此只需比较三种分工。
       </p>
-      <p>原文按执行者和任务配对计算成本。本例允许一台车连续割两区，还要加上两区之间的转场用时。</p>
-      {cite("assignment")}
+      <p>分配地块时，可以先{cite("assignment", "按车辆与地块的配对计算成本")}。一台车连续割两区，还要加上两区之间的转场用时。</p>
       <p>教学数据，未计入充电和避让等待。</p>
     </aside>
   );
@@ -201,8 +199,8 @@ export function AssignmentLab({ sources }) {
   const params = useSearchParams();
   const path = usePathname();
   const data = readCase(params.get("case")) ?? initial;
-  const cite = id => (
-    <StudyEvidence guide="assignment" source={sources[id]} selected={params.get("ref")} state={"&case=" + caseKey(data)} />
+  const cite = (id, text) => (
+    <StudyLink guide="assignment" source={sources[id]} state={{ case: caseKey(data) }}>{text}</StudyLink>
   );
   const choices = plans(data);
   const selected = choices.find((c) => c.pair === data.pair);

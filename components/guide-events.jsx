@@ -3,7 +3,8 @@
 import { useState } from "react";
 import { chargingSteps, feedbackSteps } from "../lib/guide-events.js";
 import { Robot, Tree } from "./mower-field.jsx";
-import { StudyEvidence } from "./study-evidence.jsx";
+import { studySourceIds } from "../lib/study-text.js";
+import { StudyText } from "./study-text.jsx";
 import { Icon } from "./icons.jsx";
 import "./guide-events.css";
 
@@ -75,9 +76,10 @@ export function GuideEvents({ id, sources, selected, mode: requestedMode, step: 
   const [mode, setMode] = useState(choices.find(([value]) => value === requestedMode)?.[0] ?? choices[0][0]);
   const steps = charging ? chargingSteps(mode === "missing") : feedbackSteps(mode);
   const [step, setStep] = useState(() => {
-    const target = steps.findIndex((s, i) => s.source === selected && String(i) === requestedStep);
+    const matches = s => studySourceIds(s.why).includes(selected);
+    const target = steps.findIndex((s, i) => matches(s) && String(i) === requestedStep);
     if (target >= 0) return target;
-    const first = steps.findIndex(s => s.source === selected);
+    const first = steps.findIndex(matches);
     return first >= 0 ? first : charging ? 3 : 2;
   });
   const frame = steps[step];
@@ -105,10 +107,8 @@ export function GuideEvents({ id, sources, selected, mode: requestedMode, step: 
         <div role="status" aria-live="polite">
           <strong data-warning={!!frame.warning}>{charging ? "R 站当前分给 " + frame.owner + " 号车" :
             "App 显示「" + frame.state + "」" + (frame.percent ? " " + frame.percent + "%" : "")}</strong>
-          <p>{frame.why}</p>
+          <p><StudyText text={frame.why} sources={sources} guide={id} state={{ scenario: mode, step }} /></p>
         </div>
-        <StudyEvidence key={frame.source} source={sources[frame.source]} guide={id} selected={selected}
-          state={"&scenario=" + mode + "&step=" + step} />
       </div>
     </section>
   );
