@@ -25,10 +25,10 @@ async function update(request, { params }) {
       return next;
     }
     if (uploaded) {
-      // Keep upload votes with the document, so deletion removes both atomically.
+      // Keep upload votes with the document until the owner empties the trash.
       await changeCatalogRows(items => {
         const item = items.find(s => s.id === id);
-        if (!item) throw missing;
+        if (!item || item.trashedAt || item.deleted) throw missing;
         const before = item.ratings ?? [];
         const ratings = change(before);
         if (ratings === before) return items;

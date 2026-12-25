@@ -45,7 +45,7 @@ export const articles = [
     ],
   },
   {
-    id: "ifa-mowers", label: "欧洲现场需求", topics: ["industry", "customers", "mechanical"], direction: "海外市场", products: ["laser"], language: "中文", kind: "案例",
+    id: "ifa-mowers", label: "欧洲现场需求", topics: ["industry", "customers", "mechanical", "services"], direction: "海外市场", products: ["laser"], language: "中文", kind: "案例",
     question: "经销商在展台看割草机时，为什么会蹲下来看刀片？",
     publisher: "36氪欧洲", title: "别谈具身和AI，欧洲不相信「黑科技」｜直击IFA 2026",
     published: "2026-09-05", checked: "2026-12-24", url: "https://eu.36kr.com/zh/p/3970179970036225",
@@ -54,6 +54,7 @@ export const articles = [
     scope: "这是展会观察，混合了家用和商用产品。采购偏好仍需向目标球场与当地经销商核实。",
     tags: ["欧洲", "经销商", "竞品", "割草机器人", "底盘", "IFA"],
     related: [
+      ["blade-disc", "经销商检查刀片时在看什么？对照实物近景，看看磨损如何影响切割效果。", "场景案例"],
       ["mower-rtk", "现场看贴边效果时，可以反查定位模组提供了哪些指标。", "环节衔接"],
       ["maintenance", "刀片既关系到初次选型，也涉及日常清洁和更换。", "补充阅读"],
     ],

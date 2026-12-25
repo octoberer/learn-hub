@@ -33,7 +33,8 @@ export function Login({ session }) {
   const target = new URL("/auth/feishu", session.origin);
   const week = query.get("week");
   const archive = (pathname === "/recent" || pathname === "/community") && isWeek(week);
-  const route = pathname === mowerPath ? mowerHref(mowerPart(query.get("part"))) :
+  const route = pathname === "/saved" && query.get("tab") === "trash" ? "/saved?tab=trash" :
+    pathname === mowerPath ? mowerHref(mowerPart(query.get("part"))) :
     archive ? pathname + "?week=" + week : pathname;
   target.searchParams.set("route", safeReturnPath(oldPath ?? route));
   const missing = session.hosted

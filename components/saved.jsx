@@ -6,8 +6,9 @@ import { exportText } from "../lib/records.js";
 import { Icon } from "./icons.jsx";
 import { useLibrary } from "./frame.jsx";
 import { SourceRow, Empty } from "./rows.jsx";
+import { Trash } from "./trash.jsx";
 
-export function Saved({ sources, topics }) {
+export function Saved({ sources, topics, trash }) {
   const { records, archive, ready, error, pending } = useLibrary();
   const params = useSearchParams();
   const starred = sources.filter(s => records[s.id]?.saved);
@@ -23,6 +24,7 @@ export function Saved({ sources, topics }) {
   if (archive.length) groups.push({ id: "archive", title: "早期笔记", icon: "archive", items: archive });
   const group = groups.find(g => g.id === params.get("tab")) ||
     groups.slice(1).find(g => g.items.length) || (uploads.length ? groups[0] : groups[1]);
+  const inTrash = params.get("tab") === "trash";
 
   function download() {
     const link = document.createElement("a");
@@ -37,34 +39,39 @@ export function Saved({ sources, topics }) {
       <nav aria-label="个人记录">
         <h2>我的资料</h2>
         <div className="side-items">
-          {groups.map(g => <Link prefetch={false} className="side-link" key={g.id} href={"/saved?tab=" + g.id} aria-current={group === g ? "page" : undefined}>
+          {groups.map(g => <Link prefetch={false} className="side-link" key={g.id} href={"/saved?tab=" + g.id} aria-current={!inTrash && group === g ? "page" : undefined}>
             <Icon name={g.icon} size={17} />{g.title}{ready && <span className="counter">{g.items.length}</span>}
           </Link>)}
+          <Link prefetch={false} className="side-link" href="/saved?tab=trash" aria-current={inTrash ? "page" : undefined}>
+            <Icon name="trash" size={17} />回收站{trash && <span className="counter">{trash.items.length}</span>}
+          </Link>
         </div>
       </nav>
     </aside>
     <section className="directory-main">
-      <div className="heading"><h1>{group.title}</h1>
-        {group.id === "uploads" ? <Link prefetch={false} className="button green" href="/upload"><Icon name="upload" />上传资料</Link> :
-        <button className="button" onClick={download} disabled={!starred.length && !notes.length && !archive.length}>
-          <Icon name="download" />导出收藏和笔记
-        </button>}
-      </div>
-      <p className="description">{group.id === "uploads" ? "你发布到资料库的文件和链接。打开资料可管理自己的上传。" :
-        group.id === "recent" ? "这里列出本机最近打开的原文。浏览名单对登录成员可见。" :
-        group.id === "archive" ? "早期记录和已移除资料的本机草稿可随笔记一起导出。" :
-        "收藏和笔记随飞书账号同步，仅自己可见。"}
-        {!error && ready && Object.keys(pending).length > 0 && <span role="status"> 正在同步…</span>}
-      </p>
-      {!ready && group.id !== "uploads" ? <p role="status">{error ? "账号记录暂不可用。" : "正在读取账号记录…"}</p> :
-        !group.items.length ? <Empty title={group.emptyTitle} icon={group.icon}>
-          <p>{group.empty}</p><Link prefetch={false} className="button" href="/">浏览资料库</Link>
-        </Empty> :
-        group.id === "archive" ? <ul className="source-list">{archive.map(item =>
-          <li className="archived" key={item.label}><h3>{item.label}</h3><p>{item.text}</p></li>
-        )}</ul> : <ul className="source-list">{group.items.map(source =>
-          <SourceRow key={source.id} source={source} topics={topics} personal={group.id} from={"?from=saved&tab=" + group.id} />
-        )}</ul>}
+      {inTrash ? <Trash trash={trash} /> : <>
+        <div className="heading"><h1>{group.title}</h1>
+          {group.id === "uploads" ? <Link prefetch={false} className="button green" href="/upload"><Icon name="upload" />上传资料</Link> :
+          <button className="button" onClick={download} disabled={!starred.length && !notes.length && !archive.length}>
+            <Icon name="download" />导出收藏和笔记
+          </button>}
+        </div>
+        <p className="description">{group.id === "uploads" ? "你发布到资料库的文件和链接。打开资料可管理自己的上传。" :
+          group.id === "recent" ? "这里列出本机最近打开的原文。浏览名单对登录成员可见。" :
+          group.id === "archive" ? "早期记录和已移除资料的本机草稿可随笔记一起导出。" :
+          "收藏和笔记随飞书账号同步，仅自己可见。"}
+          {!error && ready && Object.keys(pending).length > 0 && <span role="status"> 正在同步…</span>}
+        </p>
+        {!ready && group.id !== "uploads" ? <p role="status">{error ? "账号记录暂不可用。" : "正在读取账号记录…"}</p> :
+          !group.items.length ? <Empty title={group.emptyTitle} icon={group.icon}>
+            <p>{group.empty}</p><Link prefetch={false} className="button" href="/">浏览资料库</Link>
+          </Empty> :
+          group.id === "archive" ? <ul className="source-list">{archive.map(item =>
+            <li className="archived" key={item.label}><h3>{item.label}</h3><p>{item.text}</p></li>
+          )}</ul> : <ul className="source-list">{group.items.map(source =>
+            <SourceRow key={source.id} source={source} topics={topics} personal={group.id} from={"?from=saved&tab=" + group.id} />
+          )}</ul>}
+      </>}
     </section>
   </div>;
 }

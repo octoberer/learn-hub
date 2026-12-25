@@ -117,6 +117,17 @@ kbd { background: white; border: 1px solid var(--border); border-radius: 4px; pa
 .source-list { list-style: none; padding: 0; }
 .source-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; padding: 21px 0; border-top: 1px solid var(--hairline); }
 .source-row:last-child { border-bottom: 1px solid var(--hairline); }
+.trash .heading { align-items: center; flex-wrap: wrap; }
+.empty-trash, .empty-trash .icon { color: #cf222e; }
+.empty-trash:hover:not(:disabled) { background: #ffebe9; border-color: #ff8182; }
+.trash-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; padding: 18px 0; border-top: 1px solid var(--hairline); }
+.trash-row > div { min-width: 0; }
+.trash-row .byline, .trash-row p { margin-top: 5px; font-size: 13px; }
+.trash-row .button { flex: none; }
+@media (max-width: 630px) {
+  .trash-row { flex-direction: column; gap: 10px; }
+  .trash-row h3 { font-size: 15px; }
+}
 .row-body { min-width: 0; }
 .row-title { display: flex; align-items: flex-start; gap: 8px; }
 .source-row h3 { text-wrap: balance; font-size: 17px; line-height: 1.5; }

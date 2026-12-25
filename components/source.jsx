@@ -64,7 +64,7 @@ export function Source({ source, topics, related, options }) {
   const [removing, setRemoving] = useState(false);
   const [error, setError] = useState("");
   async function remove() {
-    if (!window.confirm("确定删除《" + source.title + "》？删除后，所有成员都无法在资料库查看它，关联和评价也会移除。")) return;
+    if (!window.confirm("将《" + source.title + "》移入回收站？资料会从全站隐藏，可在「我的资料 → 回收站」恢复。")) return;
     setRemoving(true);
     try {
       const result = await fetch("/api/uploads/" + source.id + "?revision=" + (source.revision ?? 0), { method: "DELETE" });

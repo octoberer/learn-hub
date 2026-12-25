@@ -6,8 +6,8 @@ export const mowerParts = [
   {
     id: "field", name: "球场作业", prompt: "谁需要它？",
     question: "球场把高草区交给机器人，工作人员的哪些事变了？",
-    cue: "带着一块高草区看日本球场的使用前后对比。把省下的驾驶时间、仍要做的维护和允许进场的时段分开看。",
-    sources: ["course", "turf-window", "rough-cost", "maintenance", "night-fleet", "ifa-mowers"],
+    cue: "从现场人员关心的割草效果和维护工作入手，再看球道开放时间如何影响机器的作业安排。",
+    sources: ["course", "turf-window", "rough-cost", "maintenance", "night-fleet", "ifa-mowers", "windows", "blade-disc"],
     links: [["app", "工作人员如何划出今天要割的区域？"], ["fleet", "一台车赶不上作业窗口怎么办？"]],
   },
   {
@@ -34,7 +34,7 @@ export const mowerParts = [
   {
     id: "location", name: "定位建图", prompt: "我在哪里？",
     question: "机器怎么知道自己还在作业区内？",
-    cue: "日本 RTK 版可从基准站、定向和虚拟边界读起。激光版可从激光测距、SLAM 和坐标变换读起。两条线都要把车的位置与地图边界放到一起。",
+    cue: "日本 RTK 版可从差分定位和航点导航读起。激光版可从激光测距、SLAM 和坐标变换读起。两条线都要把车的位置与地图边界放到一起。",
     sources: ["positioning", "mower-rtk", "virtual-edge", "lidar", "slam", "transforms", "odometry", "gps-rover"],
     links: [["app", "地图上的边界由谁设定？"], ["coverage", "知道位置后，怎么走遍整个区域？"]],
   },
