@@ -1,8 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { sources, topics } from "../content/library.js";
+import { retiredStudyIds } from "../content/mower-studies.js";
 import { mowerSources } from "../content/mower-sources.js";
-import { ancestors, hasSubtopics, knowledge, topicHref, topicTree, visibleTopicIds } from "../content/knowledge.js";
+import { ancestors, hasSubtopics, knowledge, knowledgeBookmarks, publishedParts, studies, topicHref, topicTree, visibleTopicIds } from "../content/knowledge.js";
 import { mowerHref, mowerPart, mowerParts, mowerPartsFor, mowerPath, mowerSourceIds } from "../content/mower.js";
 import { connections, filterSources, relationTypes } from "../lib/library.js";
 import { safeReturnPath } from "../lib/paths.js";
@@ -10,30 +11,23 @@ import { resolveCatalog } from "../lib/documents.js";
 import { studyPlainText, studyRuns, studySourceIds } from "../lib/study-text.js";
 import { chargingSteps, feedbackSteps } from "../lib/guide-events.js";
 
-test("map sections describe a scope independent of their children and direct articles", () => {
+test("only reviewed questions publish and give their map sections a place in the directory", () => {
+  assert.deepEqual(studies.map(t => t.id), ["assignment", "feedback"]);
+  assert.deepEqual(visibleTopicIds([]), new Set());
+  assert.deepEqual(visibleTopicIds([{ id: "motor" }, { id: "work-area" }]), new Set());
+  assert.deepEqual(visibleTopicIds([{ id: "windows" }]), new Set(["assignment", "fleet", "mower"]));
   assert.equal(new Set(mowerParts.map(mowerHref)).size, mowerParts.length);
-  const empty = visibleTopicIds([]);
   for (const part of mowerParts) {
-    assert.match(part.id, /^[a-z][a-z-]+$/);
-    assert.ok(part.name && part.summary && part.scope, part.id);
-    assert.ok(!part.question && !part.example && !part.matrix, part.id);
-    const node = knowledge.find((t) => t.id === part.id);
+    const node = knowledge.find(t => t.id === part.id);
+    assert.equal(Boolean(node), studies.some(t => t.parentId === part.id));
+    if (!node) continue;
+    assert.ok(part.name && part.summary && part.scope);
     assert.equal(node.parentId, "mower");
     assert.equal(topicHref(node), mowerHref(part) + "#reading");
-    assert.equal(empty.has(node.id), true);
-    const children = knowledge.filter((t) => t.parentId === part.id);
-    assert.ok(children.length > 1, part.id);
-    assert.equal(new Set(children.map(topicHref)).size, children.length);
   }
-  assert.deepEqual(knowledge.filter(t => t.parentId === "machine").map(t => t.id), ["layout", "battery", "cutting"]);
-  const cutting = knowledge.find((t) => t.id === "cutting");
-  assert.match(cutting.question, /从电池到刀片/);
-  assert.equal(empty.has(cutting.id), false);
-  assert.equal(visibleTopicIds([{ id: "motor" }]).has(cutting.id), true);
-  const onlyArticles = topicTree(knowledge.map((t) => ({ ...t, available: empty.has(t.id) })));
-  assert.equal(onlyArticles[0].children.length, mowerParts.length);
-  for (const part of onlyArticles[0].children) {
-    assert.deepEqual(part.children, []);
+  for (const id of retiredStudyIds) {
+    assert.ok(!knowledge.some(t => t.id === id));
+    assert.ok(!knowledgeBookmarks.some(t => t.id === "guide-" + id));
   }
 });
 
@@ -48,9 +42,9 @@ test("a nested topic remains reachable even when the broader topic has lost its 
 });
 
 test("article lists follow containment alone, including when a study is subdivided later", () => {
-  for (const part of mowerParts) assert.equal(hasSubtopics(part), true);
-  const current = knowledge.find(t => t.id === "cutting");
-  const future = { id: "cutting-height", parentId: "cutting", sources: [] };
+  for (const part of publishedParts) assert.equal(hasSubtopics(part), true);
+  const current = knowledge.find(t => t.id === "assignment");
+  const future = { id: "cost", parentId: current.id, sources: [] };
   assert.ok(current.sources.length > 0);
   assert.equal(hasSubtopics(current), false);
   assert.equal(hasSubtopics(current, [...knowledge, future]), true);
@@ -77,14 +71,14 @@ test("inline links cover each source and follow the event being demonstrated", (
     }
   }
   for (const [id, scenarios] of [
-    ["charging", [chargingSteps(true), chargingSteps(false)]],
-    ["feedback", ["current", "stale", "other"].map(feedbackSteps)],
+    ["feedback", ["current", "waiting", "stale", "other"].map(feedbackSteps)],
   ]) {
     const topic = knowledge.find(t => t.id === id);
     for (const steps of scenarios) {
       for (const step of steps) assert.equal(studySourceIds(step.why).length, 1, step.event);
       const refs = studySourceIds(topic.lead, ...steps.map(step => step.why));
-      assert.deepEqual(new Set(refs), new Set(topic.sources));
+      const expected = steps.at(-1).waiting ? ["delivery-receipt", "ros-action"] : topic.sources;
+      assert.deepEqual(new Set(refs), new Set(expected));
     }
   }
 });
@@ -96,12 +90,12 @@ test("topics have one path, and search preserves all levels without unrelated pe
   }
   const topics = [
     ...knowledge,
-    { id: "dock", parentId: "charging", name: "预约充电位" },
+    { id: "dock", parentId: "assignment", name: "预约充电位" },
     { id: "other", name: "其他" },
   ].map((t) => ({ ...t, available: true }));
   assert.deepEqual(
     ancestors(topics.at(-2), topics).map((t) => t.id),
-    ["mower", "coverage", "charging"],
+    ["mower", "fleet", "assignment"],
   );
   const result = topicTree(topics, "预约充电位");
   assert.deepEqual(
@@ -110,9 +104,9 @@ test("topics have one path, and search preserves all levels without unrelated pe
   );
   assert.deepEqual(
     result[0].children.map((t) => t.id),
-    ["coverage"],
+    ["fleet"],
   );
-  assert.equal(result[0].children[0].children[0].id, "charging");
+  assert.equal(result[0].children[0].children[0].id, "assignment");
   assert.equal(result[0].children[0].children[0].children[0].id, "dock");
   assert.equal(topicTree(topics).length, 2);
   assert.equal(topicTree(topics, "不存在此专题").length, 0);
@@ -122,7 +116,6 @@ test("topics have one path, and search preserves all levels without unrelated pe
 test("focused topics link to the correct section and use its published sources", () => {
   const children = knowledge.filter((t) => mowerPart(t.parentId));
   for (const [id, part] of [
-    ["charging", "coverage"],
     ["feedback", "app"],
     ["assignment", "fleet"],
   ]) {
@@ -190,6 +183,10 @@ test("only a newer message for the current task can update the displayed progres
   const steps = feedbackSteps("current");
   assert.deepEqual(steps.slice(0, 3).map(s => s.state), ["已发送", "已接单", "作业中"]);
   assert.equal(steps.at(-1).percent, 75);
+  const waiting = feedbackSteps("waiting").at(-1);
+  assert.equal(waiting.state, "已接单");
+  assert.equal(waiting.confirmedAt, "08:00:02");
+  assert.equal(waiting.percent, undefined);
   for (const mode of ["stale", "other"]) {
     const frame = feedbackSteps(mode).at(-1);
     assert.ok(frame.warning);

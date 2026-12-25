@@ -47,7 +47,7 @@
   .event-columns { grid-template-columns: 1fr; }
   .event-controls { padding: 7px; flex-wrap: wrap; gap: 3px; }
   .event-controls strong { font-size: 12px; padding-left: 5px; color: var(--muted); }
-  .event-controls div { width: 100%; gap: 2px; }
+  .event-controls div { width: 100%; gap: 2px; display: grid; grid-template-columns: repeat(2, 1fr); }
   .event-controls button { flex: 1; padding: 6px 0; font-size: 13px; }
   .event-view { padding: 6px 12px 12px; }
   .station-view { max-height: 200px; }

@@ -2,6 +2,15 @@ import Link from "next/link";
 import { ancestors, knowledge, topicHref } from "../content/knowledge.js";
 import { Icon } from "./icons.jsx";
 
+export function UnavailableTopic() {
+  return (
+    <div className="sol-empty">
+      <h1>这个专题暂未开放</h1>
+      <Link href="/guides" prefetch={false}>查看已发布的专题</Link>
+    </div>
+  );
+}
+
 export function KnowledgePath({ topic, children }) {
   return (
     <div className="knowledge-bar">

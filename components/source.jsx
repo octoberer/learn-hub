@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { sections } from "../content/topics.js";
 import { knowledge } from "../content/knowledge.js";
-import { mowerHref, mowerPart, mowerPartsFor, mowerTitle } from "../content/mower.js";
+import { mowerHref, mowerTitle } from "../content/mower.js";
 import { assignmentPath, readCase } from "../lib/assignment.js";
 import { useSearchParams } from "next/navigation";
 import { furtherReading, sourcePath, topicPath } from "../lib/library.js";
@@ -39,7 +39,7 @@ function FurtherReading({ links, suffix }) {
   </aside>;
 }
 
-export function Source({ source, topics, related, options }) {
+export function Source({ source, topics, related, options, parts }) {
   const { accountId, track, records, ready, update, pending, conflicts, resolve, flush, error: syncError, localWarning } = useLibrary();
   const params = new URLSearchParams(useSearchParams());
   params.delete("mode");
@@ -49,7 +49,7 @@ export function Source({ source, topics, related, options }) {
   keep.delete("from");
   const suffix = keep.size ? "?" + keep : "";
   const overview = params.get("from") === "overview";
-  const guide = params.get("from") === "mower" && mowerPart(params.get("part"));
+  const guide = params.get("from") === "mower" && parts.find(t => t.id === params.get("part"));
   const assignment = params.get("from") === "assignment";
   const subtopic = params.get("from") === "knowledge" && knowledge.find(t => t.id === params.get("guide"));
   const originParams = new URLSearchParams({ ref: source.id });
@@ -58,7 +58,6 @@ export function Source({ source, topics, related, options }) {
   }
   const reference = subtopic && subtopic.sources.includes(source.id) ? "?" + originParams + "#ref-" + source.id : "";
   const example = readCase(params.get("case")) ? "?case=" + params.get("case") : "";
-  const parts = mowerPartsFor(source);
   const back = subtopic ? "/guides/knowledge/" + subtopic.id + reference :
     assignment ? assignmentPath + (example ? example + "&" : "?") + "ref=" + source.id + "#ref-" + source.id :
     guide ? mowerHref(guide) + "#references" :

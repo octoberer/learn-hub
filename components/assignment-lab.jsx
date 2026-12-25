@@ -92,6 +92,7 @@ function Comparison({ choices, selected, change, cite }) {
   const conflict = shortest.finish > fastest.finish;
   const [a, b] = selected.runs;
   const delay = Math.abs(a.elapsed - b.elapsed);
+  const deadline = selected.finish + selected.slack;
   const next = selected !== fastest ? fastest : conflict ? shortest : choices.find((c) => c !== selected);
   return (
     <section className="dispatch-analysis" aria-labelledby="dispatch-reason">
@@ -149,6 +150,15 @@ function Comparison({ choices, selected, change, cite }) {
           从 07:00 起算，{selected.finish} 分钟后是 {clock(selected.finish)}。
           规划车辆路线时，可以用{cite("windows", "时间窗")}限定车辆到达各地点的时段。这里把球场开放时间作为两台车回站的共同截止时间。
         </p>
+        {selected.slack >= 0 && (
+          <p className="dispatch-margin">
+            按这套分工，1 号车还可以多用 {deadline - a.elapsed} 分钟，2 号车还可以多用 {deadline - b.elapsed} 分钟。
+            {selected.slack < 5 && delay + selected.slack >= 5 && <>
+              假如{a.elapsed > b.elapsed ? a.stops.at(-1) : b.stops[0]} 区多割 5 分钟，交场就会推迟到 {clock(selected.finish + 5)}。
+              同样的延误发生在 {a.elapsed > b.elapsed ? b.stops[0] : a.stops.at(-1)} 区，仍能按时交场。
+            </>}
+          </p>
+        )}
       </div>
     </section>
   );

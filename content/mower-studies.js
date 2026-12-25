@@ -1,7 +1,17 @@
 import { studySourceIds } from "../lib/study-text.js";
 
-// The catalog index follows the links in the article, including worked examples.
-export const mowerStudies = [
+// Unpublished manuscripts. Keep them out of the reader, search and bookmarks.
+const mowerStudies = [
+  {
+    id: "charging",
+    parentId: "coverage",
+    preview: "看两台车如何预约同一个充电位，以及车端如何确认对接和充电。",
+    name: "共享资源与机器人回充",
+    question: "两台车共用一个充电位，第二台什么时候能进桩？",
+    lead: "调度端把[回充排进车队的作业计划](/sources/rmf)。1 号车先拿到 R 站的预约，2 号车在等待区排队。切换对接结果，看看什么时候可以把充电位交给下一台车。",
+    takeaway: "示例假设只有一个充电位，按申请顺序排队。预约由调度端管理，对接和充电由车端分别确认。室内停靠位预约原型只解释排队方式，实际充电信号取决于车型。",
+    sources: ["rmf", "rmf-reservation", "charging-dock"],
+  },
   {
     id: "crew-time", parentId: "field",
     name: "割草前后的人手安排",
@@ -227,7 +237,7 @@ export const mowerStudies = [
   },
 ].map(study => ({
   ...study,
-  sources: [
+  sources: study.sources ?? [
     ...studySourceIds(
       study.lead, ...(study.paragraphs ?? []), ...(study.example ?? []).map(([, text]) => text),
       study.matrixNote, study.takeaway,
@@ -235,3 +245,4 @@ export const mowerStudies = [
     ...(study.reportSource ? [study.reportSource] : []),
   ],
 }));
+export const retiredStudyIds = new Set(mowerStudies.map(study => study.id));

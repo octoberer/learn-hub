@@ -8,7 +8,7 @@ import { Search } from "./solution-list.jsx";
 import "./knowledge.css";
 
 function Entry({ item, searching, current, path }) {
-  const [expanded, setExpanded] = useState(() => path?.includes(item.id) ?? false);
+  const [expanded, setExpanded] = useState(() => path?.includes(item.id) ?? true);
   const folder = item.children.length > 0;
   const open = searching || expanded;
   return (

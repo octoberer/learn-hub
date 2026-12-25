@@ -7,7 +7,8 @@ import { Bookmark } from "../../../../../components/guide-tabs.jsx";
 import { AssignmentLab } from "../../../../../components/assignment-lab.jsx";
 import { GuideEvents } from "../../../../../components/guide-events.jsx";
 import { StudyLayout } from "../../../../../components/knowledge-list.jsx";
-import { KnowledgePath, TopicChildren } from "../../../../../components/knowledge-path.jsx";
+import { retiredStudyIds } from "../../../../../content/mower-studies.js";
+import { KnowledgePath, TopicChildren, UnavailableTopic } from "../../../../../components/knowledge-path.jsx";
 import { StudyLink, StudyText } from "../../../../../components/study-text.jsx";
 import "../../../../../components/assignment.css";
 
@@ -72,6 +73,7 @@ export async function generateMetadata({ params }) {
 export default async function Topic({ params, searchParams }) {
   const { slug } = await params;
   const topic = knowledge.find((t) => t.id === slug);
+  if (!topic && retiredStudyIds.has(slug)) return <UnavailableTopic />;
   if (!topic) notFound();
   if (topic.href) redirect(topic.href);
   const data = await catalog();
@@ -85,8 +87,9 @@ export default async function Topic({ params, searchParams }) {
   const interactive = slug === "charging" || slug === "feedback";
   const dispatch = slug === "assignment";
   const visible = visibleTopicIds(data.sources);
+  if (!visible.has(slug)) return <UnavailableTopic />;
   const topics = knowledge.map(t => ({
-    id: t.id, parentId: t.parentId, name: t.name, href: topicHref(t), available: visible.has(t.id),
+    id: t.id, parentId: t.parentId, name: t.name, question: t.question, href: topicHref(t), available: visible.has(t.id),
   }));
   return (
     <StudyLayout key={slug} current={slug} topics={topics} path={ancestors(topic).map(t => t.id)}
@@ -94,8 +97,7 @@ export default async function Topic({ params, searchParams }) {
       toolbar={<KnowledgePath topic={topic}>{!!items.length && <Bookmark slug={slug} />}</KnowledgePath>}>
       <article className={dispatch ? "dispatch" : interactive ? "study-page" : "study-page study-article"}>
         <header>
-          <h1>{topic.name}</h1>
-          <p className="study-question">{topic.question}</p>
+          <h1>{topic.question ?? topic.name}</h1>
         </header>
         <p>
           <StudyText text={topic.lead} sources={links} guide={slug} />

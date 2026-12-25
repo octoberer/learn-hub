@@ -1,40 +1,35 @@
 import { mowerTitle, mowerPath, mowerHref, mowerParts } from "./mower.js";
-import { mowerStudies } from "./mower-studies.js";
 
-export const knowledge = [
-  { id: "mower", name: mowerTitle, href: mowerPath, sources: [] },
-  ...mowerParts.map((part) => ({ ...part, parentId: "mower", href: mowerHref(part) + "#reading" })),
+// Only include a study here once its question can be answered and checked.
+// A map location, a draft or a list of sources never publishes a study.
+export const studies = [
   {
-    id: "charging",
-    parentId: "coverage",
-    preview: "看两台车如何预约同一个充电位，以及车端如何确认对接和充电。",
-    name: "共享资源与机器人回充",
-    question: "两台车共用一个充电位，第二台什么时候能进桩？",
-    lead: "调度端把[回充排进车队的作业计划](/sources/rmf)。1 号车先拿到 R 站的预约，2 号车在等待区排队。切换对接结果，看看什么时候可以把充电位交给下一台车。",
-    takeaway: "示例假设只有一个充电位，按申请顺序排队。预约由调度端管理，对接和充电由车端分别确认。室内停靠位预约原型只解释排队方式，实际充电信号取决于车型。",
-    sources: ["rmf", "rmf-reservation", "charging-dock"],
+    id: "assignment",
+    parentId: "fleet",
+    name: "多车任务分配与时间窗",
+    question: "两台割草机怎么分工，才能在球场开放前交场？",
+    preview: "两台车 07:00 出发，最晚 08:00 回站。三种分工中，只有一种赶得上。",
+    lead: "两台车 07:00 从 R 站出发，分头完成 A、B、C 三区的割草任务。每区只割一次，两台车都回站才算交场。把每台车的转场、割草和回站时间相加，比较三种分工中最后一台车的回站时刻。",
+    sources: ["assignment", "routes", "windows"],
   },
   {
     id: "feedback",
     parentId: "app",
-    preview: "跟踪一条作业指令，分清服务端收到、车端接受和车辆开始作业。",
     name: "指令送达与任务反馈",
-    question: "按下开始后，界面何时可以显示「作业中」？",
-    lead: "工作人员向 2 号车下发任务 T42。按消息到达的顺序查看 App，试试换成一条迟到的进度，或上一轮任务的回报。",
-    takeaway:
-      "示例按任务编号和任务内递增的版本号判断新旧。服务回执、动作反馈和设备影子分别来自不同资料，三者并不共享一套协议。实际接入时要先核对车端如何定义开始执行。",
+    question: "车已接单，App 就能显示「作业中」吗？",
+    preview: "2 号车已经接单，但还没报告开工。看哪一条消息能改变界面状态。",
+    lead: "不能。App 要等目标车辆报告当前任务已开始执行。正常上报时，2 号车在 08:00:02 接受任务 T42，直到 08:03:00 才传回第一条割草进度。此时界面才能从「已接单」改为「作业中」。",
+    takeaway: "核对消息时，先看车辆和任务号，再看版本，最后看车端报告的执行状态。本例约定同一任务的版本号递增。实际接入时，需要和车端约定什么信号代表刀盘已经开始割草。",
     sources: ["delivery-receipt", "ros-action", "ordering"],
   },
-  {
-    id: "assignment",
-    parentId: "fleet",
-    preview: "在球场图上切换三种分工，调整各区的割草时长和开放时间，看看哪台车决定交场时间。",
-    name: "多车任务分配与时间窗",
-    question: "两台割草机怎么分工，才能在球场开放前交场？",
-    lead: "两台车 07:00 同时从 R 站出发，A、B、C 三区各割一次。假设电量充足，途中无需充电。最后一台车回站时，球场才能交给运营人员。",
-    sources: ["assignment", "routes", "windows"],
-  },
-  ...mowerStudies,
+];
+
+export const publishedParts = [...new Set(studies.map(t => t.parentId))]
+  .map(id => mowerParts.find(part => part.id === id)).filter(Boolean);
+export const knowledge = [
+  { id: "mower", name: mowerTitle, href: mowerPath, sources: [] },
+  ...publishedParts.map(part => ({ ...part, parentId: "mower", href: mowerHref(part) + "#reading" })),
+  ...studies,
 ];
 
 export const topicHref = (topic) => topic.href ?? "/guides/knowledge/" + topic.id;
@@ -44,7 +39,8 @@ export function visibleTopicIds(sources, topics = knowledge) {
   const live = new Set(sources.map((source) => source.id));
   const visible = new Set();
   for (const topic of topics) {
-    if (!topic.href && topic.sources.length && !topic.sources.some(id => live.has(id))) continue;
+    if (topic.href) continue;
+    if (topic.sources.length && !topic.sources.some(id => live.has(id))) continue;
     visible.add(topic.id);
     for (const parent of ancestors(topic, topics)) visible.add(parent.id);
   }

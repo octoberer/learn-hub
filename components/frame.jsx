@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { createContext, useContext, useEffect, useRef, useState } from "react";
+import { knowledgeBookmarks } from "../content/knowledge.js";
 import { legacyPath } from "../lib/paths.js";
 import { personalSync } from "../lib/personal-sync.js";
 import { Icon, Mark } from "./icons.jsx";
@@ -99,7 +100,9 @@ export function LibraryFrame({ account, children, admin }) {
     flush: () => client.current?.flush(),
     reload: () => client.current?.reload(),
   };
-  const count = Object.values(records).filter(item => item.saved || item.note?.trim()).length;
+  const count = Object.entries(records).filter(([id, item]) =>
+    (item.saved || item.note?.trim()) && (!id.startsWith("guide-") || knowledgeBookmarks.some(t => t.id === id)),
+  ).length;
   return <LibraryContext.Provider value={{ ...state, ...actions, ...activity, accountId: account.id }}>
     <a className="skip" href="#main">跳到正文</a>
     <Header account={account} count={count} admin={admin} />

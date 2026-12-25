@@ -100,13 +100,6 @@
 .sol-empty h2 {font-size:18px;margin:12px 0 6px;color:var(--ink);}
 .study-view article > header { margin-bottom: 16px; }
 .study-view article > header h1 { font-size: 28px; letter-spacing: -.02em; line-height: 1.35; }
-.study-view article > header .study-question {
-  font-size: 17px;
-  color: var(--muted);
-  line-height: 1.6;
-  margin-top: 6px;
-  text-wrap: pretty;
-}
 .study-view article > p { font-size: 16px; line-height: 1.8; margin-block: 16px; text-wrap: pretty; }
 .study-article { border: 1px solid var(--border); border-radius: var(--radius); padding: clamp(24px, 3vw, 40px); }
 .study-article > header { border-bottom: 1px solid var(--hairline); padding-bottom: 18px; }
@@ -126,7 +119,6 @@
 @media (max-width: 650px) {
   .study-article { border: none; padding: 4px 0 0; }
   .study-view article > header h1 { font-size: 23px; }
-  .study-view article > header .study-question { font-size: 15px; }
   .study-view article > p { font-size: 15px; margin-block: 14px; }
   .study-article > header { padding-bottom: 14px; }
 }

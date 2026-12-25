@@ -9,8 +9,8 @@ import { spawn } from "node:child_process";
 import { setTimeout as sleep } from "node:timers/promises";
 import { zipSync, strToU8 } from "fflate";
 import { chromium } from "playwright";
-import { mowerParts, mowerHref } from "../../content/mower.js";
-import { knowledge, topicHref } from "../../content/knowledge.js";
+import { mowerHref } from "../../content/mower.js";
+import { studies, publishedParts, topicHref } from "../../content/knowledge.js";
 
 // Exercise the real build, routes and local storage, without the site .env or user data.
 const dir = await mkdtemp(join(tmpdir(), "hub-guides-"));
@@ -84,8 +84,8 @@ async function login(name) {
   await page.goto("/auth/feishu/callback?code=" + name + "&state=" + state);
   assert.equal(page.url(), origin + "/guides");
   await page.getByRole("heading", { name: "一台智能割草机是如何工作的？" }).waitFor();
-  assert.equal(await page.locator(".map-nodes a").count(), 11);
-  assert.equal(await page.locator(".topic-card").count(), 2);
+  assert.deepEqual(await page.locator(".map-question strong").allTextContents(), studies.map(t => t.question));
+  assert.equal(await page.locator(".map-nodes .map-part").count(), publishedParts.length);
   assert.equal(await page.locator(".sol-tabs [aria-current]").innerText(), "外部知识专题");
   return page;
 }
@@ -202,165 +202,111 @@ async function checkDirectory(page) {
   await page.getByRole("combobox", { name: "细分方向" }).selectOption({ label: "能源管理" });
   await checkMapSections(page);
   await checkStudyNavigation(page);
-  await page.goto("/guides/mower?part=location");
-  await page.locator(".topic-card[href$='/cutting-boundary']").click();
-  await page.getByText(/刀盘就可能越界 3 厘米/).waitFor();
-  await page.getByRole("link", { name: "定位建图", exact: true }).click();
-  await page.setViewportSize({ width: 320, height: 800 });
-  await page.locator(".map-nodes a[href$='?part=updates']").click();
-  await page.locator(".topic-card[href$='/board-versions']").click();
-  await page.getByRole("cell", { name: /协议不兼容/ }).waitFor();
-  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
-  await page.setViewportSize({ width: 1320, height: 970 });
   await page.goto("/guides");
-  console.log("PASS primary and related counts, nonempty direction filter, back link, full upload choices and boundary example");
+  console.log("PASS primary and related counts, nonempty direction filter, back link and full upload choices");
 }
 
 async function checkMapSections(page) {
   await page.goto("/guides/mower");
-  for (const part of mowerParts) {
-    await page.locator('.map-nodes a[href="' + mowerHref(part) + '"]').click();
+  assert.deepEqual(await page.locator(".map-question").evaluateAll(links => links.map(a => a.getAttribute("href"))),
+    studies.map(topicHref));
+  assert.equal(await page.locator("#reading, #references").count(), 0);
+  for (const part of publishedParts) {
+    await page.locator('.map-part[href="' + mowerHref(part) + '"]').click();
     await page.locator("#part-title").filter({ hasText: part.name }).waitFor();
-    const summary = page.locator(".part-summary");
-    assert.equal(await summary.locator("p").innerText(), part.summary);
-    assert.equal(await page.locator("#reading .part-example, #reading table, #reading .field-case").count(), 0);
-    const cards = page.locator("#reading .branch-topics .topic-card");
-    const studies = knowledge.filter((t) => t.parentId === part.id);
-    assert.deepEqual(await cards.evaluateAll(links => links.map(a => a.getAttribute("href"))), studies.map(topicHref));
-    assert.equal(await page.locator("#references").evaluate(el => el.open), false);
+    assert.equal(await page.locator(".part-summary p").innerText(), part.summary);
     assert.equal(await page.locator("#references .source-row").count(), part.sources.length);
-    if (part.id === "machine") {
-      await page.evaluate(() => window.scrollTo(0, 0));
-      await shot(page, "整机构造");
-      await page.setViewportSize({ width: 390, height: 844 });
-      await shot(page, "整机构造手机");
-      const saved = page.waitForResponse(r => r.url().endsWith("/api/records") && r.request().method() === "PATCH");
-      await page.getByRole("button", { name: "收藏整机构造" }).click();
-      assert.equal((await saved).status(), 200);
-      await page.goto("/saved?tab=knowledge");
-      await page.getByRole("link", { name: /整机构造/ }).click();
-      await page.waitForURL(origin + mowerHref(part) + "#reading");
-      await page.getByRole("button", { name: "取消收藏整机构造" }).waitFor();
+    const study = studies.find(t => t.parentId === part.id);
+    await page.locator('.map-question[href="' + topicHref(study) + '"]').click();
+    await page.getByRole("heading", { name: study.question, exact: true }).waitFor();
+    assert.equal(page.url(), origin + topicHref(study));
+    assert.equal(await page.locator(".sol-course, #references, .dispatch-references, .study-evidence, .guides article details").count(), 0);
+    assert.doesNotMatch(await page.locator(".guides article").innerText(), /查阅文章|关联文章|相关文章|依据 · |\]\(\/sources\//);
+    const refs = page.locator(".guides article a.study-link");
+    const links = await refs.evaluateAll(nodes => nodes.map(a => ({
+      text: a.innerText, path: a.pathname, id: a.id, container: a.parentElement.tagName,
+      inline: a.parentElement.textContent.trim() !== a.textContent.trim(),
+    })));
+    assert.ok(links.length);
+    for (const link of links) {
+      assert.ok(link.inline && link.text.trim() && ["P", "DD"].includes(link.container), study.id);
+      assert.equal(link.path, "/sources/" + link.id.slice(4));
     }
-    for (const study of studies) {
-      await cards.filter({ hasText: study.name }).click();
-      await page.getByRole("heading", { name: study.name, exact: true }).waitFor();
-      assert.equal(page.url(), origin + topicHref(study));
-      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), page.viewportSize().width);
-      assert.equal(await page.locator(".sol-course, #references, .dispatch-references").count(), 0);
-      assert.doesNotMatch(await page.locator(".guides").innerText(), /查阅文章|关联文章|相关文章/);
-      assert.equal(await page.locator(".study-evidence, .guides article details").count(), 0);
-      assert.doesNotMatch(await page.locator(".guides article").innerText(), /依据 · |\]\(\/sources\//);
-      const refs = page.locator(".guides article a.study-link");
-      const links = await refs.evaluateAll(nodes => nodes.map(a => ({
-        text: a.innerText, path: a.pathname, id: a.id, container: a.parentElement.tagName,
-        inline: a.parentElement.textContent.trim() !== a.textContent.trim(),
-      })));
-      for (const link of links) {
-        assert.ok(link.inline && link.text.trim() && ["P", "DD"].includes(link.container), study.id);
-        assert.equal(link.path, "/sources/" + link.id.slice(4));
-      }
-      if (study.id === "charging" || study.id === "feedback") {
-        assert.equal(await page.locator(".event-result p a.study-link").count(), 1);
-      } else {
-        const ids = await refs.evaluateAll(nodes => nodes.map(n => n.id.slice(4)));
-        assert.deepEqual(ids.sort(), [...study.sources].sort());
-      }
-      if (study.example) assert.equal(await page.locator(".part-example dt").count(), study.example.length);
-      if (study.id === "crew-time") await page.locator(".field-case").getByText(/20 个工时/).waitFor();
-      if (study.id === "cutting") {
-        await page.getByText(/从电池到刀片/).waitFor();
-        assert.deepEqual(links.map(a => a.text), ["整机框图", "比较目标轮速和实际轮速", "刀盘"]);
-        await shot(page, "动力传递手机");
-        await page.getByRole("link", { name: "比较目标轮速和实际轮速" }).click();
-        await page.waitForURL(/\/sources\/motor\?/);
-        await page.getByRole("link", { name: "返回 专题 · " + study.name }).click();
-        const returned = page.locator("a#ref-motor[data-returned]");
-        await returned.waitFor();
-        assert.equal(new URL(page.url()).hash, "#ref-motor");
-        assert.ok(await returned.evaluate(a => a.getBoundingClientRect().top >= 0 && a.getBoundingClientRect().bottom <= innerHeight));
-        assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 390);
-        await shot(page, "电机调速返回");
-        await page.setViewportSize({ width: 1320, height: 970 });
-        await page.getByRole("link", { name: "刀盘", exact: true }).click();
-        await page.waitForURL(/\/sources\/blade-disc\?/);
-        await page.getByRole("link", { name: "返回 专题 · " + study.name }).click();
-        await page.locator("a#ref-blade-disc[data-returned]").waitFor();
-        await shot(page, "动力传递");
-      }
-      await page.getByRole("navigation", { name: "专题路径" }).getByRole("link", { name: part.name, exact: true }).click();
-      await page.waitForURL(origin + mowerHref(part) + "#reading");
-      await page.locator("#part-title").filter({ hasText: part.name }).waitFor();
-    }
+    await page.getByRole("navigation", { name: "专题路径" }).getByRole("link", { name: part.name, exact: true }).click();
+    await page.waitForURL(origin + mowerHref(part) + "#reading");
+    await page.locator("#part-title").filter({ hasText: part.name }).waitFor();
   }
-  console.log("PASS map scopes, all independent topics, article separation and paths back to the right section");
+  await page.goto("/guides/mower?part=fleet");
+  await page.getByRole("button", { name: "收藏Fleet 调度" }).waitFor();
+  const saved = page.waitForResponse(r => r.url().endsWith("/api/records") && r.request().method() === "PATCH");
+  await click(page, "收藏Fleet 调度");
+  assert.equal((await saved).status(), 200);
+  await page.goto("/saved?tab=knowledge");
+  await page.getByRole("link", { name: /Fleet 调度/ }).click();
+  await page.getByRole("button", { name: "取消收藏Fleet 调度" }).waitFor();
+  for (const path of ["/guides/knowledge/cutting", "/guides/knowledge/charging", "/guides/mower?part=machine"]) {
+    await page.goto(path);
+    await page.getByRole("heading", { name: "这个专题暂未开放" }).waitFor();
+    assert.equal(await page.locator(".map-question, #references, .study-link, .study-view").count(), 0);
+  }
+  await page.getByRole("link", { name: "查看已发布的专题" }).click();
+  await page.locator(".map-question").first().waitFor();
+  await page.goto("/sources/blade-disc");
+  await page.locator(".source-classification").waitFor();
+  assert.equal(await page.locator(".guide-parts").count(), 0);
+  console.log("PASS published questions, parent sources and bookmarks, retired links and library retention");
 }
 
 async function checkStudyNavigation(page) {
-  await page.goto("/guides/knowledge/cutting");
-  const sidebar = page.locator(".study-sidebar");
+  await page.goto("/guides/knowledge/assignment");
   const menu = page.getByRole("button", { name: "打开专题导航" });
   const dialog = page.getByRole("dialog", { name: "专题导航" });
-  await sidebar.locator('[aria-current="page"]').waitFor();
-  assert.equal(await sidebar.locator('[aria-current="page"]').innerText(), "行走与切割的动力传递");
-  await shot(page, "专题阅读");
-  const folder = sidebar.getByRole("button", { name: "整机构造下的专题" });
-  assert.equal(await folder.getAttribute("aria-expanded"), "true");
-  await folder.click();
-  assert.equal(await sidebar.locator("[aria-current]").count(), 0);
-  await folder.click();
-  const search = sidebar.getByLabel("筛选专题");
-  await search.fill("差速");
-  const other = sidebar.getByRole("link", { name: "差速底盘怎样转弯" });
-  await other.click();
-  await page.getByRole("heading", { name: "差速底盘怎样转弯" }).waitFor();
-  assert.equal(await other.getAttribute("aria-current"), "page");
   for (const width of [1024, 960, 959, 768, 390, 320]) {
     await page.setViewportSize({ width, height: 820 });
-    assert.equal(await sidebar.isVisible(), width >= 960);
-    assert.equal(await menu.isVisible(), width < 960);
+    assert.equal(await menu.isVisible(), true);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
   }
   await menu.click();
-  await dialog.getByRole("link", { name: "差速底盘怎样转弯" }).waitFor();
+  const folder = dialog.getByRole("button", { name: "Fleet 调度下的专题" });
+  await folder.waitFor();
+  assert.equal(await folder.getAttribute("aria-expanded"), "true");
+  assert.equal(await dialog.locator('[aria-current="page"]').innerText(), "多车任务分配与时间窗");
+  await folder.click();
+  assert.equal(await dialog.locator("[aria-current]").count(), 0);
   await page.keyboard.press("Escape");
   await dialog.waitFor({ state: "hidden" });
   assert.ok(await menu.evaluate(el => el === document.activeElement));
   await page.setViewportSize({ width: 390, height: 844 });
   await menu.click();
-  await dialog.getByRole("button", { name: "整机构造下的专题" }).click();
-  if (captures) await page.screenshot({ path: join(captures, "手机专题导航.png") });
-  await dialog.getByRole("link", { name: "行走与切割的动力传递" }).click();
-  await page.getByRole("heading", { name: "行走与切割的动力传递" }).waitFor();
+  const search = dialog.getByLabel("筛选专题");
+  await search.fill("切割");
+  await dialog.getByText("没有匹配的专题。").waitFor();
+  await search.fill("作业中");
+  await dialog.getByRole("link", { name: "指令送达与任务反馈" }).click();
+  await page.getByRole("heading", { name: /车已接单，App/ }).waitFor();
   await dialog.waitFor({ state: "hidden" });
   await page.setViewportSize({ width: 1320, height: 970 });
-  console.log("PASS study sidebar, filtering, breakpoints, mobile navigation and keyboard dismissal");
+  console.log("PASS study filtering, breakpoints, mobile navigation and keyboard dismissal");
 }
 
 async function checkEvents(page, id) {
   const log = page.locator(".event-log button");
   const result = page.locator(".event-result");
   const chooseEvent = async i => log.nth(i).click();
-  if (id === "charging") {
-    await click(page, "对接后无反馈");
-    assert.match(await result.innerText(), /不能放行/);
-    await chooseEvent(5);
-    assert.match(await result.innerText(), /超时不会自动释放/);
-    assert.match(await page.locator(".vehicle-pair").innerText(), /排队中/);
-    await click(page, "正常充电");
-    await chooseEvent(5);
-    assert.match(await result.innerText(), /当前分给 2 号车/);
-  } else {
-    await chooseEvent(1);
-    assert.match(await result.innerText(), /显示「已接单」/);
-    await click(page, "旧进度晚到");
-    assert.match(await result.innerText(), /保留 60%/);
-    await click(page, "上一轮任务");
-    assert.match(await result.innerText(), /属于 T41/);
-    assert.match(await page.locator(".receipt-status").innerText(), /60%/);
-    await click(page, "正常上报");
-    assert.match(await page.locator(".receipt-status").innerText(), /75%/);
-  }
+  await chooseEvent(1);
+  assert.match(await result.innerText(), /显示「已接单」/);
+  await click(page, "缺少开工反馈");
+  assert.match(await page.locator(".app-display").innerText(), /已接单[\s\S]*08:00:02[\s\S]*等待开工反馈/);
+  assert.match(await result.innerText(), /2 分 58 秒/);
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await shot(page, "等待开工反馈");
+  await click(page, "旧进度晚到");
+  assert.match(await result.innerText(), /保留 60%/);
+  await click(page, "上一轮任务");
+  assert.match(await result.innerText(), /属于 T41/);
+  assert.match(await page.locator(".receipt-status").innerText(), /60%/);
+  await click(page, "正常上报");
+  assert.match(await page.locator(".receipt-status").innerText(), /75%/);
   for (const width of [320, 390, 768, 1320]) {
     await page.setViewportSize({ width, height: 900 });
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
@@ -381,41 +327,33 @@ async function checkKnowledgeTree(page) {
     await page.locator(".guides").innerText(),
     /母专题|子专题|全部方向|能源与回充|任务调度|通信与运维/,
   );
-  assert.deepEqual(await entries.locator("strong").allTextContents(), mowerParts.map(p => p.name));
-  const machine = page.getByRole("button", { name: "整机构造下的专题" });
-  await machine.click();
-  assert.equal(await entries.count(), 14);
-  assert.deepEqual(await entries.locator("strong").allTextContents().then(a => a.slice(2, 5)), [
-    "底盘与部件布局", "电池组与电量估算", "行走与切割的动力传递",
-  ]);
+  const fleet = page.getByRole("button", { name: "Fleet 调度下的专题" });
+  assert.equal(await fleet.getAttribute("aria-expanded"), "true");
+  await fleet.click();
+  assert.equal(await entries.filter({ hasText: "多车任务分配与时间窗" }).count(), 0);
+  await fleet.click();
+  assert.deepEqual(await entries.locator("strong").allTextContents(), publishedParts.flatMap(p =>
+    [p.name, ...studies.filter(t => t.parentId === p.id).map(t => t.name)]));
   await shot(page, "外部专题目录");
   for (const width of [320, 390]) {
     await page.setViewportSize({ width, height: 844 });
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
   }
   await shot(page, "手机专题目录");
-  await search.fill("从电池到刀片");
-  assert.deepEqual(await entries.locator("strong").allTextContents(), ["整机构造", "行走与切割的动力传递"]);
-  await search.fill("Open-RMF");
-  assert.deepEqual(await entries.locator("strong").allTextContents(), ["覆盖与回充", "共享资源与机器人回充"]);
-  assert.equal(await root.isVisible(), true);
-  await search.fill("不存在此专题");
-  await page.getByText("没有匹配的专题。").waitFor();
-  assert.equal(await root.count(), 0);
+  for (const term of ["从电池到刀片", "Open-RMF", "不存在此专题"]) {
+    await search.fill(term);
+    await page.getByText("没有匹配的专题。").waitFor();
+    assert.equal(await root.count(), 0);
+  }
   await search.fill("Fleet");
-  assert.deepEqual(await entries.locator("strong").allTextContents(), [
-    "Fleet 调度", "多车任务分配与时间窗", "车辆与地块的分配成本",
-  ]);
-  await root.waitFor();
-  await search.fill("");
-  for (const [id, part, name] of [
-    ["charging", "coverage", "共享资源与机器人回充"],
-    ["feedback", "app", "指令送达与任务反馈"],
-  ]) {
-    const section = mowerParts.find((p) => p.id === part).name;
-    await page.getByRole("button", { name: section + "下的专题" }).click();
+  assert.deepEqual(await entries.locator("strong").allTextContents(), ["Fleet 调度", "多车任务分配与时间窗"]);
+  await search.fill("ROS 2 Humble");
+  assert.deepEqual(await entries.locator("strong").allTextContents(), ["遥控器与 App", "指令送达与任务反馈"]);
+  {
+    const { id, parentId: part, name, question } = studies.find(t => t.id === "feedback");
+    const section = publishedParts.find(p => p.id === part).name;
     await entries.filter({ hasText: name }).click();
-    await page.getByRole("heading", { name, exact: true }).waitFor();
+    await page.getByRole("heading", { name: question, exact: true }).waitFor();
     const nav = page.getByRole("navigation", { name: "专题路径" });
     const label = "一台智能割草机是如何工作的？";
     assert.equal(await nav.locator("a").count(), 3);
@@ -427,9 +365,9 @@ async function checkKnowledgeTree(page) {
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), page.viewportSize().width);
     await shot(page, name);
     await checkEvents(page, id);
-    await click(page, id === "charging" ? "对接后无反馈" : "旧进度晚到");
+    await click(page, "旧进度晚到");
     const second = page.locator(".event-result p a.study-link");
-    assert.equal(await second.getAttribute("id"), id === "charging" ? "ref-charging-dock" : "ref-ordering");
+    assert.equal(await second.getAttribute("id"), "ref-ordering");
     const previous = await page.locator(".event-result [role=status]").innerText();
     await second.click();
     await page.getByRole("link", { name: "返回 专题 · " + name }).click();
@@ -437,13 +375,13 @@ async function checkKnowledgeTree(page) {
     assert.equal(await second.evaluate(a => a.matches("[data-returned]")), true);
     assert.equal(await page.locator(".event-result [role=status]").innerText(), previous);
     await page.locator(".event-log button").first().click();
-    assert.equal(await second.getAttribute("id"), id === "charging" ? "ref-rmf-reservation" : "ref-delivery-receipt");
+    assert.equal(await second.getAttribute("id"), "ref-delivery-receipt");
     await nav.getByRole("link", { name: section }).click();
     await page.locator(".map-nodes a[href$='?part=" + part + "'][aria-current]").waitFor();
-    const entry = page.locator("#reading .topic-card").filter({ hasText: name });
+    const entry = page.locator(".map-question").filter({ hasText: question });
     assert.equal(await entry.getAttribute("href"), "/guides/knowledge/" + id);
     await entry.click();
-    await page.getByRole("heading", { name, exact: true }).waitFor();
+    await page.getByRole("heading", { name: question, exact: true }).waitFor();
     await directory.click();
     await root.waitFor();
     await page.setViewportSize({ width: 1320, height: 970 });
@@ -501,15 +439,18 @@ async function test() {
   const author = await login("author"),
     reader = await login("reader");
   const fleet = author.locator(".map-nodes a[href$='?part=fleet']");
-  const child = author.locator(".topic-card").filter({ hasText: "多车任务分配与时间窗" });
+  const child = author.locator(".map-question[href$='/assignment']");
   const trial = author.locator(".dispatch-preview summary");
-  await shot(author, "整机母专题");
+  await shot(author, "两个问题");
+  await author.setViewportSize({ width: 390, height: 844 });
+  await shot(author, "两个问题手机");
+  await author.setViewportSize({ width: 1320, height: 970 });
   await checkDirectory(reader);
-  assert.doesNotMatch(await author.locator("#reading").innerText(), /全部问题|相关原文|深度专题|关联问题/);
+  assert.doesNotMatch(await author.locator(".mower-guide").innerText(), /全部问题|相关原文|深度专题|关联问题/);
   const references = author.locator("#reading #references");
-  assert.equal(await references.evaluate((el) => el.open), false);
+  assert.equal(await references.count(), 0);
   await fleet.click();
-  await child.waitFor();
+  await trial.waitFor();
   assert.equal(await fleet.getAttribute("aria-current"), "location");
   assert.equal(await author.locator(".mower-example").isVisible(), false);
   await trial.click();
@@ -521,27 +462,28 @@ async function test() {
   await click(author, "B + C");
   assert.match(await arrival.innerText(), /08:18.*超时 18 分钟/);
   await author.goBack();
-  await author.locator(".map-nodes a[href$='?part=field'][aria-current]").waitFor();
-  assert.equal(await child.count(), 0);
+  await author.waitForURL(origin + "/guides");
+  assert.equal(await references.count(), 0);
   await author.goForward();
-  await child.waitFor();
+  await trial.waitFor();
   for (const width of [1041, 768, 390, 320]) {
     await author.setViewportSize({ width, height: 844 });
     assert.equal(await author.evaluate(() => document.documentElement.scrollWidth), width);
   }
   await author.setViewportSize({ width: 390, height: 844 });
-  await author.locator(".map-nodes a[href$='?part=field']").click();
-  await author.locator(".map-nodes a[href$='?part=field'][aria-current]").waitFor();
+  await author.locator(".map-nodes a[href$='?part=app']").click();
+  await author.locator(".map-nodes a[href$='?part=app'][aria-current]").waitFor();
   await fleet.click();
-  await child.waitFor();
-  assert.ok(await child.evaluate((link) => link.getBoundingClientRect().bottom <= window.innerHeight));
+  await trial.waitFor();
+  assert.ok(await trial.evaluate(el => el.getBoundingClientRect().bottom <= window.innerHeight));
   if (captures) await author.screenshot({ path: join(captures, "手机端Fleet调度.png") });
   await trial.click();
   await click(author, "A + C");
   assert.match(await arrival.innerText(), /08:14.*超时 14 分钟/);
-  assert.equal(await child.getAttribute("href"), "/guides/knowledge/assignment?case=AC-20-25-35-60");
+  const adjusted = author.getByRole("link", { name: /调整时间并查看计算过程/ });
+  assert.equal(await adjusted.getAttribute("href"), "/guides/knowledge/assignment?case=AC-20-25-35-60");
   await author.setViewportSize({ width: 1320, height: 970 });
-  await child.click();
+  await adjusted.click();
   const lab = author.locator(".dispatch-lab");
   await lab.waitFor();
   const eta = lab.locator(".eta strong");
@@ -553,6 +495,13 @@ async function test() {
   assert.equal(await author.locator(".dispatch-method #ref-assignment").count(), 1);
   assert.equal(await author.locator(".dispatch-analysis #ref-routes").count(), 1);
   assert.equal(await author.locator(".dispatch-calc #ref-windows").count(), 1);
+  assert.match(await author.locator(".dispatch-margin").innerText(), /1 分钟.*9 分钟.*08:04/);
+  await click(author, "B 区作业增加 5 分钟");
+  await eta.getByText("08:04").waitFor();
+  await click(author, "重置");
+  await click(author, "C 区作业增加 5 分钟");
+  await eta.getByText("07:59").waitFor();
+  await click(author, "重置");
   await shot(author, "分工专题");
   for (const width of [1024, 820, 735, 640, 390, 360, 320]) {
     await author.setViewportSize({ width, height: 844 });
@@ -580,10 +529,13 @@ async function test() {
   await author.locator("a#ref-windows[data-returned]").waitFor();
   await click(author, "重置");
   await author.getByRole("link", { name: "Fleet 调度", exact: true }).click();
-  await child.waitFor();
+  await trial.waitFor();
   assert.equal(author.url(), origin + "/guides/mower?part=fleet#reading");
   assert.equal(await fleet.getAttribute("aria-current"), "location");
   await references.getByText(/查阅文章/).waitFor();
+  assert.equal(await references.evaluate(el => el.open), true);
+  await references.locator("summary").click();
+  assert.equal(await references.evaluate(el => el.open), false);
   await references.locator("summary").click();
   assert.equal(await references.locator(".source-row").count(), 3);
   await references.locator(".row-title a").first().click();
@@ -591,9 +543,9 @@ async function test() {
   await references.locator(".row-title a").first().waitFor();
   assert.equal(author.url(), origin + "/guides/mower?part=fleet#references");
   assert.equal(await author.locator(".part-links").count(), 0);
-  await author.locator(".map-nodes a[href$='?part=coverage']").click();
-  await author.locator(".map-nodes a[href$='?part=coverage'][aria-current]").waitFor();
-  assert.equal(await references.evaluate((el) => el.open), false);
+  await author.locator(".map-nodes a[href$='?part=app']").click();
+  await author.locator(".map-nodes a[href$='?part=app'][aria-current]").waitFor();
+  assert.equal(await references.evaluate((el) => el.open), true);
   console.log("PASS inline assignment choices, selected case, reference fold, return and question switch");
   await author.goto("/guides?case=BC-20-25-35-60");
   await eta.getByText("08:18").waitFor();
@@ -850,7 +802,6 @@ async function test() {
   await author.getByText(/已保留 Markdown 原文/).waitFor();
   assert.equal(await author.getByLabel("章节正文").inputValue(), sourceText);
   await author.goto("/guides/knowledge");
-  await author.getByRole("button", { name: "Fleet 调度下的专题" }).click();
   await author.locator(".knowledge-tree .knowledge-entry[href$='/assignment']").click();
   await author.locator(".dispatch-lab").waitFor();
   const link = author.url();

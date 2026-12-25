@@ -10,7 +10,7 @@ import "./guide-events.css";
 
 const scenarios = {
   charging: [["normal", "正常充电"], ["missing", "对接后无反馈"]],
-  feedback: [["current", "正常上报"], ["stale", "旧进度晚到"], ["other", "上一轮任务"]],
+  feedback: [["current", "正常上报"], ["waiting", "缺少开工反馈"], ["stale", "旧进度晚到"], ["other", "上一轮任务"]],
 };
 
 function Station({ step, frame }) {
@@ -55,17 +55,18 @@ function Receipt({ frame }) {
   return <div className="receipt-view">
     <div className="receipt-line">
       <span>{frame.sender}</span>
-      <span>任务 {packet.task}{packet.version && " / 第 " + packet.version + " 版"}</span>
+      <span>任务 {packet.task}{!frame.waiting && packet.version && " / 第 " + packet.version + " 版"}</span>
     </div>
-    <strong>{packet.state}{packet.percent != null && " " + packet.percent + "%"}</strong>
+    <strong>{frame.waiting ? frame.event : packet.state}{packet.percent != null && " " + packet.percent + "%"}</strong>
     <div className="receipt-flow" data-warning={!!frame.warning}>
-      <Icon name="down" /> {frame.warning ? "忽略这条消息" : "更新界面"}
+      <Icon name="down" /> {frame.waiting ? "保留上次确认的状态" : frame.warning ? "忽略这条消息" : "更新界面"}
     </div>
     <div className="app-display">
       <div className="receipt-line"><b>2 号车</b><span>App　/　任务 {frame.task}</span></div>
       <div className="receipt-status">{frame.state} {frame.percent != null && <b>{frame.percent}%</b>}</div>
       <div className="receipt-progress"><span style={{width: (frame.percent ?? 0) + "%"}} /></div>
-      <small>{frame.version ? "最新采用的车端反馈为第 " + frame.version + " 版" : "等待车辆确认"}</small>
+      <small>{frame.version ? "上次确认 " + (frame.confirmedAt ?? frame.time) + " · 第 " + frame.version + " 版" : "等待车辆确认"}</small>
+      {frame.waiting && <div>等待开工反馈</div>}
     </div>
   </div>;
 }
@@ -89,7 +90,7 @@ export function GuideEvents({ id, sources, selected, mode: requestedMode, step: 
         <strong>教学示例</strong>
         <div role="group" aria-label="切换场景">
           {choices.map(([value, label]) => <button key={value} type="button" aria-pressed={value === mode}
-            onClick={() => { setMode(value); setStep(4); }}>{label}</button>)}
+            onClick={() => { setMode(value); setStep(value === "waiting" ? 2 : 4); }}>{label}</button>)}
         </div>
       </div>
       <div className="event-columns">
@@ -97,7 +98,7 @@ export function GuideEvents({ id, sources, selected, mode: requestedMode, step: 
           {charging ? <Station frame={frame} step={step}/> : <Receipt frame={frame}/>}
         </div>
         <div className="event-log">
-          <div className="event-caption">{charging ? "充电位记录" : "消息到达顺序"}<span>选择一条记录查看变化</span></div>
+          <div className="event-caption">{charging ? "充电位记录" : "任务时间线"}<span>选择一条记录查看变化</span></div>
           {steps.map((s, i) => <button type="button" key={i} aria-pressed={step === i} onClick={() => setStep(i)}>
             <time>{s.time}</time><span>{s.event}</span>
           </button>)}

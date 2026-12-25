@@ -61,7 +61,6 @@ export const mowerParts = [
 ];
 
 export const mowerPart = id => mowerParts.find(part => part.id === id);
-export const mowerNumber = part => String(mowerParts.indexOf(part) + 1).padStart(2, "0");
 export const mowerHref = part => part ? mowerPath + "?part=" + part.id : mowerPath;
 export const mowerSourceIds = new Set(mowerParts.flatMap(part => part.sources));
 

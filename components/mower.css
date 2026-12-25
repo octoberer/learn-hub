@@ -6,45 +6,33 @@
 .mower-intro { margin-bottom: 18px; }
 .mower-title { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
 .mower-actions { flex: none; gap: 16px; font-size: 13px; color: var(--muted); }
-.mower-intro p { color: var(--muted); margin-top: 6px; line-height: 1.75; }
 .mower-map {
   display: grid;
-  grid-template-columns: minmax(266px, 1fr) minmax(0, 2fr) minmax(266px, 1fr);
+  grid-template-columns: minmax(0, 44%) minmax(0, 1fr);
   align-items: center;
-  padding: 15px;
   border: 1px solid var(--border);
   border-radius: var(--radius);
   background: var(--subtle);
 }
-.mower-field { width: 100%; }
-.map-nodes {
-  display: grid;
-  gap: 3px;
-  background: white;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 4px;
-}
-.map-nodes a {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  padding: 9px 10px;
-  border-radius: 4px;
-  color: var(--ink);
-  line-height: 20px;
-}
-.map-number { color: var(--muted); font: 12px ui-monospace, monospace; }
-.map-prompt { font-size: 12px; color: var(--muted); margin-left: auto; }
-.map-nodes a:hover { text-decoration: none; background: var(--subtle); }
-.map-nodes a[aria-current] { background: #ddf4ff; color: #0550ae; box-shadow: inset 3px 0 var(--blue); }
-.map-nodes a[aria-current] span { color: inherit; }
+.mower-field { display: block; width: 100%; padding: 14px; }
+.map-nodes { align-self: stretch; display: grid; grid-auto-rows: 1fr; list-style: none; margin: 0; padding: 0; background: white; border-left: 1px solid var(--border); border-radius: 0 var(--radius) var(--radius) 0; }
+.map-nodes li { align-content: center; padding: 21px 24px; }
+.map-nodes li + li { border-top: 1px solid var(--hairline); }
+.map-nodes li:hover { background: var(--subtle); }
+.map-question { display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; gap: 10px; align-items: start; }
+.map-question strong { font-size: 17px; text-wrap: pretty; }
+.map-question:hover { text-decoration: none; }
+.map-question:hover strong { text-decoration: underline; }
+.map-question .icon { margin-top: 6px; }
+.map-question small { display: block; font-size: 14px; line-height: 1.65; color: var(--ink); margin-top: 5px; }
+.map-number { font: 13px/26px ui-monospace, monospace; color: var(--muted); }
+.map-part { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); margin: 10px 0 0 32px; }
+.map-part:hover, .map-part[aria-current] { color: var(--blue); }
 #reading { padding: 24px 0; }
 #reading:focus, .mower-map:focus { outline: none; }
 .part-title-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .part-title-row .button { padding: 7px 9px; }
 .part-title-row .button[aria-pressed=true] { color: #986a05; }
-.part-heading { color: var(--muted); font: 16px ui-monospace, monospace; margin-right: 12px; font-variant-numeric: tabular-nums; }
 .part-summary h2 { font-size: 20px; text-wrap: pretty; }
 .part-summary p { font-size: 15px; line-height: 1.75; margin-top: 8px; text-wrap: balance; }
 .dispatch-preview summary {
@@ -60,7 +48,7 @@
 .dispatch-preview summary::-webkit-details-marker { display: none; }
 .dispatch-preview[open] summary svg { transform: rotate(180deg); }
 .dispatch-preview a { display: inline-flex; align-items: center; gap: 6px; margin-top: 10px; }
-.dispatch-preview { margin: -7px 16px 0 45px; }
+.dispatch-preview { margin-top: 12px; }
 .mower-example {
   display: grid;
   grid-template-columns: minmax(230px, 38%) 1fr;
@@ -100,30 +88,27 @@
 
 @media (max-width: 1040px) {
   .mower-actions { gap: 10px; }
-  .mower-map { grid-template-columns: 168px minmax(0, 1fr) 168px; }
-  .map-prompt { display: none; }
-  .map-nodes a { padding-block: 6px; }
+  .map-nodes li { padding: 16px; }
   .mower-example { gap: 15px; padding: 16px; }
 }
 @media (max-width: 760px) {
   .mower-intro { margin-bottom: 14px; }
-  .mower-intro p { font-size: 13px; }
   .mower-actions > span, .mower-actions .button span { display: none; }
   .mower-actions .button { padding-inline: 8px; }
   .part-sources { padding-inline: 12px; }
-  .mower-map { grid-template-columns: 1fr 1fr; gap: 6px; align-items: start; padding: 9px; }
-  .mower-field { grid-area: 1 / 1 / 2 / 3; max-width: 365px; justify-self: center; }
-  .map-nodes { gap: 2px; padding: 2px; }
-  .map-nodes a { padding: 8px; font-size: 13px; gap: 6px; }
+  .mower-map { grid-template-columns: minmax(0, 1fr); }
+  .mower-field { max-width: 380px; padding: 8px; justify-self: center; }
+  .map-nodes { border-left: none; border-top: 1px solid var(--border); border-radius: 0 0 var(--radius) var(--radius); }
+  .map-nodes li { padding: 14px 12px; }
+  .map-question { gap: 6px; }
+  .map-question strong { font-size: 15px; }
+  .map-question small { font-size: 13px; }
+  .map-part { margin-left: 28px; padding-block: 5px; margin-top: 5px; }
   #reading { padding: 18px 0; }
   .part-summary h2 { font-size: 18px; }
   .part-summary p { font-size: 15px; text-wrap: pretty; }
-  .dispatch-preview { margin-inline: 37px 12px; }
   .mower-example { grid-template-columns: 1fr; gap: 10px; padding: 14px; }
   .mower-example .dispatch-field { max-width: 270px; justify-self: center; }
   .mower-example strong { font-size: 15px; }
   .mower-pairs button { flex: 1; min-height: 40px; width: auto; }
-}
-@media (max-width: 365px) {
-  .map-nodes a { padding-inline: 5px; font-size: 12px; gap: 4px; }
 }

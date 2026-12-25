@@ -15,9 +15,11 @@ npm run dev
 
 ## 在 Hub 里交付学习内容
 
-[专题首页](https://learn.pandag.com/guides)默认打开[一台智能割草机是如何工作的？](https://learn.pandag.com/guides/mower)。[外部专题目录](https://learn.pandag.com/guides/knowledge)按层级展开，搜索时保留完整路径。球场图有 11 个专题入口。选择[整机构造](https://learn.pandag.com/guides/mower?part=machine#reading)后，可以进入[底盘与部件布局](https://learn.pandag.com/guides/knowledge/layout)等专题，也可以直接展开「查阅文章」。[内部解决方案](https://learn.pandag.com/guides?tab=team)独立维护。
+[专题首页](https://learn.pandag.com/guides)默认展示球场图和已发布的具体问题。目前可以[比较两台车的分工和交场时间](https://learn.pandag.com/guides/knowledge/assignment)，或[判断 App 何时可以显示作业中](https://learn.pandag.com/guides/knowledge/feedback)。[外部专题目录](https://learn.pandag.com/guides/knowledge)按层级展开，搜索时保留完整路径。[内部解决方案](https://learn.pandag.com/guides?tab=team)独立维护。
 
-`content/knowledge.js` 组装专题目录。并列的专题使用相同的 `parentId`，顶级专题省略该字段。任意专题都能继续包含专题。球场图入口在 `content/mower.js` 维护范围说明和本层文章，新问题在 `content/mower-studies.js` 里单独填写标题、示例和所用资料 ID。有下一级的专题保留完整的「查阅文章」，同一份资料也可以被下一级引用。末级专题只在原句中链接资料，例如 `切割电机带动[刀盘](/sources/blade-disc)旋转`。导语、段落、算例和交互说明都可以使用这种写法。每篇文章同一资料只需链接一次，便于读者返回原句。资料暂时不可用时，保留原文，隐藏链接。双机分工的教学数据和计算规则在 `lib/assignment.js`。调整后的链接保留当前分工及时间，旧版 `/guides?case=…` 链接也会打开对应的模拟。
+每个专题聚焦一个可以回答的具体问题。先写明条件、判断方法和结论，核对引用后再加入 `content/knowledge.js` 的 `studies`。目录按 `parentId` 组织，只显示有已发布问题的分支。没有成稿的方向可以留空，地图位置和资料数量都不决定是否发布。`content/mower-studies.js` 保留已撤下的稿件，旧链接只显示未开放提示。
+
+上级在 `content/mower.js` 保留自己的文章。末级专题只在原句中链接资料，例如 `比较[两台车的路线用时](/sources/routes)`。双机分工的示例数据和计算规则在 `lib/assignment.js`。调整后的链接保留当前分工及时间，旧版 `/guides?case=…` 链接仍可打开对应的模拟。
 
 从主导航进入[专题](https://learn.pandag.com/guides)。内部解决方案以一项实际业务需求为单位，作者在空白编辑器中手写，或[导入已有文档](https://learn.pandag.com/guides/new?import=1)。导入会创建一份新的私有草稿。作者可以调整章节、插入配图、表格和可切换的图文页签。在[我的草稿](https://learn.pandag.com/guides?tab=drafts)、编辑页或预览页选择「发布到团队」，核对或补填标题并确认后，已登录的同事才能阅读。列表发布使用已保存的草稿，编辑和预览页发布包含当前改动。对已发布方案再次保存草稿，不会改变团队正在看的版本。
 
@@ -70,7 +72,7 @@ npm run dev
 | `approvals` | 知乎原文或回答的赞同数 | 单独展示 |
 | `score` | Reddit 原帖得分 | 单独展示 |
 
-[专题 · 一台智能割草机是如何工作的？](http://127.0.0.1:46827/guides/mower) 从作业场景进入资料库。每个问题有独立链接，例如 [Fleet 调度](http://127.0.0.1:46827/guides/mower?part=fleet)。在 `content/mower.js` 的 `sources` 中按阅读顺序引用能直接回答问题的资料 ID。可用 `example` 展示对照示例，用 `matrix` 展示兼容表。共享充电位和任务反馈的模拟事件在 `lib/guide-events.js` 中维护。新增问题时在 `components/mower-field.jsx` 的 `targets` 中标注场景位置。专题补充原文放在 `content/mower-sources.js`，和全站共用资料 ID、评价和个人记录。上传时直接关联问题引用的精选资料，即可出现在对应问题的「成员补充的资料」中。
+[专题 · 一台智能割草机是如何工作的？](http://127.0.0.1:46827/guides/mower) 从作业场景进入资料库。每个问题有独立链接，例如 [Fleet 调度](http://127.0.0.1:46827/guides/mower?part=fleet)。在 `content/mower.js` 的 `sources` 中按阅读顺序引用能直接回答问题的资料 ID。可用 `example` 展示对照示例，用 `matrix` 展示兼容表。任务反馈的模拟事件在 `lib/guide-events.js` 中维护。新增问题时在 `components/mower-field.jsx` 的 `targets` 中标注场景位置。专题补充原文放在 `content/mower-sources.js`，和全站共用资料 ID、评价和个人记录。上传时直接关联问题引用的精选资料，即可出现在对应问题的「成员补充的资料」中。
 
 [最新精选](http://127.0.0.1:46827/recent) 按原文发布日期倒序展示有明确日期的文章。在 `content/articles.js` 收录有发布日期的精选文章，沿用原有主题、标签与关系格式。用 `published` 记录原文发布日，用 `checked` 记录最近一次核对链接的日期。两者均为 YYYY-MM-DD。没有可靠发布日期的资料继续在 `content/library.js` 中维护，仍可在全部资料和各主题查到。
 
