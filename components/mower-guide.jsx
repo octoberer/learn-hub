@@ -9,7 +9,7 @@ import { assignmentPath, caseKey, clock, initial, plans } from "../lib/assignmen
 import { topics } from "../content/topics.js";
 import { Icon } from "./icons.jsx";
 import { Bookmark } from "./guide-tabs.jsx";
-import { KnowledgePath, TopicCard, TopicChildren } from "./knowledge-path.jsx";
+import { TopicCard, TopicChildren } from "./knowledge-path.jsx";
 import { AssignmentField } from "./assignment-field.jsx";
 import { MowerField } from "./mower-field.jsx";
 import { SourceRow } from "./rows.jsx";
@@ -103,14 +103,14 @@ export function MowerGuide({ sources, visible, warning }) {
 
   const row = source => <SourceRow key={source.id} topics={topics} source={source} from={"?from=mower&part=" + part.id} />;
   return <article className="mower-guide">
-    <KnowledgePath>
-      <div className="mower-actions">
-        <span>{mowerParts.length} 个专题 · {sources.filter(s => mowerSourceIds.has(s.id)).length} 份精选资料</span>
-        <Bookmark slug="mower" />
-      </div>
-    </KnowledgePath>
     <header className="mower-intro">
-      <h1>{mowerTitle}</h1>
+      <div className="mower-title">
+        <h1>{mowerTitle}</h1>
+        <div className="mower-actions">
+          <span>{mowerParts.length} 个专题 · {sources.filter(s => mowerSourceIds.has(s.id)).length} 份精选资料</span>
+          <Bookmark slug="mower" />
+        </div>
+      </div>
       <p>从工作人员划定区域，到车队分工、割草、回站和验收。选择感兴趣的专题，了解人和机器怎样配合。图中综合了不同机型的方案。</p>
     </header>
     {offMap.map(t => <TopicCard key={t.id} topic={t} />)}

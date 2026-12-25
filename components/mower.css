@@ -1,10 +1,10 @@
-.guides:has(.mower-guide) { max-width: none; }
 .part-sources summary, .mower-actions, .mower-pairs {
   display: flex;
   align-items: center;
   gap: 7px;
 }
-.mower-intro { margin-bottom: 20px; }
+.mower-intro { margin-bottom: 18px; }
+.mower-title { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
 .mower-actions { flex: none; gap: 16px; font-size: 13px; color: var(--muted); }
 .mower-intro p { color: var(--muted); margin-top: 6px; line-height: 1.75; }
 .mower-map {
@@ -13,40 +13,40 @@
   align-items: center;
   padding: 15px;
   border: 1px solid var(--border);
-  border-radius: 9px;
-  background: radial-gradient(#dfe6ed .85px, transparent 1px) center / 15px 15px, #f7fafc;
+  border-radius: var(--radius);
+  background: var(--subtle);
 }
 .mower-field { width: 100%; }
-.map-nodes { display: grid; gap: 7px; position: relative; }
+.map-nodes {
+  display: grid;
+  gap: 3px;
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 4px;
+}
 .map-nodes a {
   display: flex;
   align-items: center;
   gap: 9px;
-  padding: 8px 10px;
-  background: #fff;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  box-shadow: 0 1px 2px #1f232809;
+  padding: 9px 10px;
+  border-radius: 4px;
   color: var(--ink);
   line-height: 20px;
 }
 .map-number { color: var(--muted); font: 12px ui-monospace, monospace; }
 .map-prompt { font-size: 12px; color: var(--muted); margin-left: auto; }
-.map-nodes a:hover, .map-nodes a[aria-current] {
-  color: #0550ae;
-  border-color: var(--blue);
-  text-decoration: none;
-}
-.map-nodes a[aria-current] { background: #e8f3ff; box-shadow: inset 3px 0 var(--blue); }
+.map-nodes a:hover { text-decoration: none; background: var(--subtle); }
+.map-nodes a[aria-current] { background: #ddf4ff; color: #0550ae; box-shadow: inset 3px 0 var(--blue); }
 .map-nodes a[aria-current] span { color: inherit; }
-#reading { max-width: 900px; margin: 0 auto; padding: 26px 0; }
+#reading { padding: 24px 0; }
 #reading:focus, .mower-map:focus { outline: none; }
 .part-title-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .part-title-row .button { padding: 7px 9px; }
 .part-title-row .button[aria-pressed=true] { color: #986a05; }
-.part-heading { color: #0550ae; font-size: .8em; margin-right: 12px; font-variant-numeric: tabular-nums; }
-.part-summary h2 { font-size: 22px; text-wrap: pretty; }
-.part-summary p { font-size: 15px; line-height: 1.85; margin-top: 10px; text-wrap: pretty; }
+.part-heading { color: var(--muted); font: 16px ui-monospace, monospace; margin-right: 12px; font-variant-numeric: tabular-nums; }
+.part-summary h2 { font-size: 20px; text-wrap: pretty; }
+.part-summary p { font-size: 15px; line-height: 1.75; margin-top: 8px; text-wrap: balance; }
 .dispatch-preview summary {
   display: inline-flex;
   align-items: center;
@@ -60,7 +60,7 @@
 .dispatch-preview summary::-webkit-details-marker { display: none; }
 .dispatch-preview[open] summary svg { transform: rotate(180deg); }
 .dispatch-preview a { display: inline-flex; align-items: center; gap: 6px; margin-top: 10px; }
-.dispatch-preview { margin: -12px 18px 0; }
+.dispatch-preview { margin: -7px 16px 0 45px; }
 .mower-example {
   display: grid;
   grid-template-columns: minmax(230px, 38%) 1fr;
@@ -90,8 +90,8 @@
 .mower-result [data-late="false"] { color: #1a7f37; }
 .mower-result [data-late="true"] { color: #bc4c00; }
 
-.part-sources { border-block: 1px solid var(--hairline); margin-top: 22px; scroll-margin-top: 16px; }
-.part-sources summary { list-style: none; padding: 14px 0; font-size: 16px; font-weight: 600; }
+.part-sources { border: 1px solid var(--border); border-radius: var(--radius); padding-inline: 16px; margin-top: 16px; scroll-margin-top: 16px; }
+.part-sources summary { list-style: none; padding: 12px 0; font-size: 14px; font-weight: 600; }
 .part-sources summary::-webkit-details-marker { display: none; }
 .part-sources summary:hover { color: var(--blue); }
 .part-sources summary .icon:last-child { margin-left: auto; }
@@ -108,15 +108,17 @@
 @media (max-width: 760px) {
   .mower-intro { margin-bottom: 14px; }
   .mower-intro p { font-size: 13px; }
-  .mower-actions > span { display: none; }
+  .mower-actions > span, .mower-actions .button span { display: none; }
+  .mower-actions .button { padding-inline: 8px; }
+  .part-sources { padding-inline: 12px; }
   .mower-map { grid-template-columns: 1fr 1fr; gap: 6px; align-items: start; padding: 9px; }
   .mower-field { grid-area: 1 / 1 / 2 / 3; max-width: 365px; justify-self: center; }
-  .map-nodes { gap: 6px; }
+  .map-nodes { gap: 2px; padding: 2px; }
   .map-nodes a { padding: 8px; font-size: 13px; gap: 6px; }
   #reading { padding: 18px 0; }
   .part-summary h2 { font-size: 18px; }
-  .part-summary p { font-size: 15px; }
-  .dispatch-preview { margin-inline: 12px; }
+  .part-summary p { font-size: 15px; text-wrap: pretty; }
+  .dispatch-preview { margin-inline: 37px 12px; }
   .mower-example { grid-template-columns: 1fr; gap: 10px; padding: 14px; }
   .mower-example .dispatch-field { max-width: 270px; justify-self: center; }
   .mower-example strong { font-size: 15px; }

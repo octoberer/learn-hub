@@ -48,25 +48,25 @@ export function SolutionList({ rows, draft }) {
           </Link>
         </div>
       </div>
-      <div className="sol-row">
-        <div className="sol-switch">
-          <Link href="/guides?tab=team" prefetch={false} aria-current={!draft ? "page" : undefined}>
-            团队方案 {rows.length - drafts}
-          </Link>
-          <Link href="/guides?tab=drafts" prefetch={false} aria-current={draft ? "page" : undefined}>
-            我的草稿 {drafts}
-          </Link>
-        </div>
-        <Search label="搜索方案、章节、简介或作者" value={term} onChange={setTerm} />
-      </div>
       <div className="sol-rows">
+        <div className="sol-row sol-filters">
+          <div className="sol-switch">
+            <Link href="/guides?tab=team" prefetch={false} aria-current={!draft ? "page" : undefined}>
+              团队方案 <span className="counter">{rows.length - drafts}</span>
+            </Link>
+            <Link href="/guides?tab=drafts" prefetch={false} aria-current={draft ? "page" : undefined}>
+              我的草稿 <span className="counter">{drafts}</span>
+            </Link>
+          </div>
+          <Search label="搜索方案、章节、简介或作者" value={term} onChange={setTerm} />
+        </div>
         {matches.slice(0, count).map((r) => {
           const url = "/guides/" + r.id;
           return (
             <div className="sol-item" key={r.id}>
               <Link className="sol-entry" href={draft ? url + "/edit" : url} prefetch={false}>
                 <span className="sol-symbol">
-                  <Icon name="file" size={22} />
+                  <Icon name="file" size={18} />
                 </span>
                 <span>
                   <b>{r.title || "未命名方案"}</b>

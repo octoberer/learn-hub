@@ -1,39 +1,96 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import Link from "next/link";
 import { topicTree } from "../content/knowledge.js";
 import { Icon } from "./icons.jsx";
 import { Search } from "./solution-list.jsx";
 import "./knowledge.css";
 
-function Entry({ item, searching }) {
-  const [expanded, setExpanded] = useState(false);
+function Entry({ item, searching, current, path }) {
+  const [expanded, setExpanded] = useState(() => path?.includes(item.id) ?? false);
+  const folder = item.children.length > 0;
   const open = searching || expanded;
   return (
     <li>
       <div className="knowledge-line">
-        <Link className="knowledge-entry" href={item.href} prefetch={false}>
-          <div>
-            <strong>{item.name}</strong>
-            {item.question && <p>{item.question}</p>}
-          </div>
-          <Icon name="arrow" />
-        </Link>
-        {item.children.length > 0 && !searching && (
+        {folder && !searching && (
           <button type="button" aria-expanded={open} aria-label={item.name + "下的专题"}
+            title={(open ? "收起" : "展开") + item.name}
             onClick={() => setExpanded(!open)}>
-            {item.children.length} 个专题 <Icon name="down" size={15} />
+            <Icon name="down" size={15} />
           </button>
         )}
+        <Link className="knowledge-entry" href={item.href} prefetch={false}
+          aria-current={item.id === current ? "page" : undefined}
+          aria-label={current && folder ? "打开" + item.name : undefined}>
+          <span className={folder ? "tree-folder" : "tree-file"}>
+            <Icon name={folder ? "folder" : "file"} filled={folder} />
+          </span>
+          <strong>{item.name}</strong>
+          {!current && <>
+            <span className="tree-description">{item.question ?? item.scope}</span>
+            {folder && <span className="counter">{item.children.length}</span>}
+          </>}
+        </Link>
       </div>
-      {open && item.children.length > 0 && <Entries items={item.children} searching={searching} />}
+      {open && folder && (
+        <Entries items={item.children} searching={searching} current={current} path={path} />
+      )}
     </li>
   );
 }
 
-function Entries({ items, searching }) {
-  return <ul>{items.map((t) => <Entry key={t.id} item={t} searching={searching} />)}</ul>;
+function Entries({ items, ...props }) {
+  return <ul>{items.map((t) => <Entry key={t.id} item={t} {...props} />)}</ul>;
+}
+
+function StudyIndex({ topics, current, path }) {
+  const [query, setQuery] = useState("");
+  const root = topicTree(topics, query).find(t => t.id === (path[0] ?? current));
+  return (
+    <nav aria-label="浏览专题" className="study-index">
+      <Search label="筛选专题" value={query} onChange={setQuery} />
+      {root?.children.length ? (
+        <Entries items={root.children} current={current} path={path} searching={!!query.trim()} />
+      ) : <p role="status">没有匹配的专题。</p>}
+    </nav>
+  );
+}
+
+export function StudyLayout({ topics, current, path, wide, toolbar, children }) {
+  const drawer = useRef(null);
+  const [opened, setOpened] = useState(false);
+  const index = <StudyIndex topics={topics} current={current} path={path} />;
+  return (
+    <>
+      {!wide && <aside className="study-sidebar">{index}</aside>}
+      <div className="study-view">
+        <div className="study-toolbar">
+          <button type="button" className="button study-menu" aria-label="打开专题导航"
+            aria-haspopup="dialog" title="打开专题导航" onClick={() => {
+              setOpened(true);
+              drawer.current.showModal();
+            }}>
+            <Icon name="sidebar" size={18} />
+          </button>
+          {toolbar}
+        </div>
+        <dialog className="study-drawer" ref={drawer} aria-label="专题导航" onClose={() => setOpened(false)} onClick={e => {
+          if (e.target === e.currentTarget || e.target.closest("a")) drawer.current.close();
+        }}>
+          <div>
+            <strong>专题导航</strong>
+            <button type="button" aria-label="关闭专题导航" onClick={() => drawer.current.close()}>
+              <Icon name="clear" size={18} />
+            </button>
+          </div>
+          {opened && index}
+        </dialog>
+        {children}
+      </div>
+    </>
+  );
 }
 
 export function KnowledgeList({ topics }) {
@@ -48,9 +105,7 @@ export function KnowledgeList({ topics }) {
       {results.map((t) => (
         <section key={t.id} className="knowledge-tree" aria-label={t.name}>
           <Link className="knowledge-root" prefetch={false} href={t.href}>
-            <span className="sol-symbol">
-              <Icon name="layers" size={23} />
-            </span>
+            <Icon name="book" size={18} />
             <h2>{t.name}</h2>
             <span className="knowledge-open">
               进入专题 <Icon name="arrow" />

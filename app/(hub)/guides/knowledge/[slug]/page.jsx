@@ -1,11 +1,12 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { catalog } from "../../../../../lib/catalog.js";
-import { hasSubtopics, knowledge, visibleTopicIds } from "../../../../../content/knowledge.js";
+import { ancestors, hasSubtopics, knowledge, topicHref, visibleTopicIds } from "../../../../../content/knowledge.js";
 import { Icon } from "../../../../../components/icons.jsx";
 import { Bookmark } from "../../../../../components/guide-tabs.jsx";
 import { AssignmentLab } from "../../../../../components/assignment-lab.jsx";
 import { GuideEvents } from "../../../../../components/guide-events.jsx";
+import { StudyLayout } from "../../../../../components/knowledge-list.jsx";
 import { KnowledgePath, TopicChildren } from "../../../../../components/knowledge-path.jsx";
 import { StudyLink, StudyText } from "../../../../../components/study-text.jsx";
 import "../../../../../components/assignment.css";
@@ -83,26 +84,33 @@ export default async function Topic({ params, searchParams }) {
   ]));
   const interactive = slug === "charging" || slug === "feedback";
   const dispatch = slug === "assignment";
+  const visible = visibleTopicIds(data.sources);
+  const topics = knowledge.map(t => ({
+    id: t.id, parentId: t.parentId, name: t.name, href: topicHref(t), available: visible.has(t.id),
+  }));
   return (
-    <article className={dispatch ? "dispatch" : interactive ? "study-page" : "study-page study-article"}>
-      <header>
-        <KnowledgePath topic={topic}>{!!items.length && <Bookmark slug={slug} />}</KnowledgePath>
-        <h1>{topic.name}</h1>
-        <p className="event-lead">
-          <strong>{topic.question}</strong>
+    <StudyLayout key={slug} current={slug} topics={topics} path={ancestors(topic).map(t => t.id)}
+      wide={interactive || dispatch}
+      toolbar={<KnowledgePath topic={topic}>{!!items.length && <Bookmark slug={slug} />}</KnowledgePath>}>
+      <article className={dispatch ? "dispatch" : interactive ? "study-page" : "study-page study-article"}>
+        <header>
+          <h1>{topic.name}</h1>
+          <p className="study-question">{topic.question}</p>
+        </header>
+        <p>
           <StudyText text={topic.lead} sources={links} guide={slug} />
         </p>
-      </header>
-      {data.warning && <p className="warning">{data.warning}</p>}
-      {topic.paragraphs?.map((text, i) => (
-        <p key={i}><StudyText text={text} sources={links} guide={slug} /></p>
-      ))}
-      <StudyExample topic={topic} report={items.find(s => s.id === topic.reportSource)} sources={links} />
-      {interactive && <GuideEvents key={slug} id={slug} sources={links} selected={ref} mode={scenario} step={step} />}
-      {dispatch && <AssignmentLab sources={links} />}
-      {topic.takeaway && <p><StudyText text={topic.takeaway} sources={links} guide={slug} /></p>}
-      <TopicChildren topic={topic} visible={visibleTopicIds(data.sources)} />
-      {parent && <TopicArticles topic={topic} items={items} selected={ref} />}
-    </article>
+        {data.warning && <p className="warning">{data.warning}</p>}
+        {topic.paragraphs?.map((text, i) => (
+          <p key={i}><StudyText text={text} sources={links} guide={slug} /></p>
+        ))}
+        <StudyExample topic={topic} report={items.find(s => s.id === topic.reportSource)} sources={links} />
+        {interactive && <GuideEvents key={slug} id={slug} sources={links} selected={ref} mode={scenario} step={step} />}
+        {dispatch && <AssignmentLab sources={links} />}
+        {topic.takeaway && <p className="study-conclusion"><StudyText text={topic.takeaway} sources={links} guide={slug} /></p>}
+        <TopicChildren topic={topic} visible={visible} />
+        {parent && <TopicArticles topic={topic} items={items} selected={ref} />}
+      </article>
+    </StudyLayout>
   );
 }

@@ -15,6 +15,7 @@ export default async function Knowledge() {
       name: t.name,
       parentId: t.parentId,
       question: t.question,
+      scope: t.scope,
       href: topicHref(t),
       available: visible.has(t.id),
       keywords: [

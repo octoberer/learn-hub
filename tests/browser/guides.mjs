@@ -201,6 +201,7 @@ async function checkDirectory(page) {
   await page.goto("/upload?topic=scheduling");
   await page.getByRole("combobox", { name: "细分方向" }).selectOption({ label: "能源管理" });
   await checkMapSections(page);
+  await checkStudyNavigation(page);
   await page.goto("/guides/mower?part=location");
   await page.locator(".topic-card[href$='/cutting-boundary']").click();
   await page.getByText(/刀盘就可能越界 3 厘米/).waitFor();
@@ -293,6 +294,47 @@ async function checkMapSections(page) {
     }
   }
   console.log("PASS map scopes, all independent topics, article separation and paths back to the right section");
+}
+
+async function checkStudyNavigation(page) {
+  await page.goto("/guides/knowledge/cutting");
+  const sidebar = page.locator(".study-sidebar");
+  const menu = page.getByRole("button", { name: "打开专题导航" });
+  const dialog = page.getByRole("dialog", { name: "专题导航" });
+  await sidebar.locator('[aria-current="page"]').waitFor();
+  assert.equal(await sidebar.locator('[aria-current="page"]').innerText(), "行走与切割的动力传递");
+  await shot(page, "专题阅读");
+  const folder = sidebar.getByRole("button", { name: "整机构造下的专题" });
+  assert.equal(await folder.getAttribute("aria-expanded"), "true");
+  await folder.click();
+  assert.equal(await sidebar.locator("[aria-current]").count(), 0);
+  await folder.click();
+  const search = sidebar.getByLabel("筛选专题");
+  await search.fill("差速");
+  const other = sidebar.getByRole("link", { name: "差速底盘怎样转弯" });
+  await other.click();
+  await page.getByRole("heading", { name: "差速底盘怎样转弯" }).waitFor();
+  assert.equal(await other.getAttribute("aria-current"), "page");
+  for (const width of [1024, 960, 959, 768, 390, 320]) {
+    await page.setViewportSize({ width, height: 820 });
+    assert.equal(await sidebar.isVisible(), width >= 960);
+    assert.equal(await menu.isVisible(), width < 960);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
+  }
+  await menu.click();
+  await dialog.getByRole("link", { name: "差速底盘怎样转弯" }).waitFor();
+  await page.keyboard.press("Escape");
+  await dialog.waitFor({ state: "hidden" });
+  assert.ok(await menu.evaluate(el => el === document.activeElement));
+  await page.setViewportSize({ width: 390, height: 844 });
+  await menu.click();
+  await dialog.getByRole("button", { name: "整机构造下的专题" }).click();
+  if (captures) await page.screenshot({ path: join(captures, "手机专题导航.png") });
+  await dialog.getByRole("link", { name: "行走与切割的动力传递" }).click();
+  await page.getByRole("heading", { name: "行走与切割的动力传递" }).waitFor();
+  await dialog.waitFor({ state: "hidden" });
+  await page.setViewportSize({ width: 1320, height: 970 });
+  console.log("PASS study sidebar, filtering, breakpoints, mobile navigation and keyboard dismissal");
 }
 
 async function checkEvents(page, id) {

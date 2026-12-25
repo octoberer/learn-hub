@@ -6,13 +6,13 @@ export function KnowledgePath({ topic, children }) {
   return (
     <div className="knowledge-bar">
       <nav aria-label="专题路径">
-        <Link href="/guides/knowledge" prefetch={false}>
-          <Icon name="back" size={14} /> 外部专题目录
+        <Link href="/guides/knowledge" aria-label="外部专题目录" prefetch={false}>
+          <span>外部专题</span>目录
         </Link>
         {ancestors(topic).map((parent) => (
-          <span key={parent.id}>
-            <span aria-hidden="true"> / </span>
-            <Link href={topicHref(parent)} prefetch={false}>
+          <span className="knowledge-ancestor" key={parent.id}>
+            <span aria-hidden="true">/</span>
+            <Link href={topicHref(parent)} title={parent.name} aria-label={parent.name} prefetch={false}>
               {parent.name}
             </Link>
           </span>
@@ -26,6 +26,7 @@ export function KnowledgePath({ topic, children }) {
 export function TopicCard({ topic, href = topicHref(topic) }) {
   return (
     <Link className="topic-card" title={topic.preview} href={href} prefetch={false}>
+      <Icon name="file" size={17} />
       <span>
         <strong>{topic.name}</strong>
         <small>{topic.question ?? topic.summary}</small>

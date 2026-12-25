@@ -1,12 +1,10 @@
-.guides:has(.dispatch) {max-width:none;}
 .dispatch {font-variant-numeric:tabular-nums;}
 .dispatch-choices h2, .dispatch-choices button, .dispatch-time, .dispatch-pair,
 .eta, .run-caption, .run-key, .run-key span, .dispatch-controls, .time-control, .time-control div,
 .dispatch-reset, .dispatch-calc-head, .dispatch-equation, .dispatch-equation div {
   display:flex;align-items:center;gap:8px;
 }
-.dispatch header p,.dispatch-reading p {line-height:1.8;color:var(--muted);margin-top:7px;}
-.dispatch header {margin-bottom:20px;}
+.dispatch-reading p {line-height:1.8;color:var(--muted);margin-top:7px;}
 .dispatch-lab {border:1px solid var(--border);border-radius:9px;overflow:hidden;}
 .dispatch-scenario {
   display:grid;grid-template-columns: minmax(212px,1fr) minmax(0,2.45fr) minmax(234px,1.1fr);
@@ -99,8 +97,6 @@
   .dispatch-equation div span+span::before {display:none;}
 }
 @media(max-width:730px){
-  .dispatch h1 {font-size:21px;}
-  .dispatch header p {font-size:13px;}
   .dispatch-scenario {display:flex;flex-direction:column;gap:10px;padding:10px;}
   .dispatch-field {order:-1;max-height:245px;}
   .dispatch-choices {width:100%;gap:6px;}
