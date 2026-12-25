@@ -1,14 +1,10 @@
 .guides:has(.dispatch) {max-width:none;}
 .dispatch {font-variant-numeric:tabular-nums;}
-.dispatch-nav, .dispatch-nav a, .dispatch-choices h2, .dispatch-choices button, .dispatch-time, .dispatch-pair,
+.dispatch-choices h2, .dispatch-choices button, .dispatch-time, .dispatch-pair,
 .eta, .run-caption, .run-key, .run-key span, .dispatch-controls, .time-control, .time-control div,
 .dispatch-reset, .dispatch-calc-head, .dispatch-equation, .dispatch-equation div, .dispatch-references h2 {
   display:flex;align-items:center;gap:8px;
 }
-.dispatch-nav {font-size:13px;color:var(--muted);margin-bottom:12px;gap:10px;}
-.dispatch-nav a {gap:5px;}
-.dispatch-nav span[aria-hidden] {color:var(--border);}
-.dispatch-nav button {margin-left:auto;}
 .dispatch header p,.dispatch-reading p {line-height:1.8;color:var(--muted);margin-top:7px;}
 .dispatch header {margin-bottom:20px;}
 .dispatch-lab {border:1px solid var(--border);border-radius:9px;overflow:hidden;}
@@ -105,9 +101,6 @@
   .dispatch-equation div span+span::before {display:none;}
 }
 @media(max-width:730px){
-  .dispatch-nav {font-size:12px;gap:5px;}
-  .dispatch-nav span:not(:first-of-type) {display:none;}
-  .dispatch-nav button {padding-inline:7px;}
   .dispatch h1 {font-size:21px;}
   .dispatch header p {font-size:13px;}
   .dispatch-scenario {display:flex;flex-direction:column;gap:10px;padding:10px;}

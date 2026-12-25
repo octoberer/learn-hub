@@ -15,9 +15,9 @@ npm run dev
 
 ## 在 Hub 里交付学习内容
 
-[专题首页](https://learn.pandag.com/guides)默认打开整机母专题「一台智能割草机是如何工作的？」。从球场图选一个问题，先读解答，需要查原文时展开「参考资料」。在 [09 Fleet 调度](https://learn.pandag.com/guides/mower?part=fleet#reading)可以直接切换三种分工，点「调整时间并查看计算过程」会带着当前分工进入[多车任务分配与时间窗](https://learn.pandag.com/guides/knowledge/assignment)。完成计算后可从顶部返回原问题。其他选题在[全部外部专题](https://learn.pandag.com/guides/knowledge)，团队方案在[内部解决方案](https://learn.pandag.com/guides?tab=team)。
+[专题首页](https://learn.pandag.com/guides)默认打开整机母专题「一台智能割草机是如何工作的？」。[外部专题目录](https://learn.pandag.com/guides/knowledge)按母专题和子专题分组，搜索和筛选保留子专题的归属。球场图上的 11 个问题是母专题里的阅读入口，其中 06 覆盖与回充、07 遥控器与 App、09 Fleet 调度分别通向[共享资源与机器人回充](https://learn.pandag.com/guides/knowledge/charging)、[指令送达与任务反馈](https://learn.pandag.com/guides/knowledge/feedback)和[多车任务分配与时间窗](https://learn.pandag.com/guides/knowledge/assignment)。从子专题顶部可以回到原问题、母专题或目录。[内部解决方案](https://learn.pandag.com/guides?tab=team)独立维护。
 
-深度专题在 `content/knowledge.js` 中通过 `mowerPartId` 指定所属问题，`preview` 说明读者能做什么。双机分工的教学数据和计算规则在 `lib/assignment.js`。调整后的链接保留当前分工及时间，旧版 `/guides?case=…` 链接也会打开对应的模拟。
+子专题在 `content/knowledge.js` 中通过 `mowerPartId` 指定所属问题，`preview` 说明读者能做什么。双机分工的教学数据和计算规则在 `lib/assignment.js`。调整后的链接保留当前分工及时间，旧版 `/guides?case=…` 链接也会打开对应的模拟。
 
 从主导航进入[专题](https://learn.pandag.com/guides)。内部解决方案以一项实际业务需求为单位，作者在空白编辑器中手写，或[导入已有文档](https://learn.pandag.com/guides/new?import=1)。导入会创建一份新的私有草稿。作者可以调整章节、插入配图、表格和可切换的图文页签。在[我的草稿](https://learn.pandag.com/guides?tab=drafts)、编辑页或预览页选择「发布到团队」，核对或补填标题并确认后，已登录的同事才能阅读。列表发布使用已保存的草稿，编辑和预览页发布包含当前改动。对已发布方案再次保存草稿，不会改变团队正在看的版本。
 

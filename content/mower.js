@@ -42,14 +42,14 @@ export const mowerParts = [
     id: "coverage", name: "覆盖与回充", prompt: "怎样割完整块地？",
     question: "一块有树、有禁入区的草地，怎样安排割草、掉头和回充？",
     cue: "先从作业区扣掉树池和禁入区，再按有效割幅排出略有重叠的条带，留出掉头空间。电量不足时记下已割到的位置，沿可通行路线回桩，确认充电后再安排剩余区域。",
-    sources: ["overlap", "costmap", "work-width", "swath-order", "paths", "charging-dock"],
-    links: [["machine", "车身宽度和一次能割多宽由什么决定？"], ["fleet", "多台车如何共用一个充电位？"]],
+    sources: ["overlap", "costmap", "work-width", "swath-order", "paths", "charging-dock", "rmf", "rmf-reservation"],
+    links: [["machine", "车身宽度和一次能割多宽由什么决定？"], ["fleet", "多台车如何分配不同的作业区？"]],
   },
   {
     id: "app", name: "遥控器与 App", prompt: "怎样下发作业？",
     question: "工作人员画好作业区、按下开始，界面该显示什么？",
     cue: "界面要区分指令送达、车辆开始作业和任务完成。服务器收到请求时可以显示「已发送」，等车端报告执行进度再显示「作业中」。断网时保留上次进度，并标明更新时间。",
-    sources: ["work-area", "touch", "delivery-receipt", "ros-action", "offline", "network-payload", "xhr-progress"],
+    sources: ["work-area", "touch", "delivery-receipt", "ros-action", "ordering", "offline", "network-payload", "xhr-progress"],
     links: [["cloud", "App 和后台看到的进度为什么不一致？"], ["location", "画出的区域如何对应现场位置？"]],
   },
   {

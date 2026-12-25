@@ -24,7 +24,9 @@ test("all mower branches are reachable by following meaningful questions", () =>
 
 test("each depth topic belongs to a specific mower question and uses its published sources", () => {
   const children = knowledge.filter(t => t.mowerPartId);
-  assert.equal(children.find(t => t.id === "assignment")?.mowerPartId, "fleet");
+  for (const [id, part] of [["charging", "coverage"], ["feedback", "app"], ["assignment", "fleet"]]) {
+    assert.equal(children.find(t => t.id === id)?.mowerPartId, part, id);
+  }
   for (const child of children) {
     const parent = mowerPart(child.mowerPartId);
     assert.ok(parent && child.preview && child.question && child.sources.length);

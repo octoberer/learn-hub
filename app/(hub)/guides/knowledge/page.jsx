@@ -2,7 +2,7 @@ import { catalog } from "../../../../lib/catalog.js";
 import { KnowledgeList } from "../../../../components/knowledge-list.jsx";
 import { knowledge } from "../../../../content/knowledge.js";
 
-export const metadata = { title: "外部知识专题" };
+export const metadata = { title: "外部专题目录" };
 export default async function Knowledge() {
   const data = await catalog();
   if (!data) return null;

@@ -13,6 +13,8 @@ export const knowledge = [
   },
   {
     id: "charging",
+    mowerPartId: "coverage",
+    preview: "看两台车如何预约同一个充电位，以及车端如何确认对接和充电。",
     name: "共享资源与机器人回充",
     group: "能源与回充",
     question: "两台车共用一个充电位，谁负责哪一步？",
@@ -22,6 +24,8 @@ export const knowledge = [
   },
   {
     id: "feedback",
+    mowerPartId: "app",
+    preview: "跟踪一条作业指令，分清服务端收到、车端接受和车辆开始作业。",
     name: "指令送达与任务反馈",
     group: "通信与运维",
     question: "按下开始后，界面何时可以显示「作业中」？",

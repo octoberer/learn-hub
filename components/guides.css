@@ -4,6 +4,10 @@
 .sol-tabs a {display:inline-flex;align-items:center;gap:8px;padding:6px 3px 13px;color:var(--muted);font-size:15px;border-bottom:2px solid transparent;margin-bottom:-1px;}
 .sol-tabs a:hover, .sol-tabs [aria-current] {color:var(--blue);text-decoration:none;}
 .sol-tabs [aria-current] {border-color:currentColor;font-weight:600;}
+.knowledge-bar, .knowledge-bar nav {display:flex;align-items:center;gap:9px;flex-wrap:wrap;color:var(--muted);font-size:13px;}
+.knowledge-bar {justify-content:space-between;margin-bottom:12px;}
+.knowledge-bar nav [aria-hidden] {color:var(--border);}
+.knowledge-short {display:none;}
 .sol-row {justify-content:space-between;flex-wrap:wrap;margin-bottom:20px;}
 .sol-actions, .sol-switch {flex-wrap:wrap; gap:8px;}
 .sol-muted, .sol-entry small, .sol-entry span span, .sol-course small, .sol-import small, .sol-import label span {color:var(--muted);}
@@ -18,7 +22,6 @@
 .sol-rows {border:1px solid var(--border);border-radius:8px;margin:18px 0;}
 .sol-item {padding:20px 22px;}
 .sol-item+.sol-item {border-top:1px solid var(--hairline);}
-.sol-item[data-child] {margin-left:clamp(16px, 4vw, 60px);}
 .sol-item:hover {background:#f9fbfd;}
 .sol-publish {width:min(420px,92vw);padding:24px;border:1px solid var(--border);border-radius:12px;box-shadow:0 14px 48px #17283e30;color:var(--ink);}
 .sol-publish::backdrop {background:#121c2f55;}
@@ -119,6 +122,10 @@
 .sol-pill {color:#0550ae;background:#eaf3ff;font-size:13px;padding:4px 9px;border-radius:7px;font-weight:500;}
 
 @media (max-width:800px) {
+  .knowledge-full {display:none;}
+  .knowledge-short {display:inline;}
+  .knowledge-bar nav {gap:6px;font-size:12px;}
+  .knowledge-bar>.button {margin-left:auto;}
   .sol-work {grid-template-columns:165px minmax(0,1fr);gap:13px;}
   .sol-course, .sol-slide.with-picture {grid-template-columns:1fr;gap:16px;}
   .sol-slide img {max-height:260px;}

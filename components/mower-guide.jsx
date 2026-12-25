@@ -9,6 +9,7 @@ import { assignmentPath, caseKey, clock, initial, plans } from "../lib/assignmen
 import { topics } from "../content/topics.js";
 import { Icon } from "./icons.jsx";
 import { Bookmark } from "./guide-tabs.jsx";
+import { KnowledgePath } from "./knowledge-path.jsx";
 import { AssignmentField } from "./assignment-field.jsx";
 import { MowerField } from "./mower-field.jsx";
 import { SourceRow } from "./rows.jsx";
@@ -44,7 +45,8 @@ export function MowerGuide({ sources, warning }) {
   const params = useSearchParams();
   const part = mowerPart(params.get("part")) || mowerParts[0];
   const byId = new Map(sources.map(source => [source.id, source]));
-  const children = knowledge.filter(t => t.mowerPartId === part.id && t.sources.some(id => byId.has(id)));
+  const subtopics = knowledge.filter(t => t.mowerPartId && t.sources.some(id => byId.has(id)));
+  const children = subtopics.filter(t => t.mowerPartId === part.id);
   const readings = part.sources.map(id => byId.get(id)).filter(Boolean);
   const team = sources.filter(source => source.uploaded && mowerPartsFor(source).includes(part));
   const reading = useRef(null);
@@ -98,15 +100,15 @@ export function MowerGuide({ sources, warning }) {
 
   const row = source => <SourceRow key={source.id} topics={topics} source={source} from={"?from=mower&part=" + part.id} />;
   return <article className="mower-guide">
-    <header className="mower-intro">
-      <div><h1>{mowerTitle}</h1>
-        <p>选一个问题，了解割草机如何定位、避障、作业和回充。球场图综合了不同机型的方案。</p>
-      </div>
+    <KnowledgePath>
       <div className="mower-actions">
-        <span>{mowerParts.length} 个问题 · {sources.filter(s => mowerSourceIds.has(s.id)).length} 份精选资料</span>
-        <Link href="/guides/knowledge" prefetch={false}><Icon name="layers" size={15} /> 全部外部专题</Link>
+        <span>{mowerParts.length} 个问题 · {subtopics.length} 个子专题 · {sources.filter(s => mowerSourceIds.has(s.id)).length} 份精选资料</span>
         <Bookmark slug="mower" />
       </div>
+    </KnowledgePath>
+    <header className="mower-intro">
+      <h1>{mowerTitle}</h1>
+      <p>选一个问题，了解割草机如何定位、避障、作业和回充。球场图综合了不同机型的方案。</p>
     </header>
     {warning && <p className="warning" role="alert">{warning}</p>}
     <nav id="questions" className="mower-map" ref={map} aria-label="整机专题问题" tabIndex={-1}>
@@ -121,8 +123,8 @@ export function MowerGuide({ sources, warning }) {
         <p>{part.cue}</p>
       </div>
       {children.map(t => t.id === "assignment" ? <AssignmentExample key={t.id} topic={t} /> :
-        <Link key={t.id} className="mower-subtopic" prefetch={false} href={"/guides/knowledge/" + t.id}>
-          {t.question} <Icon name="arrow" size={15} />
+        <Link key={t.id} className="mower-subtopic" prefetch={false} href={"/guides/knowledge/" + t.id} title={t.preview}>
+          {t.name} <Icon name="arrow" size={15} />
         </Link>)}
       {readings.length + team.length > 0 && <details key={part.id} ref={references} id="references" className="part-sources">
         <summary><Icon name="book" /> 参考资料 <span className="counter">{readings.length + team.length}</span>
