@@ -1,11 +1,11 @@
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { catalog } from "../../../../../lib/catalog.js";
 import { knowledge } from "../../../../../content/knowledge.js";
 import { Icon } from "../../../../../components/icons.jsx";
 import { Bookmark } from "../../../../../components/guide-tabs.jsx";
 import { AssignmentGuide } from "../../../../../components/assignment-guide.jsx";
-import { KnowledgePath } from "../../../../../components/knowledge-path.jsx";
+import { KnowledgePath, TopicChildren } from "../../../../../components/knowledge-path.jsx";
 
 export async function generateMetadata({ params }) {
   const { slug } = await params;
@@ -16,6 +16,7 @@ export default async function Topic({ params, searchParams }) {
   const { slug } = await params;
   const topic = knowledge.find((t) => t.id === slug);
   if (!topic) notFound();
+  if (topic.href) redirect(topic.href);
   if (slug === "assignment") return <AssignmentGuide topic={topic} />;
   const data = await catalog();
   if (!data) return null;
@@ -26,12 +27,14 @@ export default async function Topic({ params, searchParams }) {
     <>
       <KnowledgePath topic={topic}>{!!items.length && <Bookmark slug={slug} />}</KnowledgePath>
       <h1>{topic.name}</h1>
+      <TopicChildren topic={topic} sources={data.sources} />
       {data.warning && <p className="warning">{data.warning}</p>}
       {items.length ? (
         <div className="sol-course">
           <section>
             <h2>{topic.question}</h2>
             <p>{topic.lead}</p>
+            <h3>查阅文章</h3>
             {items.map((s) => (
               <details key={s.id} id={"ref-" + s.id} open={s === selected}>
                 <summary>

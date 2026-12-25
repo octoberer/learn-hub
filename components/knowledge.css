@@ -4,7 +4,7 @@
   margin: 18px 0;
   overflow: hidden;
 }
-.knowledge-root, .knowledge-entry, .knowledge-label, .knowledge-open {
+.knowledge-root, .knowledge-entry, .knowledge-open {
   display: flex;
   align-items: center;
   gap: 14px;
@@ -12,8 +12,6 @@
 .knowledge-root, .knowledge-entry { color: var(--ink); }
 .knowledge-root { padding: 20px 24px; background: #f6f9fc; }
 .knowledge-root .sol-symbol { background: #e3efff; color: #0550ae; }
-.knowledge-count { font-size: 13px; color: var(--muted); }
-.knowledge-count strong { color: #0550ae; }
 .knowledge-root h2 { font-size: 20px; margin-top: 4px; }
 .knowledge-open { color: var(--blue); margin-left: auto; font-weight: 500; gap: 6px; flex: none; }
 .knowledge-root:hover, .knowledge-entry:hover { text-decoration: none; }
@@ -41,25 +39,19 @@
   border-bottom-left-radius: 7px;
 }
 .knowledge-tree li:not(:last-child)::after { top: 26px; bottom: 0; }
-.knowledge-tree li + li .knowledge-entry { border-top: 1px solid var(--hairline); }
+.knowledge-tree li + li > .knowledge-entry { border-top: 1px solid var(--hairline); }
+.knowledge-tree ul ul { --indent: 14px; border: 0; }
+.knowledge-entry strong { font-size: 16px; }
 .knowledge-entry { padding: 19px 24px 19px 10px; justify-content: space-between; }
 .knowledge-entry:hover { background: #f9fbfd; }
 .knowledge-entry > .icon { color: var(--muted); }
-.knowledge-label { flex-wrap: wrap; gap: 6px 12px; }
-.knowledge-label span { font-size: 12px; color: #0550ae; border-radius: 5px; background: #eaf3ff; padding: 3px 7px; }
-.knowledge-label strong { font-size: 16px; }
-.knowledge-entry p, .knowledge-entry small { display: block; margin-top: 5px; color: var(--muted); }
-.knowledge-entry small { font-size: 12px; }
-.knowledge-entry small span, .knowledge-count span { white-space: nowrap; }
+.knowledge-entry p { color:var(--muted); margin-top:4px; }
 @media (max-width: 650px) {
-  .knowledge-filters button { padding-inline: 1.6vw; font-size: clamp(12px, 3.5vw, 14px); }
   .knowledge-root { padding: 14px; gap: 8px; }
   .knowledge-root h2 { font-size: 17px; }
   .knowledge-open { font-size: 0; gap: 0; }
   .knowledge-tree ul { --indent: 13px; --arm: 13px; }
   .knowledge-tree li::before { height: 26px; }
   .knowledge-entry { padding: 14px 12px 14px 7px; gap: 6px; }
-  .knowledge-label { flex-direction: column; align-items: start; }
   .knowledge-entry p { font-size: 13px; }
-  .knowledge-entry small { text-wrap: pretty; }
 }

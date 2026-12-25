@@ -1,5 +1,6 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { useEffect, useRef, useState } from "react";
 import { useLibrary } from "./frame.jsx";
 import { Icon } from "./icons.jsx";
@@ -9,6 +10,17 @@ import { ImportPanel, Tools } from "./solution-tools.jsx";
 import { blankPart, blankSolution, extension, imageTypes, isImage, packageLimit } from "../lib/solutions.js";
 import { basename, importSolution, referencedImages } from "../lib/solution-markdown.js";
 import { persist } from "../lib/solution-client.js";
+
+import "./solution-editor.css";
+
+const VisualEditor = dynamic(() => import("./solution-visual.jsx"), {
+  ssr: false,
+  loading: () => (
+    <p className="write-loading" role="status">
+      正在打开编辑器…
+    </p>
+  ),
+});
 
 export function SolutionEditor({ entry, importing }) {
   const { accountId } = useLibrary();
@@ -22,6 +34,9 @@ export function SolutionEditor({ entry, importing }) {
   const [error, fail] = useState("");
   const [dirty, setDirty] = useState(false);
   const [drag, setDrag] = useState(false);
+  const [source, setSource] = useState(false);
+  const [epoch, remount] = useState(0);
+  const heading = useRef(null);
   const area = useRef(null);
   const objects = useRef(new Set());
   const leaving = useRef(false);
@@ -64,24 +79,37 @@ export function SolutionEditor({ entry, importing }) {
       images: image ? [...doc.images, image] : doc.images,
     });
   }
+  function selectChapter(next, focus = false) {
+    if (next === index && !focus) return;
+    setIndex(next);
+    remount((n) => n + 1);
+    setSource(false);
+    fail("");
+    requestAnimationFrame(() => {
+      const el = heading.current;
+      if (!el) return;
+      if (focus) el.focus({ preventScroll: true });
+      if (el.getBoundingClientRect().top < 70) el.scrollIntoView({ block: "start" });
+    });
+  }
   function move(delta) {
     const parts = [...doc.parts];
     parts.splice(index + delta, 0, ...parts.splice(index, 1));
     change({ parts });
-    setIndex(index + delta);
+    selectChapter(index + delta);
   }
   function remove() {
     const parts = [...doc.parts];
     setRemoved({ index, part: parts.splice(index, 1)[0] });
     change({ parts });
-    setIndex(Math.min(index, parts.length - 1));
+    selectChapter(Math.min(index, parts.length - 1), true);
   }
   function restore() {
     const parts = [...doc.parts];
     const at = Math.min(parts.length, removed.index);
     parts.splice(at, 0, removed.part);
     change({ parts });
-    setIndex(at);
+    selectChapter(at, true);
     setRemoved(null);
   }
   function attach(file) {
@@ -117,15 +145,14 @@ export function SolutionEditor({ entry, importing }) {
   }
 
   async function saveDraft() {
-    if (busy) return;
+    if (busy || !dirty) return;
     fail("");
     setBusy("正在保存…");
     try {
       const saved = await persist(doc, accountId, record, "draft");
-      if (!record) return open("/guides/" + saved.id + "/edit");
-      setRecord({ ...saved, hasDraft: true, hasLive: record.hasLive });
+      if (!record) window.history.replaceState(null, "", "/guides/" + saved.id + "/edit");
+      setRecord({ ...saved, hasDraft: true, hasLive: record?.hasLive });
       setDoc(saved.doc);
-      setRemoved(null);
       setDirty(false);
       setBusy("");
     } catch (e) {
@@ -173,7 +200,7 @@ export function SolutionEditor({ entry, importing }) {
       onKeyDown={(e) => {
         if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "s") {
           e.preventDefault();
-          saveDraft();
+          if (!e.nativeEvent.isComposing) saveDraft();
         }
       }}
       onDragOver={(e) => {
@@ -193,7 +220,7 @@ export function SolutionEditor({ entry, importing }) {
         }
       }}
     >
-      <div className="sol-row">
+      <div className="sol-row write-actions">
         <a href={record?.hasDraft ? "/guides?tab=drafts" : "/guides?tab=team"}>
           <Icon name="back" /> 方案库
         </a>
@@ -211,7 +238,13 @@ export function SolutionEditor({ entry, importing }) {
             保存草稿
           </button>
           {preview ? (
-            <button className="button" onClick={() => setPreview(false)}>
+            <button
+              className="button"
+              onClick={() => {
+                setPreview(false);
+                window.scrollTo(0, 0);
+              }}
+            >
               <Icon name="edit" />
               返回编辑
             </button>
@@ -220,6 +253,7 @@ export function SolutionEditor({ entry, importing }) {
               className="button"
               onClick={() => {
                 setPreview(true);
+                window.scrollTo(0, 0);
                 fail("");
               }}
             >
@@ -250,104 +284,142 @@ export function SolutionEditor({ entry, importing }) {
           ）。用工具栏「图片」补入同名文件，或修改图片引用。
         </p>
       )}
-      {preview ? (
-        <SolutionReader doc={doc} />
-      ) : (
-        <>
-          {panel && <ImportPanel onImport={load} close={() => setPanel(false)} />}
-          <div className="sol-titles">
-            <input
-              aria-label="方案标题"
-              placeholder="输入方案标题"
-              maxLength={200}
-              value={doc.title}
-              onChange={(e) => change({ title: e.target.value })}
-            />
-            <input
-              aria-label="方案简介"
-              placeholder="一句话说明要解决的业务需求（选填）"
-              maxLength={500}
-              value={doc.summary}
-              onChange={(e) => change({ summary: e.target.value })}
-            />
-          </div>
-          <div className="sol-work">
-            <aside>
-              <h2>
-                章节 <span>{doc.parts.length}</span>
-              </h2>
-              <div className="sol-parts">
-                {doc.parts.map((p, i) => (
-                  <button key={i} aria-current={index === i ? "step" : undefined} onClick={() => setIndex(i)}>
-                    <small>{String(i + 1).padStart(2, "0")}</small>
-                    {p.name || (!i && doc.parts.length > 1 ? "开篇" : "未命名章节")}
-                  </button>
-                ))}
-              </div>
-              <button
-                disabled={doc.parts.length >= 200}
-                onClick={() => {
-                  change({ parts: [...doc.parts, blankPart()] });
-                  setIndex(doc.parts.length);
-                }}
-              >
-                <Icon name="plus" />
-                添加章节
-              </button>
-              {removed && (
-                <button onClick={restore} disabled={doc.parts.length >= 200}>
-                  <Icon name="restore" />
-                  撤销删除
+      {preview && <SolutionReader doc={doc} />}
+      <div hidden={preview}>
+        {panel && <ImportPanel onImport={load} close={() => setPanel(false)} />}
+        <div className="sol-work" inert={!!busy}>
+          <aside>
+            <h2>
+              章节 <span>{doc.parts.length}</span>
+            </h2>
+            <div className="sol-parts">
+              {doc.parts.map((p, i) => (
+                <button key={i} aria-current={index === i ? "step" : undefined} onClick={() => selectChapter(i)}>
+                  <small>{String(i + 1).padStart(2, "0")}</small>
+                  {p.name || (!i && doc.parts.length > 1 ? "开篇" : "未命名章节")}
                 </button>
-              )}
-            </aside>
-            <div className="sol-sheet">
-              <div className="sol-heading">
-                <input
-                  aria-label="章节标题"
-                  placeholder="章节标题（选填）"
-                  value={part.name}
-                  maxLength={200}
-                  onChange={(e) => revise({ name: e.target.value })}
-                />
-                <button title="上移章节" aria-label="上移章节" disabled={!index} onClick={() => move(-1)}>
-                  <Icon name="up" />
+              ))}
+            </div>
+            <button
+              disabled={doc.parts.length >= 200}
+              onClick={() => {
+                change({ parts: [...doc.parts, blankPart()] });
+                selectChapter(doc.parts.length, true);
+              }}
+            >
+              <Icon name="plus" />
+              添加章节
+            </button>
+            {removed && (
+              <button onClick={restore} disabled={doc.parts.length >= 200}>
+                <Icon name="restore" />
+                撤销删除
+              </button>
+            )}
+          </aside>
+          <div className="sol-sheet">
+            <div className="sol-titles">
+              <input
+                aria-label="方案标题"
+                placeholder="输入方案标题"
+                maxLength={200}
+                value={doc.title}
+                onChange={(e) => change({ title: e.target.value })}
+              />
+              <input
+                aria-label="方案简介"
+                placeholder="要解决什么问题？写一句简介（选填）"
+                maxLength={500}
+                value={doc.summary}
+                onChange={(e) => change({ summary: e.target.value })}
+              />
+            </div>
+            <div className="sol-heading">
+              <input
+                ref={heading}
+                aria-label="章节标题"
+                placeholder="章节标题（选填）"
+                value={part.name}
+                maxLength={200}
+                onChange={(e) => revise({ name: e.target.value })}
+              />
+              <div className="write-mode" role="group" aria-label="编辑方式">
+                <button
+                  aria-pressed={!source}
+                  onClick={() => {
+                    fail("");
+                    setSource(false);
+                  }}
+                >
+                  图文
                 </button>
                 <button
-                  title="下移章节"
-                  aria-label="下移章节"
-                  disabled={index === doc.parts.length - 1}
-                  onClick={() => move(1)}
+                  aria-pressed={source}
+                  onClick={() => {
+                    fail("");
+                    setSource(true);
+                  }}
                 >
-                  <Icon name="lower" />
-                </button>
-                <button title="删除章节" aria-label="删除章节" disabled={doc.parts.length === 1} onClick={remove}>
-                  <Icon name="trash" />
+                  Markdown
                 </button>
               </div>
-              <Tools
-                key={index}
-                area={area}
+              <button title="上移章节" aria-label="上移章节" disabled={!index} onClick={() => move(-1)}>
+                <Icon name="up" />
+              </button>
+              <button
+                title="下移章节"
+                aria-label="下移章节"
+                disabled={index === doc.parts.length - 1}
+                onClick={() => move(1)}
+              >
+                <Icon name="lower" />
+              </button>
+              <button title="删除章节" aria-label="删除章节" disabled={doc.parts.length === 1} onClick={remove}>
+                <Icon name="trash" />
+              </button>
+            </div>
+            {source ? (
+              <>
+                <Tools
+                  key={index}
+                  area={area}
+                  update={(body, image) => revise({ body }, image)}
+                  attach={attach}
+                  fail={fail}
+                />
+                <textarea
+                  key={"body" + index}
+                  ref={area}
+                  aria-label="章节正文"
+                  placeholder="在这里写正文，也可以用上方工具栏插入图片、表格和页签。"
+                  value={part.body}
+                  onChange={(e) => revise({ body: e.target.value })}
+                />
+              </>
+            ) : (
+              <VisualEditor
+                key={epoch}
+                body={part.body}
+                images={doc.images}
                 update={(body, image) => revise({ body }, image)}
                 attach={attach}
                 fail={fail}
+                fallback={(message) => {
+                  setSource(true);
+                  fail(message);
+                }}
+                doneDragging={() => setDrag(false)}
               />
-              <textarea
-                key={"body" + index}
-                ref={area}
-                aria-label="章节正文"
-                placeholder="在这里写正文，也可以用上方工具栏插入图片、表格和页签。"
-                value={part.body}
-                onChange={(e) => revise({ body: e.target.value })}
-              />
-              <footer>
-                <span>Markdown · {doc.images.length} 张配图</span>
-                <span>{part.body.length} 字符</span>
-              </footer>
-            </div>
+            )}
+            <footer>
+              <span>
+                第 {index + 1} / {doc.parts.length} 章 · {doc.images.length} 张配图
+              </span>
+              <span>⌘ / Ctrl + S 保存草稿</span>
+            </footer>
           </div>
-        </>
-      )}
+        </div>
+      </div>
     </fieldset>
   );
 }

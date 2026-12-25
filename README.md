@@ -15,15 +15,17 @@ npm run dev
 
 ## 在 Hub 里交付学习内容
 
-[专题首页](https://learn.pandag.com/guides)默认打开整机母专题「一台智能割草机是如何工作的？」。[外部专题目录](https://learn.pandag.com/guides/knowledge)按母专题和子专题分组，搜索和筛选保留子专题的归属。球场图上的 11 个问题是母专题里的阅读入口，其中 06 覆盖与回充、07 遥控器与 App、09 Fleet 调度分别通向[共享资源与机器人回充](https://learn.pandag.com/guides/knowledge/charging)、[指令送达与任务反馈](https://learn.pandag.com/guides/knowledge/feedback)和[多车任务分配与时间窗](https://learn.pandag.com/guides/knowledge/assignment)。从子专题顶部可以回到原问题、母专题或目录。[内部解决方案](https://learn.pandag.com/guides?tab=team)独立维护。
+[专题首页](https://learn.pandag.com/guides)默认打开[一台智能割草机是如何工作的？](https://learn.pandag.com/guides/mower)。[外部专题目录](https://learn.pandag.com/guides/knowledge)用缩进表示包含关系，搜索时保留完整路径。球场图有 11 个阅读入口。选中问题后，点击专题卡片进入独立页面，展开「查阅文章」查看原文。[内部解决方案](https://learn.pandag.com/guides?tab=team)独立维护。
 
-子专题在 `content/knowledge.js` 中通过 `mowerPartId` 指定所属问题，`preview` 说明读者能做什么。双机分工的教学数据和计算规则在 `lib/assignment.js`。调整后的链接保留当前分工及时间，旧版 `/guides?case=…` 链接也会打开对应的模拟。
+在 `content/knowledge.js` 新增专题。并列的专题使用相同的 `parentId`，顶级专题省略该字段。任意专题都能继续包含专题。`mowerPartId` 只指定球场图里的入口。双机分工的教学数据和计算规则在 `lib/assignment.js`。调整后的链接保留当前分工及时间，旧版 `/guides?case=…` 链接也会打开对应的模拟。
 
 从主导航进入[专题](https://learn.pandag.com/guides)。内部解决方案以一项实际业务需求为单位，作者在空白编辑器中手写，或[导入已有文档](https://learn.pandag.com/guides/new?import=1)。导入会创建一份新的私有草稿。作者可以调整章节、插入配图、表格和可切换的图文页签。在[我的草稿](https://learn.pandag.com/guides?tab=drafts)、编辑页或预览页选择「发布到团队」，核对或补填标题并确认后，已登录的同事才能阅读。列表发布使用已保存的草稿，编辑和预览页发布包含当前改动。对已发布方案再次保存草稿，不会改变团队正在看的版本。
 
 支持 UTF-8 的 `.md`、`.markdown` 和 `.txt`。可以同时选择一份正文和配图，也可以把 Markdown 和图片目录放进同一份 ZIP。正文限 1 MB，合计限 20 MB，最多 100 张 PNG、JPEG、GIF、WebP 或 SVG。建议使用相对路径，例如 `![现场](images/site.png)`。外部图片不会自动下载。导入后在编辑器用「图片」补入同名文件，或修改缺失的引用。
 
-Markdown 首行的一级标题作为方案标题，二级标题划分章节。「页签」工具会插入以下标记，标记内的二级标题是页签名。把图片单独写成一段，阅读时会与说明并排显示。
+[新建方案](https://learn.pandag.com/guides/new)默认使用图文编辑，可以粘贴配图、编辑表格和切换页签。按 Ctrl+S 或 ⌘+S 保存私有草稿，预览后可回到原章节。切换到 Markdown 可以直接修改原文。含 HTML、任务清单等暂未支持的内容会保留在 Markdown 编辑模式。
+
+导入 Markdown 时首行的一级标题作为方案标题，二级标题划分章节。图文编辑器会把页签写成以下标记，标记内的二级标题是页签名。把图片单独写成一段，阅读时会与说明并排显示。
 
 ```md
 # 方案标题
@@ -47,7 +49,7 @@ Markdown 首行的一级标题作为方案标题，二级标题划分章节。�
 <!-- tabs:end -->
 ```
 
-[外部知识专题](https://learn.pandag.com/guides/knowledge)独立维护方向、阅读问题和原文，在 `content/knowledge.js` 引用资料库已有的资料 ID。两类专题分别搜索，互不推荐。「我的资料」里可以进入[内部方案草稿](https://learn.pandag.com/guides?tab=drafts)或[专题收藏](https://learn.pandag.com/saved?tab=knowledge)。
+[外部知识专题](https://learn.pandag.com/guides/knowledge)独立维护专题、阅读问题和原文，在 `content/knowledge.js` 引用资料库已有的资料 ID。两类专题分别搜索，互不推荐。「我的资料」里可以进入[内部方案草稿](https://learn.pandag.com/guides?tab=drafts)或[专题收藏](https://learn.pandag.com/saved?tab=knowledge)。
 
 方案索引、版本正文和图片分段分别使用私有存储中的 `solutions.json`、`solution-*.json`、`media-*`。备份时一并保留并限制访问。线上沿用现有飞书登录和 R2 配置。
 

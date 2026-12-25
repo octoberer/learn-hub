@@ -13,6 +13,12 @@
     "start": "next start --hostname 127.0.0.1 --port 46827"
   },
   "dependencies": {
+    "@tiptap/core": "3.35.3",
+    "@tiptap/extension-image": "3.35.3",
+    "@tiptap/extension-table": "3.35.3",
+    "@tiptap/markdown": "3.35.3",
+    "@tiptap/pm": "3.35.3",
+    "@tiptap/starter-kit": "3.35.3",
     "aws4fetch": "^1.0.20",
     "fflate": "0.8.3",
     "marked": "18.0.5",

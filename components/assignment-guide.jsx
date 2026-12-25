@@ -1,5 +1,5 @@
 import { listCatalog } from "../lib/catalog.js";
-import { KnowledgePath } from "./knowledge-path.jsx";
+import { KnowledgePath, TopicChildren } from "./knowledge-path.jsx";
 import { Bookmark } from "./guide-tabs.jsx";
 import { AssignmentLab } from "./assignment-lab.jsx";
 import "./assignment.css";
@@ -11,13 +11,14 @@ export async function AssignmentGuide({ topic }) {
   return (
     <article className="dispatch">
       <header>
-        <KnowledgePath topic={topic}>
-          {sources.length > 0 && <Bookmark slug={topic.id} />}
-        </KnowledgePath>
+        <KnowledgePath topic={topic}>{sources.length > 0 && <Bookmark slug={topic.id} />}</KnowledgePath>
         <h1>{topic.name}</h1>
-        <p>{topic.question} {topic.lead}</p>
+        <p>
+          {topic.question} {topic.lead}
+        </p>
       </header>
       {data.warning && <p className="warning">{data.warning}</p>}
+      <TopicChildren topic={topic} sources={data.sources} />
       <AssignmentLab sources={sources} />
     </article>
   );

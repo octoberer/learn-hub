@@ -1,7 +1,6 @@
 "use client";
 
 import { useSearchParams } from "next/navigation";
-import Link from "next/link";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { mowerHref, mowerNumber as number, mowerPart, mowerParts, mowerPartsFor, mowerSourceIds, mowerTitle } from "../content/mower.js";
 import { knowledge } from "../content/knowledge.js";
@@ -9,7 +8,7 @@ import { assignmentPath, caseKey, clock, initial, plans } from "../lib/assignmen
 import { topics } from "../content/topics.js";
 import { Icon } from "./icons.jsx";
 import { Bookmark } from "./guide-tabs.jsx";
-import { KnowledgePath } from "./knowledge-path.jsx";
+import { KnowledgePath, TopicCard } from "./knowledge-path.jsx";
 import { AssignmentField } from "./assignment-field.jsx";
 import { MowerField } from "./mower-field.jsx";
 import { SourceRow } from "./rows.jsx";
@@ -21,7 +20,7 @@ function AssignmentExample({ topic }) {
   const [pair, setPair] = useState(initial.pair);
   const plan = choices.find(p => p.pair === pair);
   const href = pair === initial.pair ? assignmentPath : assignmentPath + "?case=" + caseKey({ ...initial, pair });
-  return <div className="mower-example">
+  return <><div className="mower-example">
     <AssignmentField plan={plan} minutes={initial} />
     <div>
       <strong>两台车 {clock(0)} 出发，最晚 {clock(initial.open)} 回站</strong>
@@ -34,18 +33,16 @@ function AssignmentExample({ topic }) {
         2 号车割 {plan.solo} 区。<b>{clock(plan.finish)}</b> 全部回站，
         <b data-late={plan.slack < 0}>{plan.slack < 0 ? "超时" : "提前"} {Math.abs(plan.slack)} 分钟</b>。
       </p>
-      <Link className="mower-subtopic" href={href} prefetch={false} title={topic.preview}>
-        调整时间并查看计算过程 <Icon name="arrow" size={15} />
-      </Link>
     </div>
-  </div>;
+  </div>
+  <TopicCard topic={topic} href={href}>调整时间并查看计算过程</TopicCard></>;
 }
 
 export function MowerGuide({ sources, warning }) {
   const params = useSearchParams();
   const part = mowerPart(params.get("part")) || mowerParts[0];
   const byId = new Map(sources.map(source => [source.id, source]));
-  const subtopics = knowledge.filter(t => t.mowerPartId && t.sources.some(id => byId.has(id)));
+  const subtopics = knowledge.filter(t => t.parentId === "mower" && (!t.sources.length || t.sources.some(id => byId.has(id))));
   const children = subtopics.filter(t => t.mowerPartId === part.id);
   const readings = part.sources.map(id => byId.get(id)).filter(Boolean);
   const team = sources.filter(source => source.uploaded && mowerPartsFor(source).includes(part));
@@ -78,19 +75,19 @@ export function MowerGuide({ sources, warning }) {
   }, [part]);
 
   // Reuse the catalog snapshot when following a branch, including back/forward.
-  function choose(event, next, jump) {
+  function choose(event, next) {
     if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
     const narrow = window.matchMedia("(max-width: 760px), (max-height: 640px)").matches;
     if (part !== next) {
-      jumpToAnswer.current = jump || narrow;
+      jumpToAnswer.current = narrow;
       window.history.pushState(null, "", mowerHref(next));
-    } else if (jump || narrow) showAnswer();
-    if (!jump && !narrow) map.current.scrollIntoView({ block: "nearest" });
+    } else if (narrow) showAnswer();
+    if (!narrow) map.current.scrollIntoView({ block: "nearest" });
   }
 
   function node(item) {
-    return <a key={item.id} href={mowerHref(item)} onClick={event => choose(event, item, false)}
+    return <a key={item.id} href={mowerHref(item)} onClick={event => choose(event, item)}
       aria-current={part === item ? "location" : undefined} aria-controls="reading">
       <span className="map-number">{number(item)}</span>
       <strong>{item.name}</strong>
@@ -102,7 +99,7 @@ export function MowerGuide({ sources, warning }) {
   return <article className="mower-guide">
     <KnowledgePath>
       <div className="mower-actions">
-        <span>{mowerParts.length} 个问题 · {subtopics.length} 个子专题 · {sources.filter(s => mowerSourceIds.has(s.id)).length} 份精选资料</span>
+        <span>{mowerParts.length} 个问题 · {sources.filter(s => mowerSourceIds.has(s.id)).length} 份精选资料</span>
         <Bookmark slug="mower" />
       </div>
     </KnowledgePath>
@@ -110,6 +107,7 @@ export function MowerGuide({ sources, warning }) {
       <h1>{mowerTitle}</h1>
       <p>选一个问题，了解割草机如何定位、避障、作业和回充。球场图综合了不同机型的方案。</p>
     </header>
+    {subtopics.filter(t=>!t.mowerPartId).map(t=><TopicCard key={t.id} topic={t}/>)}
     {warning && <p className="warning" role="alert">{warning}</p>}
     <nav id="questions" className="mower-map" ref={map} aria-label="整机专题问题" tabIndex={-1}>
       <div className="map-nodes">{mowerParts.slice(0, 6).map(node)}</div>
@@ -123,11 +121,9 @@ export function MowerGuide({ sources, warning }) {
         <p>{part.cue}</p>
       </div>
       {children.map(t => t.id === "assignment" ? <AssignmentExample key={t.id} topic={t} /> :
-        <Link key={t.id} className="mower-subtopic" prefetch={false} href={"/guides/knowledge/" + t.id} title={t.preview}>
-          {t.name} <Icon name="arrow" size={15} />
-        </Link>)}
+        <TopicCard key={t.id} topic={t} />)}
       {readings.length + team.length > 0 && <details key={part.id} ref={references} id="references" className="part-sources">
-        <summary><Icon name="book" /> 参考资料 <span className="counter">{readings.length + team.length}</span>
+        <summary><Icon name="book" /> 查阅文章 <span className="counter">{readings.length + team.length}</span>
           <Icon name="down" size={16} />
         </summary>
         {readings.length > 0 && <ul className="source-list">{readings.map(row)}</ul>}
@@ -136,16 +132,6 @@ export function MowerGuide({ sources, warning }) {
           <ul className="source-list">{team.map(row)}</ul>
         </>}
       </details>}
-      <nav className="part-links" aria-label="继续阅读">
-        <span>接着读</span>
-        {part.links.map(([id, reason]) => {
-          const next = mowerPart(id);
-          return <a key={id} href={mowerHref(next)} title={reason} onClick={event => choose(event, next, true)}>
-            {next.name} <Icon name="arrow" size={14} />
-          </a>;
-        })}
-        <a href="#questions"><Icon name="up" size={14} />回到球场图</a>
-      </nav>
     </section>
   </article>;
 }

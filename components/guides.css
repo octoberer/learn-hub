@@ -7,7 +7,18 @@
 .knowledge-bar, .knowledge-bar nav {display:flex;align-items:center;gap:9px;flex-wrap:wrap;color:var(--muted);font-size:13px;}
 .knowledge-bar {justify-content:space-between;margin-bottom:12px;}
 .knowledge-bar nav [aria-hidden] {color:var(--border);}
-.knowledge-short {display:none;}
+
+.topic-card {display:flex;align-items:center;gap:16px;border:1px solid #c7def6;border-radius:9px;padding:15px 18px;margin:18px 0;color:var(--ink);background:#f5faff;}
+.topic-card:hover {border-color:var(--blue);text-decoration:none;}
+.topic-card .topic-type {display:flex;align-items:center;gap:6px;flex:none;font-weight:600;color:#0550ae;}
+.topic-card strong {font-size:16px;}
+.topic-card small {display:block;margin-top:3px;color:var(--muted);font-size:14px;}
+.topic-card>.icon {margin-left:auto;color:var(--blue);}
+@media(max-width:650px) {
+  .topic-card {display:grid;grid-template-columns:1fr auto;gap:6px;padding:12px;}
+  .topic-card>.icon {grid-column:2;grid-row:1/3;}
+  .topic-card .topic-type {font-size:12px;}
+}
 .sol-row {justify-content:space-between;flex-wrap:wrap;margin-bottom:20px;}
 .sol-actions, .sol-switch {flex-wrap:wrap; gap:8px;}
 .sol-muted, .sol-entry small, .sol-entry span span, .sol-course small, .sol-import small, .sol-import label span {color:var(--muted);}
@@ -91,28 +102,28 @@
 .sol-editor .sol-sheet textarea {display:block;resize:vertical;padding:18px;min-height:310px;height:43vh;line-height:1.85;font-size:15px;}
 .sol-sheet footer {display:flex;justify-content:space-between;padding:9px 16px;border-top:1px solid var(--hairline);font-size:12px;color:var(--muted);}
 
-.sol-paper {max-width:880px;margin:32px auto;font-size:16px;line-height:1.85;}
-.sol-paper h1 {font-size:28px;margin-bottom:17px;}
-.sol-paper h2 {font-size:21px;margin:32px 0 14px;padding-bottom:8px;border-bottom:1px solid var(--hairline);}
-.sol-paper h3 {font-size:18px;line-height:1.6;margin:12px 0;}
-.sol-paper [id] {scroll-margin-top:25px;}
-.sol-paper p {margin:12px 0;white-space:pre-line;}
-.sol-paper img {display:block;max-width:100%;max-height:72vh;object-fit:contain;margin:12px auto;}
-.sol-paper :is(ul,ol) {padding-left:24px;}
-.sol-paper pre, .sol-table {overflow:auto;margin:16px 0;}
-.sol-paper pre, .sol-paper code {background:var(--subtle);border-radius:6px;}
-.sol-paper pre {padding:15px;}
-.sol-paper code {padding:2px 4px;font-size:.91em;}
+:is(.sol-paper,.write-content) {max-width:880px;margin:32px auto;font-size:16px;line-height:1.85;}
+:is(.sol-paper,.write-content) h1 {font-size:28px;margin-bottom:17px;}
+:is(.sol-paper,.write-content) h2 {font-size:21px;margin:32px 0 14px;padding-bottom:8px;border-bottom:1px solid var(--hairline);}
+:is(.sol-paper,.write-content) h3 {font-size:18px;line-height:1.6;margin:12px 0;}
+:is(.sol-paper,.write-content) [id] {scroll-margin-top:25px;}
+:is(.sol-paper,.write-content) p {margin:12px 0;white-space:pre-line;}
+:is(.sol-paper,.write-content) img {display:block;max-width:100%;max-height:72vh;object-fit:contain;margin:12px auto;}
+:is(.sol-paper,.write-content) :is(ul,ol) {padding-left:24px;}
+:is(.sol-paper,.write-content) pre, .sol-table {overflow:auto;margin:16px 0;}
+:is(.sol-paper,.write-content) pre, :is(.sol-paper,.write-content) code {background:var(--subtle);border-radius:6px;}
+:is(.sol-paper,.write-content) pre {padding:15px;}
+:is(.sol-paper,.write-content) code {padding:2px 4px;font-size:.91em;}
 .sol-table table {border-collapse:collapse;}
 .sol-table th,.sol-table td {border:1px solid var(--border);text-align:left;padding:6px 14px;}
 .sol-table th {background:var(--subtle);}
-.sol-paper blockquote, .sol-course blockquote {border-left:3px solid var(--border);padding-left:16px;margin:12px 0;color:var(--muted);}
+:is(.sol-paper,.write-content) blockquote, .sol-course blockquote {border-left:3px solid var(--border);padding-left:16px;margin:12px 0;color:var(--muted);}
 .sol-missing {color:#9a6700;font-size:14px;}
 .sol-deck {border:1px solid var(--border);border-radius:9px;margin:20px 0;}
-.sol-strip {display:flex;overflow-x:auto;gap:3px;background:var(--subtle);padding:6px;border-radius:9px 9px 0 0;border-bottom:1px solid var(--hairline);}
-.sol-strip button {flex:1 0 auto;padding:6px 14px;border:1px solid transparent;color:var(--muted);border-radius:6px;font-size:15px;max-width:100%;}
-.sol-strip button:hover {color:var(--blue);}
-.sol-strip button[aria-pressed=true] {background:#fff;color:var(--blue);border-color:var(--border);font-weight:600;box-shadow:0 1px 2px #00000008;}
+:is(.sol-strip,.write-strip) {display:flex;overflow-x:auto;gap:3px;background:var(--subtle);padding:6px;border-radius:9px 9px 0 0;border-bottom:1px solid var(--hairline);}
+:is(.sol-strip,.write-strip) button {flex:1 0 auto;padding:6px 14px;border:1px solid transparent;color:var(--muted);border-radius:6px;font-size:15px;max-width:100%;}
+:is(.sol-strip,.write-strip) button:hover {color:var(--blue);}
+:is(.sol-strip,.write-strip) button[aria-pressed=true] {background:#fff;color:var(--blue);border-color:var(--border);font-weight:600;box-shadow:0 1px 2px #00000008;}
 .sol-slide {padding:20px 24px;font-size:15px;color:var(--muted);}
 .sol-slide.with-picture {display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:center;gap:24px;}
 .sol-slide img {width:100%;margin:0;max-height:390px;}
@@ -122,8 +133,8 @@
 .sol-pill {color:#0550ae;background:#eaf3ff;font-size:13px;padding:4px 9px;border-radius:7px;font-weight:500;}
 
 @media (max-width:800px) {
-  .knowledge-full {display:none;}
-  .knowledge-short {display:inline;}
+
+
   .knowledge-bar nav {gap:6px;font-size:12px;}
   .knowledge-bar>.button {margin-left:auto;}
   .sol-work {grid-template-columns:165px minmax(0,1fr);gap:13px;}
@@ -155,9 +166,9 @@
   .sol-insert input {font-size:16px;}
   .sol-editor .sol-sheet textarea {padding:12px;}
   .sol-drop {padding:12px;grid-template-columns:minmax(0,1fr);}
-  .sol-paper h1 {font-size:23px;}
-  .sol-paper {font-size:15px;}
-  .sol-strip {flex-wrap:wrap;}
-  .sol-strip button {font-size:14px;padding:6px 8px;flex:1 1 45%;}
+  :is(.sol-paper,.write-content) h1 {font-size:23px;}
+  :is(.sol-paper,.write-content) {font-size:15px;}
+  :is(.sol-strip,.write-strip) {flex-wrap:wrap;}
+  :is(.sol-strip,.write-strip) button {font-size:14px;padding:6px 8px;flex:1 1 45%;}
   .sol-slide {padding:16px;}
 }

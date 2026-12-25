@@ -83,7 +83,7 @@ async function login(name) {
   assert.equal(page.url(), origin + "/guides");
   await page.getByRole("heading", { name: "一台智能割草机是如何工作的？" }).waitFor();
   assert.equal(await page.locator(".map-nodes a").count(), 11);
-  assert.equal(await page.locator(".mower-subtopic").count(), 0);
+  assert.equal(await page.locator(".topic-card").count(), 0);
   assert.equal(await page.locator(".sol-tabs [aria-current]").innerText(), "外部知识专题");
   return page;
 }
@@ -164,13 +164,16 @@ async function checkDraftPublishing(author, reader) {
 }
 async function checkKnowledgeTree(page) {
   const root = page.locator(".knowledge-root");
-  const entries = page.getByRole("list", { name: "子专题" }).getByRole("link");
+  const entries = page.locator(".knowledge-tree .knowledge-entry");
   const search = page.getByLabel("搜索专题或来源");
   const directory = page.getByRole("link", { name: "外部专题目录" });
   await directory.click();
   await page.getByRole("heading", { name: "外部专题目录" }).waitFor();
   assert.equal(await root.getAttribute("href"), "/guides/mower");
-  assert.match(await root.innerText(), /母专题.*11 个问题.*3 个子专题/);
+  assert.doesNotMatch(
+    await page.locator(".guides").innerText(),
+    /母专题|子专题|全部方向|能源与回充|任务调度|通信与运维/,
+  );
   assert.deepEqual(await entries.evaluateAll((links) => links.map((a) => a.pathname.split("/").pop())), [
     "charging",
     "feedback",
@@ -186,22 +189,23 @@ async function checkKnowledgeTree(page) {
   assert.equal(await entries.count(), 1);
   assert.match(await entries.first().innerText(), /共享资源与机器人回充/);
   assert.equal(await root.isVisible(), true);
-  await click(page, "任务调度");
+  await search.fill("不存在此专题");
   await page.getByText("没有匹配的专题。").waitFor();
   assert.equal(await root.count(), 0);
-  await search.fill("");
+  await search.fill("Fleet");
   assert.equal(await entries.count(), 1);
   assert.match(await entries.first().innerText(), /多车任务分配与时间窗/);
   await root.waitFor();
-  await click(page, "全部方向");
-  for (const [id, part, label, name] of [
-    ["charging", "coverage", "06 覆盖与回充", "共享资源与机器人回充"],
-    ["feedback", "app", "07 遥控器与 App", "指令送达与任务反馈"],
+  await search.fill("");
+  for (const [id, part, name] of [
+    ["charging", "coverage", "共享资源与机器人回充"],
+    ["feedback", "app", "指令送达与任务反馈"],
   ]) {
     await entries.filter({ hasText: name }).click();
     await page.getByRole("heading", { name, exact: true }).waitFor();
     const nav = page.getByRole("navigation", { name: "专题路径" });
-    assert.equal(await nav.locator("a").nth(1).getAttribute("href"), "/guides/mower");
+    const label = "一台智能割草机是如何工作的？";
+    assert.equal(await nav.locator("a").count(), 2);
     assert.equal(
       await nav.getByRole("link", { name: label }).getAttribute("href"),
       "/guides/mower?part=" + part + "#reading",
@@ -216,7 +220,7 @@ async function checkKnowledgeTree(page) {
     assert.equal(await second.evaluate((el) => el.open), true);
     await nav.getByRole("link", { name: label }).click();
     await page.locator(".map-nodes a[href$='?part=" + part + "'][aria-current]").waitFor();
-    const entry = page.locator("#reading .mower-subtopic");
+    const entry = page.locator("#reading .topic-card");
     assert.equal(await entry.getAttribute("href"), "/guides/knowledge/" + id);
     await entry.click();
     await page.getByRole("heading", { name, exact: true }).waitFor();
@@ -224,14 +228,60 @@ async function checkKnowledgeTree(page) {
     await root.waitFor();
     await page.setViewportSize({ width: 1320, height: 970 });
   }
-  console.log("PASS one parent with three children, grouped search, filters, source return, mobile and map navigation");
+  console.log(
+    "PASS one parent with three children, grouped search, plain hierarchy, source return, mobile and map navigation",
+  );
+}
+
+async function checkVisualEditor(page) {
+  await page.goto("/guides/new");
+  await page.getByLabel("方案标题").fill("现场作业确认");
+  const body = page.getByLabel("章节正文");
+  await body.fill("作业确认");
+  await body.selectText();
+  await click(page, "加粗");
+  await body.locator("strong").getByText("作业确认").waitFor();
+  await click(page, "撤销");
+  assert.equal(await body.locator("strong").count(), 0);
+  await click(page, "重做");
+  await body.locator("strong").waitFor();
+  await page.keyboard.press("ArrowRight");
+  await page.keyboard.press("End");
+  await page.keyboard.press("Enter");
+  await click(page, "表格");
+  await body.locator("th").first().click();
+  await page.keyboard.insertText("区域");
+  await body.locator("td").first().click();
+  await page.keyboard.insertText("A 区");
+  await click(page, "添加行");
+  assert.equal(await body.locator("tr").count(), 4);
+  await click(page, "添加列");
+  assert.equal(await body.locator("th").count(), 4);
+  await body.locator("td").last().click();
+  await click(page, "删除列");
+  await click(page, "Markdown");
+  assert.match(await body.inputValue(), /\*\*作业确认\*\*/);
+  assert.match(await body.inputValue(), /A 区/);
+  await click(page, "图文");
+  await body.locator("table").waitFor();
+  await shot(page, "编辑表格");
+  await click(page, "预览");
+  assert.equal(await page.locator(".sol-paper th").first().innerText(), "区域");
+  assert.equal(await page.locator(".sol-paper td").first().innerText(), "A 区");
+  await click(page, "返回编辑");
+  await click(page, "保存草稿");
+  await page.waitForURL(/\/edit$/);
+  await page.reload();
+  await body.locator("table").waitFor();
+  assert.equal(await body.locator("td").first().innerText(), "A 区");
+  console.log("PASS rich text formatting, undo, redo, editable table, source mode and draft reload");
 }
 
 async function test() {
   const author = await login("author"),
     reader = await login("reader");
   const fleet = author.locator(".map-nodes a[href$='?part=fleet']");
-  const child = author.locator(".mower-subtopic");
+  const child = author.locator(".topic-card");
   await shot(author, "整机母专题");
   assert.doesNotMatch(await author.locator("#reading").innerText(), /全部问题|相关原文|深度专题|关联问题/);
   const references = author.locator("#reading details");
@@ -300,16 +350,18 @@ async function test() {
   await author.getByRole("link", { name: /返回 专题 · 多车任务分配与时间窗/ }).click();
   await eta.getByText("07:54").waitFor();
   await click(author, "重置");
-  await author.getByRole("link", { name: "09 Fleet 调度" }).click();
+  await author.getByRole("link", { name: "一台智能割草机是如何工作的？" }).click();
   await child.waitFor();
   assert.equal(author.url(), origin + "/guides/mower?part=fleet#reading");
   assert.equal(await fleet.getAttribute("aria-current"), "location");
+  await references.getByText(/查阅文章/).waitFor();
   await references.locator("summary").click();
   await references.locator(".row-title a").first().click();
   await author.getByRole("link", { name: "返回 专题 · Fleet 调度" }).click();
   await references.locator(".row-title a").first().waitFor();
   assert.equal(author.url(), origin + "/guides/mower?part=fleet#references");
-  await author.locator(".part-links a").first().click();
+  assert.equal(await author.locator(".part-links").count(), 0);
+  await author.locator(".map-nodes a[href$='?part=coverage']").click();
   await author.locator(".map-nodes a[href$='?part=coverage'][aria-current]").waitFor();
   assert.equal(await references.evaluate((el) => el.open), false);
   console.log("PASS inline assignment choices, selected case, reference fold, return and question switch");
@@ -317,13 +369,14 @@ async function test() {
   await eta.getByText("08:18").waitFor();
   assert.equal(author.url(), origin + "/guides/knowledge/assignment?case=BC-20-25-35-60");
   await author.getByRole("link", { name: "一台智能割草机是如何工作的？", exact: true }).click();
-  await author.locator(".map-nodes a[href$='?part=field'][aria-current]").waitFor();
+  await author.locator(".map-nodes a[href$='?part=fleet'][aria-current]").waitFor();
   console.log("PASS mower overview, Fleet child, back/forward, deep links, mobile layout and legacy simulations");
   await checkKnowledgeTree(author);
   await author.getByRole("link", { name: "内部解决方案" }).click();
   await author.getByRole("heading", { name: "方案库" }).waitFor();
   console.log("PASS default external topic, schedule, controls, responsive layout, source return, internal tab");
   await checkDraftPublishing(author, reader);
+  await checkVisualEditor(author);
   await author.goto("/guides?tab=team");
   await author.getByRole("link", { name: "导入文件" }).click();
   await author.getByLabel("选择文档和图片").waitFor();
@@ -383,18 +436,52 @@ async function test() {
   );
   await upload(author, txt);
   assert.equal(await author.getByLabel("方案标题").inputValue(), "交接记录");
+  await click(author, "Markdown");
   assert.equal(await author.getByLabel("章节正文").inputValue(), "保留中文和换行\n下一行\n");
   console.log("PASS TXT, UTF-8, reload, broken ZIP rejection");
 
   await upload(author, md);
   await author.getByText(/有 1 张配图未导入/).waitFor();
-  await click(author, "图片");
-  await author.getByLabel("选择配图").setInputFiles(pic);
+  const [files] = await Promise.all([author.waitForEvent("filechooser"), click(author, "图片")]);
+  await files.setFiles(pic);
   await click(author, "保存草稿");
   await author.getByText("草稿已保存 · 仅自己可见").waitFor();
   await author.reload();
   await click(author, "预览");
   await author.locator(".sol-paper img").evaluate((img) => img.decode());
+  await author.goto("/guides/new");
+  await author.getByLabel("方案标题").fill("粘贴截图");
+  const blank = author.locator(".write-content [contenteditable=true]");
+  await blank.fill("A & B，电量 < 50%");
+  await author.keyboard.press("End");
+  const paste = await author.evaluateHandle(() => {
+    const dt = new DataTransfer();
+    dt.items.add(
+      new File(
+        ['<svg xmlns="http://www.w3.org/2000/svg" width="30" height="30"><circle cx="10" cy="10" r="5"/></svg>'],
+        "粘贴图示.svg",
+        { type: "image/svg+xml" },
+      ),
+    );
+    return dt;
+  });
+  assert.equal(
+    await blank.evaluate(
+      (el, clipboardData) =>
+        el.dispatchEvent(new ClipboardEvent("paste", { clipboardData, bubbles: true, cancelable: true })),
+      paste,
+    ),
+    false,
+  );
+  await blank.locator("img[data-attachment]").evaluate((img) => img.decode());
+  await click(author, "保存草稿");
+  await author.waitForURL(/\/edit$/);
+  await author.reload();
+  await author.locator(".write-content img[data-attachment]").evaluate((img) => img.decode());
+  await click(author, "预览");
+  await author.locator(".sol-paper img").evaluate((img) => img.decode());
+  assert.match(await author.locator(".sol-paper").innerText(), /A & B，电量 < 50%/);
+  console.log("PASS pasted picture in body, saved and reopened visual and reading views");
   await upload(author, [md, pic]);
   await click(author, "预览");
   await author.locator(".sol-paper img").evaluate((img) => img.decode());
@@ -415,7 +502,33 @@ async function test() {
   const url = author.url().slice(0, -5);
   assert.equal(await author.getByLabel("方案标题").inputValue(), title);
   assert.equal(await author.locator(".sol-parts button").count(), 5);
+  const editableTabs = author.locator(".write-strip button");
+  assert.equal(await editableTabs.count(), 4);
+  for (const tab of await editableTabs.all()) {
+    await tab.click();
+    assert.equal(await author.locator(".write-panel:visible").count(), 1);
+    await author.locator(".write-panel:visible img[data-attachment]").evaluate((img) => img.decode());
+  }
+  await editableTabs.first().click();
+  await author.evaluate(() => window.scrollTo(0, 0));
   await shot(author, "方案编辑");
+  assert.equal(await author.getByRole("button", { name: "保存草稿" }).isDisabled(), true);
+  await editableTabs.nth(1).click();
+  await author.locator(".write-panel:visible h3").click();
+  await author.keyboard.press("End");
+  await author.keyboard.insertText("，已核对");
+  await click(author, "保存草稿");
+  await author.getByText("草稿已保存 · 仅自己可见").waitFor();
+  await author.reload();
+  await editableTabs.nth(1).click();
+  assert.match(await author.locator(".write-panel:visible h3").innerText(), /已核对/);
+  await editableTabs.first().click();
+  assert.doesNotMatch(await author.locator(".write-panel:visible").innerText(), /已核对/);
+  await author.setViewportSize({ width: 375, height: 812 });
+  assert.equal(await author.evaluate(() => document.documentElement.scrollWidth), 375);
+  await shot(author, "方案图文编辑手机");
+  await author.setViewportSize({ width: 1320, height: 970 });
+  console.log("PASS edited an imported tab, saved, reloaded and checked neighboring content");
   await click(author, "预览");
   const tabs = author.locator(".sol-strip button");
   assert.deepEqual(
@@ -469,15 +582,27 @@ async function test() {
 
   await author.goto("/guides/new");
   const body = author.getByLabel("章节正文");
-  assert.equal(await body.inputValue(), "");
+  assert.equal(await body.textContent(), "");
+  await shot(author, "新建方案");
   await body.fill("已选内容");
   await body.selectText();
+  await click(author, "加粗");
+  await body.selectText();
   await click(author, "页签");
-  await author.getByLabel("页签名称").fill("第一步，第二步");
+  await author.getByLabel("页签名称 1").fill("第一步");
+  await author.getByLabel("页签名称 2").fill("第二步");
   await click(author, "插入");
+  await body.locator(".write-panel:visible strong").getByText("已选内容").waitFor();
+  await author.locator(".write-strip button").nth(1).click();
+  await author.keyboard.insertText("第二页的说明");
+  await click(author, "编辑页签");
+  await author.getByLabel("页签名称 2").fill("到站确认");
+  await click(author, "应用");
   await click(author, "预览");
   assert.equal(await author.locator(".sol-slide").innerText(), "已选内容");
   assert.equal(await tabs.count(), 2);
+  await tabs.getByText("到站确认").click();
+  assert.equal(await author.locator(".sol-slide").innerText(), "第二页的说明");
   await click(author, "返回编辑");
   await click(author, "添加章节");
   await author.getByLabel("章节标题").fill("新章");
@@ -487,6 +612,13 @@ async function test() {
   assert.equal(await author.getByLabel("章节标题").inputValue(), "新章");
   await click(author, "保存草稿");
   await author.waitForURL(/\/edit$/);
+  await author.goto("/guides/new");
+  await click(author, "Markdown");
+  const sourceText = "<aside>保留文字</aside>";
+  await author.getByLabel("章节正文").fill(sourceText);
+  await click(author, "图文");
+  await author.getByText(/已保留 Markdown 原文/).waitFor();
+  assert.equal(await author.getByLabel("章节正文").inputValue(), sourceText);
   await author.goto("/guides/knowledge");
   await author.locator(".knowledge-tree .knowledge-entry[href$='/assignment']").click();
   await author.locator(".dispatch-lab").waitFor();
@@ -527,6 +659,10 @@ try {
   await start();
   await test();
 } catch (e) {
+  console.error(
+    "Page errors",
+    errors.map((x) => x.message),
+  );
   for (const c of browser?.contexts() ?? [])
     for (const p of c.pages()) console.error(p.url(), (await p.locator("body").innerText()).slice(0, 400));
   throw e;

@@ -3,6 +3,9 @@
 import { Fragment, useState } from "react";
 import { blocks, decoded, imagePath } from "../lib/solution-markdown.js";
 
+const entities = { "&lt;": "<", "&gt;": ">", "&amp;": "&", "&quot;": '"', "&#39;": "'", "&nbsp;": "\u00a0" };
+const plainText = (text) => text.replace(/&(?:lt|gt|amp|quot|#39|nbsp);/g, (key) => entities[key]);
+
 function Illustration({ token, images }) {
   const src = images.get(imagePath(token.href));
   return src ? (
@@ -34,7 +37,7 @@ function Deck({ tabs, images }) {
             .map((t, i) =>
               t.type === "paragraph" && t.tokens.length === 1 && t.tokens[0].type === "strong" ? (
                 <span className="sol-pill" key={i}>
-                  {t.tokens[0].text}
+                  {plainText(t.tokens[0].text)}
                 </span>
               ) : (
                 <Fragment key={i}>{node(t, images)}</Fragment>
@@ -59,7 +62,7 @@ function node(t, images) {
     case "blockquote":
       return <blockquote>{inner()}</blockquote>;
     case "heading":
-      return <h3 id={"section-" + t.text}>{inner()}</h3>;
+      return <h3 id={"section-" + plainText(t.text)}>{inner()}</h3>;
     case "paragraph":
       return <p>{inner()}</p>;
     case "strong":
@@ -125,7 +128,7 @@ function node(t, images) {
         </div>
       );
     case "text":
-      return inner();
+      return children(t.tokens) ?? plainText(t.text);
     default:
       return t.raw;
   }
