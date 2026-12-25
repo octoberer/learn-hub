@@ -15,9 +15,9 @@ npm run dev
 
 ## 在 Hub 里交付学习内容
 
-[专题首页](https://learn.pandag.com/guides)默认打开[一台智能割草机是如何工作的？](https://learn.pandag.com/guides/mower)。[外部专题目录](https://learn.pandag.com/guides/knowledge)用缩进表示包含关系，搜索时保留完整路径。球场图有 11 个阅读入口。选中问题后，点击专题卡片进入独立页面，展开「查阅文章」查看原文。[内部解决方案](https://learn.pandag.com/guides?tab=team)独立维护。
+[专题首页](https://learn.pandag.com/guides)默认打开[一台智能割草机是如何工作的？](https://learn.pandag.com/guides/mower)。[外部专题目录](https://learn.pandag.com/guides/knowledge)按层级展开，搜索时保留完整路径。球场图有 11 个专题入口。选择[整机构造](https://learn.pandag.com/guides/mower?part=machine#reading)后，可以进入[底盘与部件布局](https://learn.pandag.com/guides/knowledge/layout)等专题，也可以直接展开「查阅文章」。[内部解决方案](https://learn.pandag.com/guides?tab=team)独立维护。
 
-在 `content/knowledge.js` 新增专题。并列的专题使用相同的 `parentId`，顶级专题省略该字段。任意专题都能继续包含专题。`mowerPartId` 只指定球场图里的入口。双机分工的教学数据和计算规则在 `lib/assignment.js`。调整后的链接保留当前分工及时间，旧版 `/guides?case=…` 链接也会打开对应的模拟。
+`content/knowledge.js` 组装专题目录。并列的专题使用相同的 `parentId`，顶级专题省略该字段。任意专题都能继续包含专题。球场图入口在 `content/mower.js` 维护范围说明和本层文章，新问题在 `content/mower-studies.js` 里单独填写标题、示例和所用资料 ID。每一层都可以独立选文，未细分时也能直接查阅文章。双机分工的教学数据和计算规则在 `lib/assignment.js`。调整后的链接保留当前分工及时间，旧版 `/guides?case=…` 链接也会打开对应的模拟。
 
 从主导航进入[专题](https://learn.pandag.com/guides)。内部解决方案以一项实际业务需求为单位，作者在空白编辑器中手写，或[导入已有文档](https://learn.pandag.com/guides/new?import=1)。导入会创建一份新的私有草稿。作者可以调整章节、插入配图、表格和可切换的图文页签。在[我的草稿](https://learn.pandag.com/guides?tab=drafts)、编辑页或预览页选择「发布到团队」，核对或补填标题并确认后，已登录的同事才能阅读。列表发布使用已保存的草稿，编辑和预览页发布包含当前改动。对已发布方案再次保存草稿，不会改变团队正在看的版本。
 

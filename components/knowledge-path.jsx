@@ -1,10 +1,8 @@
 import Link from "next/link";
 import { ancestors, knowledge, topicHref } from "../content/knowledge.js";
-import { mowerHref, mowerPart } from "../content/mower.js";
 import { Icon } from "./icons.jsx";
 
 export function KnowledgePath({ topic, children }) {
-  const part = mowerPart(topic?.mowerPartId);
   return (
     <div className="knowledge-bar">
       <nav aria-label="专题路径">
@@ -14,10 +12,7 @@ export function KnowledgePath({ topic, children }) {
         {ancestors(topic).map((parent) => (
           <span key={parent.id}>
             <span aria-hidden="true"> / </span>
-            <Link
-              href={part && parent.id === "mower" ? mowerHref(part) + "#reading" : topicHref(parent)}
-              prefetch={false}
-            >
+            <Link href={topicHref(parent)} prefetch={false}>
               {parent.name}
             </Link>
           </span>
@@ -28,24 +23,29 @@ export function KnowledgePath({ topic, children }) {
   );
 }
 
-export function TopicCard({ topic, href = topicHref(topic), children }) {
+export function TopicCard({ topic, href = topicHref(topic) }) {
   return (
     <Link className="topic-card" title={topic.preview} href={href} prefetch={false}>
-      <span className="topic-type">
-        <Icon name="layers" size={16} />
-        专题
-      </span>
       <span>
         <strong>{topic.name}</strong>
-        <small>{children ?? topic.question}</small>
+        <small>{topic.question ?? topic.summary}</small>
       </span>
       <Icon name="arrow" />
     </Link>
   );
 }
 
-export function TopicChildren({ topic, sources }) {
-  return knowledge
-    .filter((t) => t.parentId === topic.id && (!t.sources.length || sources.some((s) => t.sources.includes(s.id))))
-    .map((t) => <TopicCard key={t.id} topic={t} />);
+export function TopicChildren({ topic, visible, heading: Heading = "h2", renderItem }) {
+  const items = knowledge.filter((t) => t.parentId === topic.id && visible.has(t.id));
+  if (!items.length) return null;
+  return (
+    <section className="branch-topics" aria-label="专题">
+      <Heading><Icon name="layers" /> 专题 <span className="counter">{items.length}</span></Heading>
+      <ul>
+        {items.map((t) => (
+          <li key={t.id}>{renderItem?.(t) ?? <TopicCard topic={t} />}</li>
+        ))}
+      </ul>
+    </section>
+  );
 }

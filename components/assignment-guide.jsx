@@ -1,3 +1,4 @@
+import { visibleTopicIds } from "../content/knowledge.js";
 import { listCatalog } from "../lib/catalog.js";
 import { KnowledgePath, TopicChildren } from "./knowledge-path.jsx";
 import { Bookmark } from "./guide-tabs.jsx";
@@ -18,7 +19,7 @@ export async function AssignmentGuide({ topic }) {
         </p>
       </header>
       {data.warning && <p className="warning">{data.warning}</p>}
-      <TopicChildren topic={topic} sources={data.sources} />
+      <TopicChildren topic={topic} visible={visibleTopicIds(data.sources)} />
       <AssignmentLab sources={sources} />
     </article>
   );

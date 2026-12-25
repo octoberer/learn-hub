@@ -5,14 +5,15 @@ import { usePathname, useSearchParams } from "next/navigation";
 import { Icon } from "./icons.jsx";
 import { useLibrary } from "./frame.jsx";
 
-export function Bookmark({ slug }) {
+export function Bookmark({ slug, section }) {
   const { records, ready, update } = useLibrary();
   const id = "guide-" + slug;
   const saved = !!records[id]?.saved;
+  const label = section ? (saved ? "取消收藏" : "收藏") + section : undefined;
   return (
-    <button className="button" aria-pressed={saved} disabled={!ready} onClick={() => update(id, { saved: !saved })}>
+    <button className="button" title={label} aria-label={label} aria-pressed={saved} disabled={!ready} onClick={() => update(id, { saved: !saved })}>
       <Icon name="star" filled={saved} />
-      {saved ? "已收藏" : "收藏专题"}
+      {!section && (saved ? "已收藏" : "收藏专题")}
     </button>
   );
 }

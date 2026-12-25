@@ -41,29 +41,32 @@
 .map-nodes a[aria-current] span { color: inherit; }
 #reading { max-width: 900px; margin: 0 auto; padding: 26px 0; }
 #reading:focus, .mower-map:focus { outline: none; }
-.part-heading { font-size: 13px; font-weight: 600; color: #0550ae; }
-.part-summary h2 { font-size: 21px; margin-top: 6px; text-wrap: pretty; }
-.part-summary p { font-size: 16px; line-height: 1.85; margin-top: 10px; text-wrap: pretty; }
-.field-case, .part-example {
-  margin: 16px 0 0;
-  padding: 16px 18px;
-  background: var(--subtle);
-  border-radius: 8px;
+.part-title-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.part-title-row .button { padding: 7px 9px; }
+.part-title-row .button[aria-pressed=true] { color: #986a05; }
+.part-heading { color: #0550ae; font-size: .8em; margin-right: 12px; font-variant-numeric: tabular-nums; }
+.part-summary h2 { font-size: 22px; text-wrap: pretty; }
+.part-summary p { font-size: 15px; line-height: 1.85; margin-top: 10px; text-wrap: pretty; }
+.dispatch-preview summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 0 12px;
+  font-size: 14px;
+  color: var(--blue);
+  cursor: pointer;
+  list-style: none;
 }
-.field-case { border-left: 3px solid #389365; }
-.field-case p, .part-example dd { margin: 4px 0 0; color: var(--muted); font-size: 14px; line-height: 1.75; }
-.part-example { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
-.part-example dt { color: #195680; font-weight: 600; }
-.part-matrix { width: 100%; margin-top: 16px; border-collapse: collapse; font-size: 14px; }
-.part-matrix :is(th, td) { border: 1px solid var(--border); padding: 9px; text-align: left; }
-.part-matrix th { background: var(--subtle); white-space: nowrap; }
-@media (max-width: 650px) { .part-example { grid-template-columns: 1fr; gap: 12px; } }
+.dispatch-preview summary::-webkit-details-marker { display: none; }
+.dispatch-preview[open] summary svg { transform: rotate(180deg); }
+.dispatch-preview a { display: inline-flex; align-items: center; gap: 6px; margin-top: 10px; }
+.dispatch-preview { margin: -12px 18px 0; }
 .mower-example {
   display: grid;
   grid-template-columns: minmax(230px, 38%) 1fr;
   align-items: center;
   gap: 24px;
-  margin-top: 18px;
+  margin-bottom: 16px;
   padding: 15px 22px;
   border-radius: 10px;
   background: #f6f9fc;
@@ -88,7 +91,7 @@
 .mower-result [data-late="true"] { color: #bc4c00; }
 
 .part-sources { border-block: 1px solid var(--hairline); margin-top: 22px; scroll-margin-top: 16px; }
-.part-sources summary { list-style: none; padding: 14px 0; font-weight: 600; }
+.part-sources summary { list-style: none; padding: 14px 0; font-size: 16px; font-weight: 600; }
 .part-sources summary::-webkit-details-marker { display: none; }
 .part-sources summary:hover { color: var(--blue); }
 .part-sources summary .icon:last-child { margin-left: auto; }
@@ -113,6 +116,7 @@
   #reading { padding: 18px 0; }
   .part-summary h2 { font-size: 18px; }
   .part-summary p { font-size: 15px; }
+  .dispatch-preview { margin-inline: 12px; }
   .mower-example { grid-template-columns: 1fr; gap: 10px; padding: 14px; }
   .mower-example .dispatch-field { max-width: 270px; justify-self: center; }
   .mower-example strong { font-size: 15px; }

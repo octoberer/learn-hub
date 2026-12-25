@@ -2,19 +2,48 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { sources, topics } from "../content/library.js";
 import { mowerSources } from "../content/mower-sources.js";
-import { ancestors, knowledge, topicTree } from "../content/knowledge.js";
+import { ancestors, knowledge, topicHref, topicTree, visibleTopicIds } from "../content/knowledge.js";
 import { mowerHref, mowerPart, mowerParts, mowerPartsFor, mowerPath, mowerSourceIds } from "../content/mower.js";
 import { connections, filterSources, relationTypes } from "../lib/library.js";
 import { safeReturnPath } from "../lib/paths.js";
 import { resolveCatalog } from "../lib/documents.js";
 import { chargingSteps, feedbackSteps } from "../lib/guide-events.js";
 
-test("map questions have unique links and complete answers", () => {
+test("map sections describe a scope independent of their children and direct articles", () => {
   assert.equal(new Set(mowerParts.map(mowerHref)).size, mowerParts.length);
+  const empty = visibleTopicIds([]);
   for (const part of mowerParts) {
     assert.match(part.id, /^[a-z][a-z-]+$/);
-    assert.ok(part.name && part.prompt && part.question && part.cue, part.id);
+    assert.ok(part.name && part.summary && part.scope, part.id);
+    assert.ok(!part.question && !part.example && !part.matrix, part.id);
+    const node = knowledge.find((t) => t.id === part.id);
+    assert.equal(node.parentId, "mower");
+    assert.equal(topicHref(node), mowerHref(part) + "#reading");
+    assert.equal(empty.has(node.id), true);
+    const children = knowledge.filter((t) => t.parentId === part.id);
+    assert.ok(children.length > 1, part.id);
+    assert.equal(new Set(children.map(topicHref)).size, children.length);
   }
+  assert.deepEqual(knowledge.filter(t => t.parentId === "machine").map(t => t.id), ["layout", "battery", "cutting"]);
+  const cutting = knowledge.find((t) => t.id === "cutting");
+  assert.match(cutting.question, /从电池到刀片/);
+  assert.equal(empty.has(cutting.id), false);
+  assert.equal(visibleTopicIds([{ id: "motor" }]).has(cutting.id), true);
+  const onlyArticles = topicTree(knowledge.map((t) => ({ ...t, available: empty.has(t.id) })));
+  assert.equal(onlyArticles[0].children.length, mowerParts.length);
+  for (const part of onlyArticles[0].children) {
+    assert.deepEqual(part.children, []);
+  }
+});
+
+test("a nested topic remains reachable even when the broader topic has lost its own articles", () => {
+  const branch = [
+    { id: "root", sources: [] },
+    { id: "middle", parentId: "root", sources: ["retired"] },
+    { id: "visible", parentId: "middle", sources: ["live"] },
+    { id: "hidden", parentId: "middle", sources: ["retired"] },
+  ];
+  assert.deepEqual(visibleTopicIds([{ id: "live" }], branch), new Set(["root", "middle", "visible"]));
 });
 
 test("topics have one path, and search preserves all levels without unrelated peers", () => {
@@ -29,7 +58,7 @@ test("topics have one path, and search preserves all levels without unrelated pe
   ].map((t) => ({ ...t, available: true }));
   assert.deepEqual(
     ancestors(topics.at(-2), topics).map((t) => t.id),
-    ["mower", "charging"],
+    ["mower", "coverage", "charging"],
   );
   const result = topicTree(topics, "预约充电位");
   assert.deepEqual(
@@ -38,27 +67,28 @@ test("topics have one path, and search preserves all levels without unrelated pe
   );
   assert.deepEqual(
     result[0].children.map((t) => t.id),
-    ["charging"],
+    ["coverage"],
   );
-  assert.equal(result[0].children[0].children[0].id, "dock");
+  assert.equal(result[0].children[0].children[0].id, "charging");
+  assert.equal(result[0].children[0].children[0].children[0].id, "dock");
   assert.equal(topicTree(topics).length, 2);
   assert.equal(topicTree(topics, "不存在此专题").length, 0);
   assert.throws(() => ancestors({ parentId: "other" }, [{ id: "other", parentId: "other" }]));
 });
 
-test("each depth topic belongs to a specific mower question and uses its published sources", () => {
-  const children = knowledge.filter((t) => t.mowerPartId);
+test("focused topics link to the correct section and use its published sources", () => {
+  const children = knowledge.filter((t) => mowerPart(t.parentId));
   for (const [id, part] of [
     ["charging", "coverage"],
     ["feedback", "app"],
     ["assignment", "fleet"],
   ]) {
-    assert.equal(children.find((t) => t.id === id)?.mowerPartId, part, id);
+    assert.equal(children.find((t) => t.id === id)?.parentId, part, id);
   }
   for (const child of children) {
-    const parent = mowerPart(child.mowerPartId);
-    assert.ok(parent && child.preview && child.question && child.sources.length);
-    assert.ok(child.sources.every((id) => parent.sources.includes(id)));
+    const parent = mowerPart(child.parentId);
+    assert.ok(parent && child.name && child.question && child.lead && child.sources.length);
+    assert.ok(child.sources.every((id) => mowerSourceIds.has(id)));
   }
 });
 

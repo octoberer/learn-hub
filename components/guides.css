@@ -8,17 +8,34 @@
 .knowledge-bar {justify-content:space-between;margin-bottom:12px;}
 .knowledge-bar nav [aria-hidden] {color:var(--border);}
 
-.topic-card {display:flex;align-items:center;gap:16px;border:1px solid #c7def6;border-radius:9px;padding:15px 18px;margin:18px 0;color:var(--ink);background:#f5faff;}
-.topic-card:hover {border-color:var(--blue);text-decoration:none;}
-.topic-card .topic-type {display:flex;align-items:center;gap:6px;flex:none;font-weight:600;color:#0550ae;}
-.topic-card strong {font-size:16px;}
-.topic-card small {display:block;margin-top:3px;color:var(--muted);font-size:14px;}
-.topic-card>.icon {margin-left:auto;color:var(--blue);}
+.branch-topics { margin-block: 20px; }
+.branch-topics :is(h2,h3) { display: flex; align-items: center; gap: 7px; font-size: 16px; margin-bottom: 10px; }
+.branch-topics ul { list-style: none; margin: 0; padding: 0; border: 1px solid var(--border); border-radius: 9px; }
+.branch-topics li + li { border-top: 1px solid var(--hairline); }
+.topic-card { display: flex; align-items: center; gap: 16px; padding: 14px 18px; border-radius: 9px; }
+.topic-card:hover { text-decoration: none; background: #f5faff; }
+.topic-card:hover strong { text-decoration: underline; }
+.topic-card strong { font-size: 16px; }
+.topic-card small { display: block; margin-top: 4px; color: var(--muted); font-size: 14px; line-height: 1.6; }
+.topic-card > .icon { margin-left: auto; flex: none; }
 @media(max-width:650px) {
-  .topic-card {display:grid;grid-template-columns:1fr auto;gap:6px;padding:12px;}
-  .topic-card>.icon {grid-column:2;grid-row:1/3;}
-  .topic-card .topic-type {font-size:12px;}
+  .topic-card { gap: 8px; padding: 12px; }
 }
+.field-case, .part-example {
+  margin: 16px 0 0;
+  padding: 16px 18px;
+  background: var(--subtle);
+  border-radius: 8px;
+}
+.field-case { border-left: 3px solid #389365; }
+.field-case p, .part-example dd { margin: 4px 0 0; color: var(--muted); font-size: 14px; line-height: 1.75; }
+.part-example { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+.part-example dt { color: #195680; font-weight: 600; }
+.part-matrix { width: 100%; margin-top: 16px; border-collapse: collapse; font-size: 14px; }
+.part-matrix :is(th, td) { border: 1px solid var(--border); padding: 9px; text-align: left; }
+.part-matrix th { background: var(--subtle); white-space: nowrap; }
+@media (max-width: 650px) { .part-example { grid-template-columns: 1fr; gap: 12px; } }
+
 .sol-row {justify-content:space-between;flex-wrap:wrap;margin-bottom:20px;}
 .sol-actions, .sol-switch {flex-wrap:wrap; gap:8px;}
 .sol-muted, .sol-entry small, .sol-entry span span, .sol-course small, .sol-import small, .sol-import label span {color:var(--muted);}

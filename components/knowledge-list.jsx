@@ -7,23 +7,33 @@ import { Icon } from "./icons.jsx";
 import { Search } from "./solution-list.jsx";
 import "./knowledge.css";
 
-function Entries({ items }) {
+function Entry({ item, searching }) {
+  const [expanded, setExpanded] = useState(false);
+  const open = searching || expanded;
   return (
-    <ul>
-      {items.map((t) => (
-        <li key={t.id}>
-          <Link className="knowledge-entry" href={t.href} prefetch={false}>
-            <div>
-              <strong>{t.name}</strong>
-              {t.question && <p>{t.question}</p>}
-            </div>
-            <Icon name="arrow" />
-          </Link>
-          {t.children.length > 0 && <Entries items={t.children} />}
-        </li>
-      ))}
-    </ul>
+    <li>
+      <div className="knowledge-line">
+        <Link className="knowledge-entry" href={item.href} prefetch={false}>
+          <div>
+            <strong>{item.name}</strong>
+            {item.question && <p>{item.question}</p>}
+          </div>
+          <Icon name="arrow" />
+        </Link>
+        {item.children.length > 0 && !searching && (
+          <button type="button" aria-expanded={open} aria-label={item.name + "下的专题"}
+            onClick={() => setExpanded(!open)}>
+            {item.children.length} 个专题 <Icon name="down" size={15} />
+          </button>
+        )}
+      </div>
+      {open && item.children.length > 0 && <Entries items={item.children} searching={searching} />}
+    </li>
   );
+}
+
+function Entries({ items, searching }) {
+  return <ul>{items.map((t) => <Entry key={t.id} item={t} searching={searching} />)}</ul>;
 }
 
 export function KnowledgeList({ topics }) {
@@ -46,7 +56,7 @@ export function KnowledgeList({ topics }) {
               进入专题 <Icon name="arrow" />
             </span>
           </Link>
-          {t.children.length > 0 && <Entries items={t.children} />}
+          {t.children.length > 0 && <Entries items={t.children} searching={!!query.trim()} />}
         </section>
       ))}
       {!results.length && <p className="sol-empty">没有匹配的专题。</p>}
