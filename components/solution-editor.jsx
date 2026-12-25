@@ -194,7 +194,7 @@ export function SolutionEditor({ entry, importing }) {
       }}
     >
       <div className="sol-row">
-        <a href="/guides">
+        <a href={record?.hasDraft ? "/guides?tab=drafts" : "/guides?tab=team"}>
           <Icon name="back" /> 方案库
         </a>
         <div className="sol-actions">

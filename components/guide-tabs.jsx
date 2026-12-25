@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import { Icon } from "./icons.jsx";
 import { useLibrary } from "./frame.jsx";
 
@@ -19,16 +19,20 @@ export function Bookmark({ slug }) {
 
 export function GuideTabs() {
   const path = usePathname();
-  const external = path.startsWith("/guides/knowledge") || path === "/guides/mower";
+  const tab = useSearchParams().get("tab");
+  const external =
+    (path === "/guides" && tab !== "team" && tab !== "drafts") ||
+    path.startsWith("/guides/knowledge") ||
+    path === "/guides/mower";
   return (
     <nav className="sol-tabs" aria-label="专题栏目">
-      <Link href="/guides" prefetch={false} aria-current={!external ? "page" : undefined}>
-        <Icon name="business" />
-        内部解决方案
-      </Link>
-      <Link href="/guides/knowledge" prefetch={false} aria-current={external ? "page" : undefined}>
+      <Link href="/guides" prefetch={false} aria-current={external ? "page" : undefined}>
         <Icon name="globe" />
         外部知识专题
+      </Link>
+      <Link href="/guides?tab=team" prefetch={false} aria-current={!external ? "page" : undefined}>
+        <Icon name="business" />
+        内部解决方案
       </Link>
     </nav>
   );

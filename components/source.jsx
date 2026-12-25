@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { sections } from "../content/topics.js";
 import { mowerHref, mowerPart, mowerPartsFor, mowerTitle } from "../content/mower.js";
+import { assignmentPath, readCase } from "../lib/assignment.js";
 import { useSearchParams } from "next/navigation";
 import { furtherReading, sourcePath, topicPath } from "../lib/library.js";
 import { Upload } from "./upload.jsx";
@@ -48,10 +49,12 @@ export function Source({ source, topics, related, options }) {
   const suffix = keep.size ? "?" + keep : "";
   const overview = params.get("from") === "overview";
   const guide = params.get("from") === "mower" && mowerPart(params.get("part"));
+  const assignment = params.get("from") === "assignment";
+  const example = readCase(params.get("case")) ? "?case=" + params.get("case") : "";
   const parts = mowerPartsFor(source);
-  const back = guide ? mowerHref(guide) + "#reading" :
+  const back = assignment ? assignmentPath + example + "#references" : guide ? mowerHref(guide) + "#reading" :
     overview ? "/overview" + suffix : (personal ? "/saved" : topicPath(origin?.id)) + suffix;
-  const parent = guide ? "专题 · " + guide.name : overview ? "使用概览" : personal ? "我的资料" : origin?.name || "全部资料";
+  const parent = assignment ? "专题 · 多车任务分配与时间窗" : guide ? "专题 · " + guide.name : overview ? "使用概览" : personal ? "我的资料" : origin?.name || "全部资料";
   const note = records[source.id]?.note || "";
   const conflict = conflicts[source.id];
   function saveShortcut(event) {

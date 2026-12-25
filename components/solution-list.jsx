@@ -46,7 +46,7 @@ export function SolutionList({ rows, draft }) {
       </div>
       <div className="sol-row">
         <div className="sol-switch">
-          <Link href="/guides" prefetch={false} aria-current={!draft ? "page" : undefined}>
+          <Link href="/guides?tab=team" prefetch={false} aria-current={!draft ? "page" : undefined}>
             团队方案 {rows.length - drafts}
           </Link>
           <Link href="/guides?tab=drafts" prefetch={false} aria-current={draft ? "page" : undefined}>

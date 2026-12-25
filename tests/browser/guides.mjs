@@ -76,7 +76,8 @@ async function login(name) {
   assert.ok(state);
   await page.goto("/auth/feishu/callback?code=" + name + "&state=" + state);
   assert.equal(page.url(), origin + "/guides");
-  await page.getByRole("heading", { name: "方案库" }).waitFor();
+  await page.getByRole("heading", { name: /两台割草机怎么分工/ }).waitFor();
+  assert.equal(await page.locator(".sol-tabs [aria-current]").innerText(), "外部知识专题");
   return page;
 }
 
@@ -100,6 +101,41 @@ async function upload(page, paths) {
 async function test() {
   const author = await login("author"),
     reader = await login("reader");
+  const lab = author.locator(".dispatch-lab");
+  const eta = lab.locator(".eta strong");
+  const choices = lab.locator(".dispatch-choices button");
+  assert.deepEqual(await lab.locator(".dispatch-time b").allTextContents(), ["07:59", "08:14", "08:18"]);
+  assert.equal(await author.locator("#references .source-row").count(), 3);
+  await shot(author, "分工专题");
+  for (const width of [1024, 820, 735, 640, 390, 360, 320]) {
+    await author.setViewportSize({ width, height: 844 });
+    assert.equal(await author.evaluate(() => document.documentElement.scrollWidth), width);
+    if (width === 390) await shot(author, "分工专题手机");
+  }
+  await author.setViewportSize({ width: 1320, height: 970 });
+  await choices.nth(2).click();
+  await eta.getByText("08:18").waitFor();
+  assert.match(await lab.locator("svg[role=img]").getAttribute("aria-label"), /B、C/);
+  await shot(author, "转场最少");
+  await click(author, "重置");
+  await click(author, "球场开放减少 1 分钟");
+  await lab.locator(".eta").getByText("准时").waitFor();
+  await click(author, "球场开放减少 1 分钟");
+  await author.getByText(/三种分工都赶不上/).waitFor();
+  await author.getByText(/最迟要在 06:59 发车/).waitFor();
+  await click(author, "A 区作业减少 5 分钟");
+  await eta.getByText("07:54").waitFor();
+  await author.reload();
+  await eta.getByText("07:54").waitFor();
+  await author.locator("#references .row-title a").first().click();
+  await author.getByRole("link", { name: /返回 专题 · 多车任务分配与时间窗/ }).click();
+  await eta.getByText("07:54").waitFor();
+  await click(author, "重置");
+  await author.getByRole("link", { name: "全部外部专题" }).click();
+  await author.getByRole("heading", { name: "外部知识专题" }).waitFor();
+  await author.getByRole("link", { name: "内部解决方案" }).click();
+  await author.getByRole("heading", { name: "方案库" }).waitFor();
+  console.log("PASS default external topic, schedule, controls, responsive layout, source return, internal tab");
   await author.getByRole("link", { name: "导入文件" }).click();
   await author.getByLabel("选择文档和图片").waitFor();
   await shot(author, "导入文件");
@@ -265,7 +301,7 @@ async function test() {
   assert.equal(await author.locator(".sol-item").count(), 4);
   await shot(author, "外部知识专题");
   await author.locator(".sol-entry").first().click();
-  await author.locator(".sol-course details").first().waitFor();
+  await author.locator(".dispatch-lab").waitFor();
   const link = author.url();
   const bookmark = author.waitForResponse((r) => r.url().endsWith("/api/records") && r.request().method() === "PATCH");
   await click(author, "收藏专题");

@@ -5,6 +5,7 @@ import { usePathname, useSearchParams } from "next/navigation";
 import { Mark, Icon } from "./icons.jsx";
 import { legacyPath, safeReturnPath } from "../lib/paths.js";
 import { isWeek } from "../lib/weeks.js";
+import { assignmentPath, readCase } from "../lib/assignment.js";
 import { mowerHref, mowerPart, mowerPath } from "../content/mower.js";
 
 const errors = {
@@ -35,6 +36,8 @@ export function Login({ session }) {
   const archive = (pathname === "/recent" || pathname === "/community") && isWeek(week);
   const route = pathname === "/saved" && query.get("tab") === "trash" ? "/saved?tab=trash" :
     pathname === "/guides" && query.get("tab") === "drafts" ? "/guides?tab=drafts" :
+    pathname === "/guides" && query.get("tab") === "team" ? "/guides?tab=team" :
+    (pathname === assignmentPath || pathname === "/guides") && readCase(query.get("case")) ? assignmentPath + "?case=" + query.get("case") :
     pathname === "/saved" && query.get("tab") === "knowledge" ? "/saved?tab=knowledge" :
     pathname === "/guides/new" && query.get("import") === "1" ? "/guides/new?import=1" :
     pathname === mowerPath ? mowerHref(mowerPart(query.get("part"))) :

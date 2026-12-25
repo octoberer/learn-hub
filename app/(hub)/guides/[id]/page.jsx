@@ -18,7 +18,7 @@ export default async function ReadGuide({ params }) {
   return (
     <>
       <div className="sol-row">
-        <Link href="/guides" prefetch={false}>
+        <Link href="/guides?tab=team" prefetch={false}>
           <Icon name="back" /> 方案库
         </Link>
         <span className="sol-muted">

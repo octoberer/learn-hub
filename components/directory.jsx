@@ -192,7 +192,7 @@ export function Directory({ sources, topics, active, warning, current }) {
         </Link>}
       </div> : <p className="description">{active?.description || "按业务领域、专业技术、基础学科和技术探索查找资料。同一份资料可以出现在多个主题下。"}</p>}
       {!active && <Link prefetch={false} className="guide-entry" href="/guides">
-        <Icon name="layers" /><span>专题</span><strong>内部解决方案 · 外部知识专题</strong>
+        <Icon name="layers" /><span>专题</span><strong>外部知识专题 · 内部解决方案</strong>
         <small>进入专题</small><Icon name="arrow" />
       </Link>}
       {warning && <p className="warning" role="alert">{warning}</p>}

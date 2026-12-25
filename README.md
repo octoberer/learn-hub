@@ -15,6 +15,8 @@ npm run dev
 
 ## 在 Hub 里交付学习内容
 
+[专题首页](https://learn.pandag.com/guides)默认展示外部知识专题[多车任务分配与时间窗](https://learn.pandag.com/guides/knowledge/assignment)。读者可以在同一张球场图上比较三种分工，调整各区割草时长与开放时间，核算两车的回站时间，再从相关原文查阅分配、路线与时间窗模型。教学数据和计算规则在 `lib/assignment.js`。调整后的链接保留当前分工及时间，阅读站内资料后可返回同一组数据。其他选题在[全部外部专题](https://learn.pandag.com/guides/knowledge)，团队方案在[内部解决方案](https://learn.pandag.com/guides?tab=team)。
+
 从主导航进入[专题](https://learn.pandag.com/guides)。内部解决方案以一项实际业务需求为单位，作者在空白编辑器中手写，或[导入已有文档](https://learn.pandag.com/guides/new?import=1)。导入会创建一份新的私有草稿。作者可以调整章节、插入配图、表格和可切换的图文页签。在预览页选择「发布到团队」后，已登录的同事才能阅读。对已发布方案再次保存草稿，不会改变团队正在看的版本。
 
 支持 UTF-8 的 `.md`、`.markdown` 和 `.txt`。可以同时选择一份正文和配图，也可以把 Markdown 和图片目录放进同一份 ZIP。正文限 1 MB，合计限 20 MB，最多 100 张 PNG、JPEG、GIF、WebP 或 SVG。建议使用相对路径，例如 `![现场](images/site.png)`。外部图片不会自动下载。导入后在编辑器用「图片」补入同名文件，或修改缺失的引用。

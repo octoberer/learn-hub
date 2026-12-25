@@ -4,12 +4,14 @@ import { catalog } from "../../../../../lib/catalog.js";
 import { knowledge } from "../../../../../content/knowledge.js";
 import { Icon } from "../../../../../components/icons.jsx";
 import { Bookmark } from "../../../../../components/guide-tabs.jsx";
+import { AssignmentGuide } from "../../../../../components/assignment-guide.jsx";
 
 export const metadata = { title: "外部知识专题" };
 export default async function Topic({ params }) {
   const { slug } = await params;
   const topic = knowledge.find((t) => t.id === slug);
   if (!topic) notFound();
+  if (slug === "assignment") return <AssignmentGuide />;
   const data = await catalog();
   if (!data) return null;
   const items = topic.sources.map((id) => data.sources.find((s) => s.id === id)).filter(Boolean);

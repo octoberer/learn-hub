@@ -5,7 +5,7 @@ const targets = {
   fleet: [423, 197], updates: [281, 128], diagnosis: [319, 149],
 };
 
-function Robot({ x, y, angle, scale = 1, paint = "#ffc351" }) {
+export function Robot({ x, y, angle, scale = 1, paint = "#ffc351" }) {
   return <g transform={`translate(${x} ${y}) rotate(${angle}) scale(${scale})`}>
     <ellipse cy="6" rx="45" ry="35" fill="#173a35" opacity=".16" />
     {[-1, 1].map(side => <g key={side} transform={`scale(1 ${side})`}>
@@ -22,7 +22,7 @@ function Robot({ x, y, angle, scale = 1, paint = "#ffc351" }) {
   </g>;
 }
 
-function Tree({ x, y, scale = 1 }) {
+export function Tree({ x, y, scale = 1 }) {
   return <g transform={`translate(${x} ${y}) scale(${scale})`}>
     <ellipse cx="4" cy="5" rx="19" ry="16" fill="#367652" opacity=".16" />
     <path d="M0-18q12-3 13 8 12 6 3 17-1 12-14 10-10 6-15-5-12-4-5-16-1-12 10-11Z"
